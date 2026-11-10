@@ -34,7 +34,6 @@ export const couponApi = baseApi.injectEndpoints({
       query: ({ page, limit }) => ({
         url: "/admin/coupons",
         params: { page, limit },
-        cache: "no-store",
       }),
       transformResponse: unwrapPaged<Coupon>,
       providesTags: ["Coupons"],
