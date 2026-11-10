@@ -15,6 +15,7 @@ import type {
 } from "./types/order.types";
 
 const changed = [
+  "Coupons",
   "Order",
   "Cart",
   "Products",
