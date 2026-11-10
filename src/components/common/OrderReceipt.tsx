@@ -81,7 +81,7 @@ export default function OrderReceipt({
           <dd>{bdt(order.subtotal)}</dd>
         </div>
         <div className="flex justify-between">
-          <dt>Discount</dt>
+          <dt>Discount{order.coupon ? ` (${order.coupon.code})` : ""}</dt>
           <dd>−{bdt(order.discount)}</dd>
         </div>
         <div className="flex justify-between">

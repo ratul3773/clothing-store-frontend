@@ -83,7 +83,8 @@ export default function useOrderAttempt(
       return order;
     } catch (failure) {
       if (isConflictError(failure)) {
-        setConflict(true);
+        // Coupon rejection can be corrected here; refreshed cart versions still protect selection.
+        setConflict(manual || !("couponCode" in next.body && next.body.couponCode));
         dispatch(
           baseApi.util.invalidateTags([
             "Order",
@@ -91,6 +92,7 @@ export default function useOrderAttempt(
             "Products",
             "Combos",
             "Inventory",
+            "Coupons",
           ]),
         );
         if (!manual) void refreshCartPages(dispatch, store.getState);
@@ -103,6 +105,7 @@ export default function useOrderAttempt(
             : " Review the order before trying again."),
       );
       if (!uncertain) {
+        if (!manual) dispatch(baseApi.util.invalidateTags(["Coupons"]));
         clearOrderAttempt(owner, manual);
         setAttempt(null);
       }

@@ -2,11 +2,48 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+### Coupons
+
+Admin coupon management, account coupons, checkout selection and receipts use the
+backend coupon APIs through RTK Query. Deploy the backend coupon migration and
+the admin-detail customer-label addition before using these screens. Admin detail
+assignments preserve `customerId` and add `customer.user: { name, email, phone }`;
+customer-facing responses never include assignment labels.
+
+The admin form supports fixed/percentage discounts, minimum spend, percentage
+caps, selected customers, active status and required expiry. Date inputs are
+explicitly in Asia/Dhaka. Codes are immutable after creation. Editing sends only
+changed fields with the original version; conflicts preserve the draft and offer
+an explicit reload. Deactivate coupons instead of deleting them.
+
+Verified customers choose one coupon from the paginated available-coupon picker.
+Guests keep ordinary checkout and can sign in for coupons. Account coupon cards
+show the same terms and expiry without bypassing cart selection. Manual admin
+orders continue using manual discounts.
+
+Checkout computes its display from selected cart selling prices, including offers
+and combos. Percentage discounts round down, respect their cap and never exceed
+subtotal. Delivery eligibility uses subtotal before discount. Order creation alone
+verifies eligibility, expiry, prices and one-use rules; no preview or coupon
+validation API is called. A rejected coupon remains editable; an uncertain order
+locks changes and retries its exact stored payload and idempotency key.
+
+Receipts and invoices show the applied code from the immutable order snapshot.
+Customer coupon caches are account-scoped and refreshed after relevant mutations,
+on mount and on window focus.
+
+Run `bun run test:coupon` for pricing, forms, payload and API checks, or
+`bun test ./tests/coupon.test.ts ./tests/coupon-api.test.ts` with Bun's runner.
+Run `bun run test:coupon:browser` for mocked browser scenarios; set
+`PLAYWRIGHT_CHANNEL=msedge` to use installed Edge instead of Playwright Chromium.
+New coupon tests and the updated receipt fixture are explicitly included despite
+the repository's general test ignore rule.
+
 ### COD orders
 
 Checkout, customer receipts/account orders, and admin orders use the backend through
-RTK Query. All connected form fields use `src/components/common/form-field.tsx`
-with React Hook Form and Zod. Dashboard analytics and the legacy customer directory
+RTK Query. Connected forms use shared form controls with React Hook Form and Zod.
+Dashboard analytics and the legacy customer directory
 remain demo features.
 
 Configure `NEXT_PUBLIC_API_URL` to the backend `/api/v1` URL and
