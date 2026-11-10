@@ -3,7 +3,10 @@
 import { useRef, useState, type MouseEvent } from "react";
 import { toast } from "sonner";
 import { apiErrorMessage } from "@/redux/api.utils";
-import { useGetAdminCouponsQuery, useUpdateCouponMutation } from "@/redux/apis/coupon.api";
+import {
+  useGetAdminCouponsQuery,
+  useUpdateCouponMutation,
+} from "@/redux/apis/coupon.api";
 import type { Coupon } from "@/redux/apis/types/coupon.types";
 
 export default function useCouponsTab(owner: string) {
@@ -13,10 +16,7 @@ export default function useCouponsTab(owner: string) {
   const [open, setOpen] = useState(false);
   const [toggleTarget, setToggleTarget] = useState<Coupon | null>(null);
   const toggling = useRef(false);
-  const query = useGetAdminCouponsQuery(
-    { owner, page, limit },
-    { refetchOnMountOrArgChange: true, refetchOnFocus: true },
-  );
+  const query = useGetAdminCouponsQuery({ owner, page, limit });
   const [update, updating] = useUpdateCouponMutation();
   const edit = (coupon: Coupon) => {
     setEditing(coupon.id);
@@ -47,5 +47,19 @@ export default function useCouponsTab(owner: string) {
       setToggleTarget(null);
     }
   };
-  return { setPage, setLimit, editing, setEditing, open, setOpen, query, updating, edit, toggleTarget, requestToggle, confirmToggle, changeToggleOpen };
+  return {
+    setPage,
+    setLimit,
+    editing,
+    setEditing,
+    open,
+    setOpen,
+    query,
+    updating,
+    edit,
+    toggleTarget,
+    requestToggle,
+    confirmToggle,
+    changeToggleOpen,
+  };
 }

@@ -114,3 +114,28 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Coupon recipient finder
+
+Customer-specific coupon forms use the paginated `/api/v1/admin/customers`
+endpoint. Admins can search contacts, choose this month (default), previous
+month, the last 30 calendar days including today, all time, or custom dates,
+then filter delivered merchandise spend and order counts. Dates are Bangladesh
+calendar dates; custom end dates include the whole day. Spending excludes
+delivery fees and includes discounts. Sorting supports spend, order count, and
+latest delivery. Apply filters explicitly; pressing Enter inside a filter
+applies it without submitting the coupon.
+
+Select individuals or the current page and remove recipients from the selected
+list. Selections persist across pages/filters and remain capped at 1,000 without
+partial page selection. Only recipient IDs are saved; filter rules are not
+stored and assignments do not change automatically. The existing Customers
+page is unaffected. Filters use their own React Hook Form state, shared
+`form-field.tsx` controls, RTK Query, and hook-owned handlers.
+
+Run `bun run test:customer` for date/range/selection/API checks and
+`bun run test:coupon:browser` for the coupon/recipient browser suite. Install the
+configured Playwright browser first or set `PLAYWRIGHT_CHANNEL` to an installed
+browser. Deploy the backend customer endpoint and
+`20261110010000_customer_activity_index` before this UI. Verify the index query
+plan and mobile/keyboard behavior against the deployment environment.

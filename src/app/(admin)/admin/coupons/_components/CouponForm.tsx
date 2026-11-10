@@ -11,6 +11,8 @@ import useCouponForm, {
   type CouponEditorOptions,
 } from "../_hooks/useCouponForm";
 import { FadeArc } from "@/components/animation/fade-arc";
+import CustomerFinder from "./CustomerFinder";
+import { Save } from "lucide-react";
 
 export default function CouponForm({
   open,
@@ -35,7 +37,7 @@ export default function CouponForm({
         if (!saving) onOpenChange(value);
       }}
       title={couponId ? "Edit coupon" : "New coupon"}
-      size="lg"
+      size="xl"
     >
       {open &&
         (couponId && !detail.currentData ? (
@@ -51,7 +53,7 @@ export default function CouponForm({
           )
         ) : (
           <Editor
-            key={couponId ?? "new"}
+            key={`${owner}:${couponId ?? "new"}`}
             original={couponId ? detail.currentData! : null}
             owner={owner}
             onClose={() => onOpenChange(false)}
@@ -75,8 +77,8 @@ function Editor(props: CouponEditorOptions) {
     audience,
     customers,
     selected,
-    q,
-    results,
+    addCustomers,
+    removeCustomer,
   } = useCouponForm(props);
   const { onClose } = props;
   return (
@@ -212,78 +214,38 @@ function Editor(props: CouponEditorOptions) {
         />
         {audience === "SPECIFIC_CUSTOMERS" && (
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-2 text-sm font-medium">
+            <legend className="mb-2 px-2 text-sm font-medium">
               Selected customers ({customers.length}/1000)
             </legend>
             {selected.fields.map((customer, index) => (
-              <div
+              <ul
                 key={customer.key}
-                className="flex items-center justify-between gap-2 text-sm"
+                className="flex list-disc pl-6 items-center justify-between gap-2 text-sm"
               >
-                <span>
-                  {customer.name} ? {customer.email}
-                </span>
+                <li>
+                  {customer.name} ({customer.email})
+                </li>
                 <CmsButton
                   type="button"
                   variant="ghost"
                   aria-label={`Remove ${customer.name}`}
-                  onClick={() => selected.remove(index)}
+                  onClick={() => removeCustomer(index)}
                 >
                   Remove
                 </CmsButton>
-              </div>
+              </ul>
             ))}
             {form.formState.errors.customers?.message && (
               <p role="alert" className="text-sm text-destructive">
                 {form.formState.errors.customers.message}
               </p>
             )}
-            <FormField
-              id="coupon-customerSearch"
-              isAdmin
-              isInput
+            <CustomerFinder
+              owner={props.owner}
+              selected={customers}
               disabled={busy}
-              form={form}
-              name="customerSearch"
-              label="Find customers"
-              description="Search by name, email or phone (at least 2 characters)."
-              maxLength={100}
+              onAdd={addCustomers}
             />
-            {results.isFetching && (
-              <p role="status" className="text-sm">
-                Finding customers?
-              </p>
-            )}
-            {results.error && (
-              <div role="alert">
-                <p>{apiErrorMessage(results.error)}</p>
-                <CmsButton type="button" onClick={() => void results.refetch()}>
-                  Retry customer search
-                </CmsButton>
-              </div>
-            )}
-            {q.length >= 2 &&
-              !results.isFetching &&
-              results.currentData?.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  No active customers found. Refine the search.
-                </p>
-              )}
-            {results.currentData?.map((customer) => (
-              <CmsButton
-                key={customer.id}
-                type="button"
-                variant="outline"
-                className="h-auto justify-start whitespace-normal text-left"
-                disabled={
-                  customers.length >= 1000 ||
-                  customers.some((item) => item.id === customer.id)
-                }
-                onClick={() => selected.append(customer)}
-              >
-                {customer.name} ? {customer.phone ?? customer.email}
-              </CmsButton>
-            ))}
           </fieldset>
         )}
         <FormField
@@ -325,7 +287,7 @@ function Editor(props: CouponEditorOptions) {
               <FadeArc className="size-4" /> Saving...
             </>
           ) : (
-            "Save coupon"
+            <><Save className="size-4" /> Save coupon</>
           )}
         </CmsButton>
       </div>

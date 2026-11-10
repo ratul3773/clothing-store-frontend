@@ -6,9 +6,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { apiErrorMessage, isConflictError } from "@/redux/api.utils";
 import { useCreateCouponMutation, useUpdateCouponMutation, type useGetAdminCouponQuery } from "@/redux/apis/coupon.api";
-import { useSearchOrderCustomersQuery } from "@/redux/apis/order.api";
+import type { CustomerOption } from "@/redux/apis/types/order.types";
 import type { AdminCouponDetail } from "@/redux/apis/types/coupon.types";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { unselectedCustomers } from "../_utils/customer-finder";
 import { couponFormSchema, type CouponDraft } from "../_schemas/coupon.schema";
 import { couponToDraft, couponChanges, couponPayload, emptyCoupon } from "../_utils/coupon.utils";
 
@@ -20,7 +20,7 @@ export type CouponEditorOptions = {
   reload: ReturnType<typeof useGetAdminCouponQuery>["refetch"];
 };
 
-export default function useCouponForm({ original, owner, onClose, onPending, reload }: CouponEditorOptions) {
+export default function useCouponForm({ original, onClose, onPending, reload }: CouponEditorOptions) {
   const [baseline, setBaseline] = useState(original);
   const [conflict, setConflict] = useState(false);
   const [reloading, setReloading] = useState(false);
@@ -30,25 +30,26 @@ export default function useCouponForm({ original, owner, onClose, onPending, rel
     resolver: zodResolver(couponFormSchema(baseline)),
     defaultValues: baseline ? couponToDraft(baseline) : emptyCoupon,
   });
-  const [discountType, audience, search, customers] = useWatch({
+  const [discountType, audience, customers] = useWatch({
     control: form.control,
-    name: ["discountType", "audience", "customerSearch", "customers"],
+    name: ["discountType", "audience", "customers"],
   });
   const selected = useFieldArray({
     control: form.control,
     name: "customers",
     keyName: "key",
   });
-  const q = useDebouncedValue(search.trim(), 350);
-  const results = useSearchOrderCustomersQuery(
-    { q, owner },
-    { skip: audience !== "SPECIFIC_CUSTOMERS" || q.length < 2 },
-  );
   const busy =
     form.formState.isSubmitting ||
     creating.isLoading ||
     updating.isLoading ||
     reloading;
+  const addCustomers = (incoming: CustomerOption[]) => {
+    const current = form.getValues("customers");
+    const additions = unselectedCustomers(incoming, current);
+    if (!busy && current.length + additions.length <= 1000) selected.append(additions);
+  };
+  const removeCustomer = (index: number) => { if (!busy) selected.remove(index); };
   const submit = form.handleSubmit(async (values) => {
     if (busy || conflict) return;
     onPending(true);
@@ -86,5 +87,5 @@ export default function useCouponForm({ original, owner, onClose, onPending, rel
       onPending(false);
     }
   };
-  return { form, baseline, conflict, busy, submit, refresh, discountType, audience, customers, selected, q, results };
+  return { form, baseline, conflict, busy, submit, refresh, discountType, audience, customers, selected, addCustomers, removeCustomer };
 }

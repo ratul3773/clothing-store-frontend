@@ -18,7 +18,6 @@ export const emptyCoupon: CouponDraft = {
   expiresAt: "",
   note: "",
   customers: [],
-  customerSearch: "",
 };
 export const couponToDraft = (coupon: AdminCouponDetail): CouponDraft => ({
   code: coupon.code,
@@ -31,7 +30,6 @@ export const couponToDraft = (coupon: AdminCouponDetail): CouponDraft => ({
   startsAt: toDhakaInput(coupon.startsAt),
   expiresAt: toDhakaInput(coupon.expiresAt),
   note: coupon.note ?? "",
-  customerSearch: "",
   customers: coupon.assignments.map(({ customerId, customer }) => ({
     id: customerId,
     ...customer.user,

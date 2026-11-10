@@ -33,7 +33,6 @@ const fields = z.object({
     .refine((value) => !value || validDate(value), "Enter a valid start date"),
   expiresAt: z.string().refine(validDate, "Expiry date is required"),
   note: z.string().trim().max(500),
-  customerSearch: z.string(),
   customers: z
     .array(
       z.object({

@@ -55,7 +55,7 @@ function Coupons({ owner }: { owner: string }) {
               setOpen(true);
             }}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" />
             New coupon
           </CmsButton>
         </div>
@@ -67,11 +67,12 @@ function Coupons({ owner }: { owner: string }) {
             </CmsButton>
           </div>
         ) : (
-          <div aria-busy={query.isFetching}>
+          // <div aria-busy={query.isFetching}>
             <DataTable
               rows={coupons}
               rowKey={(coupon) => coupon.id}
               onRowClick={edit}
+              isLoading={query.isFetching || query.isLoading}
               empty={
                 <Empty
                   title="No coupons"
@@ -156,7 +157,7 @@ function Coupons({ owner }: { owner: string }) {
                 },
               ]}
             />
-          </div>
+          // </div>
         )}
         {query.currentData?.meta && (
           <div className="px-3">
