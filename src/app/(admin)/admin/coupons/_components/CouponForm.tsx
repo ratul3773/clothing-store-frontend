@@ -1,47 +1,334 @@
-'use client'
+"use client";
+
+import { useState } from "react";
+import Modal from "@/components/cms/Modal";
+import { FormField } from "@/components/common/form-field";
 import { CmsButton } from "@/components/ui/button";
-import { useWatch } from "react-hook-form";
+import { Skeleton } from "@/components/ui/skeleton";
+import { apiErrorMessage } from "@/redux/api.utils";
+import { useGetAdminCouponQuery } from "@/redux/apis/coupon.api";
+import useCouponForm, {
+  type CouponEditorOptions,
+} from "../_hooks/useCouponForm";
+import { FadeArc } from "@/components/animation/fade-arc";
 
-import { FormField } from '@/components/common/form-field'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import { couponFormSchema } from '../_schemas/coupon.schema'
-
-import Modal from '@/components/cms/Modal'
-
-import { useStore } from '@/components/providers/StoreProvider'
-import { saveCoupon } from '@/data/cms'
-import { couponToDraft, draftToCoupon, emptyCoupon, type Coupon, type CouponDraft } from '../_utils/coupon.utils'
-
-type Props = { open: boolean; onOpenChange: (o: boolean) => void; coupon: Coupon | null }
-
-export default function CouponForm({ open, onOpenChange, coupon }: Props) {
-  return open ? <Inner key={coupon?.code ?? 'new'} onOpenChange={onOpenChange} coupon={coupon} /> : null
+export default function CouponForm({
+  open,
+  onOpenChange,
+  couponId,
+  owner,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  couponId: string | null;
+  owner: string;
+}) {
+  const [saving, setSaving] = useState(false);
+  const detail = useGetAdminCouponQuery(
+    { id: couponId ?? "", owner },
+    { skip: !open || !couponId, refetchOnMountOrArgChange: true },
+  );
+  return (
+    <Modal
+      open={open}
+      onOpenChange={(value) => {
+        if (!saving) onOpenChange(value);
+      }}
+      title={couponId ? "Edit coupon" : "New coupon"}
+      size="lg"
+    >
+      {open &&
+        (couponId && !detail.currentData ? (
+          detail.error ? (
+            <div role="alert">
+              <p>{apiErrorMessage(detail.error)}</p>
+              <CmsButton onClick={() => void detail.refetch()}>
+                Retry coupon
+              </CmsButton>
+            </div>
+          ) : (
+            <Skeleton className="h-64 w-full" />
+          )
+        ) : (
+          <Editor
+            key={couponId ?? "new"}
+            original={couponId ? detail.currentData! : null}
+            owner={owner}
+            onClose={() => onOpenChange(false)}
+            onPending={setSaving}
+            reload={detail.refetch}
+          />
+        ))}
+    </Modal>
+  );
 }
 
-function Inner({ onOpenChange, coupon }: Omit<Props, 'open'>) {
-  const { toast } = useStore()
-  const form = useForm<CouponDraft>({ resolver: zodResolver(couponFormSchema(coupon?.code)), defaultValues: coupon ? couponToDraft(coupon) : emptyCoupon })
-  const d = useWatch({ control: form.control, compute: (values) => values })
-
-  const submit = form.handleSubmit(() => {
-    saveCoupon(draftToCoupon(d), coupon?.code)
-    toast(coupon ? 'Coupon updated' : 'Coupon created')
-    onOpenChange(false)
-  })
-
+function Editor(props: CouponEditorOptions) {
+  const {
+    form,
+    baseline,
+    conflict,
+    busy,
+    submit,
+    refresh,
+    discountType,
+    audience,
+    customers,
+    selected,
+    q,
+    results,
+  } = useCouponForm(props);
+  const { onClose } = props;
   return (
-    <Modal open onOpenChange={onOpenChange} title={coupon ? `Edit ${coupon.code}` : 'New coupon'} footer={<><CmsButton variant="outline" onClick={() => onOpenChange(false)}>Cancel</CmsButton><CmsButton variant="default" type="submit" form="coupon-form">Save</CmsButton></>}>
-      <form id="coupon-form" onSubmit={submit} noValidate className="grid gap-4">
-        <FormField form={form} id="coupon-code" name="code" isAdmin isInput label="Code" className="font-mono uppercase" onValueChange={(value) => form.setValue('code', value.toUpperCase(), { shouldDirty: true })} />
-        <div className="grid grid-cols-2 gap-4">
-          <FormField form={form} id="coupon-type" name="type" isAdmin isSelect label="Type" options={[{ value: "pct", label: "Percentage (%)" }, { value: "fix", label: "Fixed amount (৳)" }]} />
-          <FormField form={form} id="coupon-value" name="value" isAdmin isInput label={d.type === 'pct' ? 'Value (%)' : 'Value (৳)'} type="number" min={0} />
-          <FormField form={form} id="coupon-min" name="min" isAdmin isInput label="Minimum order (৳)" type="number" min={0} />
-          {d.type === 'pct' && <FormField form={form} id="coupon-max" name="max" isAdmin isInput label="Max discount (৳)" description="0 = no cap" type="number" min={0} />}
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      {form.formState.errors.root?.server?.message && (
+        <p role="alert" className="text-sm text-destructive">
+          {form.formState.errors.root.server.message}
+        </p>
+      )}
+      {conflict && (
+        <div role="alert" className="flex flex-col gap-2">
+          <p className="text-sm">
+            This coupon changed. Your draft has been kept. Reload to replace it
+            with the latest version.
+          </p>
+          <CmsButton
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => void refresh()}
+          >
+            Reload latest coupon
+          </CmsButton>
         </div>
-        <FormField form={form} id="coupon-note" name="note" isAdmin isInput label="Note" description="Shown to customers. Auto-generated if empty." />
-      </form>
-    </Modal>
-  )
+      )}
+      <fieldset disabled={busy} className="flex flex-col gap-4">
+        <FormField
+          id="coupon-code"
+          isAdmin
+          isInput
+          disabled={busy}
+          form={form}
+          name="code"
+          label="Code"
+          readOnly={!!baseline}
+          description={
+            baseline
+              ? "Codes cannot be changed."
+              : "3?50 letters, digits, underscores or hyphens."
+          }
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            id="coupon-discountType"
+            isAdmin
+            isSelect
+            disabled={busy}
+            form={form}
+            name="discountType"
+            label="Discount type"
+            options={[
+              { value: "PERCENTAGE", label: "Percentage" },
+              { value: "FIXED", label: "Fixed taka amount" },
+            ]}
+          />
+          <FormField
+            id="coupon-value"
+            isAdmin
+            isInput
+            disabled={busy}
+            form={form}
+            name="value"
+            label={
+              discountType === "PERCENTAGE" ? "Percentage" : "Discount (taka)"
+            }
+            type="number"
+            min={1}
+            step={1}
+          />
+          <FormField
+            id="coupon-minimumSpend"
+            isAdmin
+            isInput
+            disabled={busy}
+            form={form}
+            name="minimumSpend"
+            label="Minimum spend (taka)"
+            type="number"
+            min={0}
+            step={1}
+          />
+          {discountType === "PERCENTAGE" && (
+            <FormField
+              id="coupon-maxDiscount"
+              isAdmin
+              isInput
+              disabled={busy}
+              form={form}
+              name="maxDiscount"
+              label="Maximum discount (taka)"
+              description="Leave blank for no cap."
+              type="number"
+              min={1}
+              step={1}
+            />
+          )}
+          <FormField
+            id="coupon-startsAt"
+            isAdmin
+            isInput
+            disabled={busy}
+            form={form}
+            name="startsAt"
+            label="Starts at (Dhaka, optional)"
+            type="datetime-local"
+            step={1}
+          />
+          <FormField
+            id="coupon-expiresAt"
+            isAdmin
+            isInput
+            disabled={busy}
+            form={form}
+            name="expiresAt"
+            label="Expires at (Dhaka)"
+            type="datetime-local"
+            step={1}
+            required
+          />
+        </div>
+        <FormField
+          id="coupon-audience"
+          isAdmin
+          isSelect
+          disabled={busy}
+          form={form}
+          name="audience"
+          label="Available to"
+          options={[
+            { value: "ALL_CUSTOMERS", label: "All verified customers" },
+            { value: "SPECIFIC_CUSTOMERS", label: "Selected customers" },
+          ]}
+        />
+        {audience === "SPECIFIC_CUSTOMERS" && (
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-2 text-sm font-medium">
+              Selected customers ({customers.length}/1000)
+            </legend>
+            {selected.fields.map((customer, index) => (
+              <div
+                key={customer.key}
+                className="flex items-center justify-between gap-2 text-sm"
+              >
+                <span>
+                  {customer.name} ? {customer.email}
+                </span>
+                <CmsButton
+                  type="button"
+                  variant="ghost"
+                  aria-label={`Remove ${customer.name}`}
+                  onClick={() => selected.remove(index)}
+                >
+                  Remove
+                </CmsButton>
+              </div>
+            ))}
+            {form.formState.errors.customers?.message && (
+              <p role="alert" className="text-sm text-destructive">
+                {form.formState.errors.customers.message}
+              </p>
+            )}
+            <FormField
+              id="coupon-customerSearch"
+              isAdmin
+              isInput
+              disabled={busy}
+              form={form}
+              name="customerSearch"
+              label="Find customers"
+              description="Search by name, email or phone (at least 2 characters)."
+              maxLength={100}
+            />
+            {results.isFetching && (
+              <p role="status" className="text-sm">
+                Finding customers?
+              </p>
+            )}
+            {results.error && (
+              <div role="alert">
+                <p>{apiErrorMessage(results.error)}</p>
+                <CmsButton type="button" onClick={() => void results.refetch()}>
+                  Retry customer search
+                </CmsButton>
+              </div>
+            )}
+            {q.length >= 2 &&
+              !results.isFetching &&
+              results.currentData?.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  No active customers found. Refine the search.
+                </p>
+              )}
+            {results.currentData?.map((customer) => (
+              <CmsButton
+                key={customer.id}
+                type="button"
+                variant="outline"
+                className="h-auto justify-start whitespace-normal text-left"
+                disabled={
+                  customers.length >= 1000 ||
+                  customers.some((item) => item.id === customer.id)
+                }
+                onClick={() => selected.append(customer)}
+              >
+                {customer.name} ? {customer.phone ?? customer.email}
+              </CmsButton>
+            ))}
+          </fieldset>
+        )}
+        <FormField
+          id="coupon-note"
+          isAdmin
+          isInput
+          disabled={busy}
+          form={form}
+          name="note"
+          label="Customer note (optional)"
+          maxLength={500}
+        />
+        <FormField
+          id="coupon-isActive"
+          isAdmin
+          isSwitch
+          disabled={busy}
+          form={form}
+          name="isActive"
+          label="Active"
+          description="Expiry and customer eligibility still apply."
+        />
+      </fieldset>
+      <div className="flex justify-end gap-2">
+        <CmsButton
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={onClose}
+        >
+          Cancel
+        </CmsButton>
+        <CmsButton
+          type="submit"
+          disabled={busy || conflict || !form.formState.isDirty}
+        >
+          {busy ? (
+            <>
+              <FadeArc className="size-4" /> Saving...
+            </>
+          ) : (
+            "Save coupon"
+          )}
+        </CmsButton>
+      </div>
+    </form>
+  );
 }
