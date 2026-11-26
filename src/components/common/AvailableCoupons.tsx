@@ -47,7 +47,14 @@ export default function AvailableCoupons({
         </Button>
       </div>
     );
-  if (!query.currentData) return <Skeleton className="h-24 w-full" />;
+  if (!query.currentData)
+    return (
+      <div className="grid sm:grid-cols-3 gap-3">
+        <Skeleton className="h-20 w-full rounded" />
+        <Skeleton className="h-20 w-full rounded" />
+        <Skeleton className="h-20 w-full rounded" />
+      </div>
+    );
   return (
     <div className="flex flex-col gap-3" aria-busy={query.isFetching}>
       {!query.currentData.items.length && (
@@ -55,47 +62,53 @@ export default function AvailableCoupons({
           No available coupons on this page.
         </p>
       )}
-      {query.currentData.items.map((coupon) => {
-        const sameSelection = selected?.id === coupon.id && selected.version === coupon.version;
-        const changed = selected?.id === coupon.id && !sameSelection;
-        const error =
-          subtotal === undefined ? "" : couponDiscount(coupon, subtotal).error;
-        return (
-          <article
-            key={coupon.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded border border-dashed border-border p-4"
-          >
-            <div className="flex flex-col gap-1 text-sm">
-              <strong className="break-all">{coupon.code}</strong>
-              <p>{couponLabel(coupon)}</p>
-              <p className="text-muted-foreground">
-                Minimum {bdt(coupon.minimumSpend)} · Expires{" "}
-                {couponDate(coupon.expiresAt)} (Dhaka)
-              </p>
-              {coupon.note && <p>{coupon.note}</p>}
-              {changed && <p className="text-muted-foreground">Terms changed. Apply again to use this discount.</p>}
-              {error && <p className="text-destructive">{error}</p>}
-            </div>
-            {onSelect && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={
-                  disabled ||
-                  query.isFetching ||
-                  !!error ||
-                  sameSelection
-                }
-                onClick={() => onSelect(coupon)}
-                aria-label={`Apply ${coupon.code}`}
-              >
-                {sameSelection ? "Selected" : "Apply"}
-              </Button>
-            )}
-          </article>
-        );
-      })}
+      <div className="grid sm:grid-cols-3 gap-3">
+        {query.currentData.items.map((coupon) => {
+          const sameSelection =
+            selected?.id === coupon.id && selected.version === coupon.version;
+          const changed = selected?.id === coupon.id && !sameSelection;
+          const error =
+            subtotal === undefined
+              ? ""
+              : couponDiscount(coupon, subtotal).error;
+          return (
+            <article
+              key={coupon.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded border border-dashed border-primary p-4"
+            >
+              <div className="flex flex-col gap-1 text-sm">
+                <strong className="break-all">{coupon.code}</strong>
+                <p>{couponLabel(coupon)}</p>
+                <p className="text-muted-foreground">
+                  Minimum {bdt(coupon.minimumSpend)} · Expires{" "}
+                  {couponDate(coupon.expiresAt)} (Dhaka)
+                </p>
+                {coupon.note && <p>{coupon.note}</p>}
+                {changed && (
+                  <p className="text-muted-foreground">
+                    Terms changed. Apply again to use this discount.
+                  </p>
+                )}
+                {error && <p className="text-destructive">{error}</p>}
+              </div>
+              {onSelect && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={
+                    disabled || query.isFetching || !!error || sameSelection
+                  }
+                  onClick={() => onSelect(coupon)}
+                  aria-label={`Apply ${coupon.code}`}
+                >
+                  {sameSelection ? "Selected" : "Apply"}
+                </Button>
+              )}
+            </article>
+          );
+        })}
+      </div>
       {query.currentData.meta && (
         <Pagination
           mode="normal"
