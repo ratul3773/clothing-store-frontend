@@ -8,6 +8,8 @@ export default function WishlistBatchActions({
   selectedCount,
   itemCount,
   busy,
+  addingSelected,
+  addingAll,
   cartReady,
   onAddSelected,
   onAddAll,
@@ -15,6 +17,8 @@ export default function WishlistBatchActions({
   selectedCount: number;
   itemCount: number;
   busy: boolean;
+  addingSelected: boolean;
+  addingAll: boolean;
   cartReady: boolean;
   onAddSelected: () => void;
   onAddAll: () => void;
@@ -27,14 +31,28 @@ export default function WishlistBatchActions({
         disabled={busy || !cartReady || selectedCount === 0}
         onClick={onAddSelected}
       >
-        {busy ? <><FadeArc className="size-3.5" /> <TextShimmerWave>Adding...</TextShimmerWave></> : `Add ${selectedCount} selected`}
+        {addingSelected ? (
+          <>
+            <FadeArc className="size-3.5" />
+            <TextShimmerWave>Adding selected...</TextShimmerWave>
+          </>
+        ) : (
+          `Add ${selectedCount} selected`
+        )}
       </Button>
       <Button
         type="button"
         disabled={busy || !cartReady || itemCount === 0}
         onClick={onAddAll}
       >
-        Add all
+        {addingAll ? (
+          <>
+            <FadeArc className="size-3.5" />
+            <TextShimmerWave>Adding all...</TextShimmerWave>
+          </>
+        ) : (
+          `Add all`
+        )}
       </Button>
     </div>
   );

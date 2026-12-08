@@ -29,9 +29,11 @@ export default function WishlistView() {
   const { cart, edit } = useCart();
   const [choices, setChoices] = useState<Record<string, WishlistChoice>>({});
   const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const [isAddingBatch, setIsAddingBatch] = useState(false);
+  const [addingBatch, setAddingBatch] = useState<"selected" | "all" | null>(
+    null,
+  );
   const rows = wishlist.hydratedItems;
-  const busy = wishlist.pending || cart.busy || isAddingBatch;
+  const busy = wishlist.pending || cart.busy || addingBatch !== null;
 
   const choiceFor = (row: HydratedWishlistItem) => ({
     ...(row.product ? defaultWishlistChoice(row.product) : {}),
@@ -58,26 +60,32 @@ export default function WishlistView() {
     });
   };
 
-  const addBatch = async (targets: HydratedWishlistItem[]) => {
-    if (isAddingBatch || !cart.ready || cart.busy) return;
-    setIsAddingBatch(true);
+  const addBatch = async (
+    targets: HydratedWishlistItem[],
+    type: "selected" | "all",
+  ) => {
+    if (addingBatch || !cart.ready || cart.busy) return;
+    setAddingBatch(type);
     let added = 0;
     let skipped = 0;
     let failed = 0;
     let removeFailed = 0;
-    for (const row of targets) {
-      const result = await addWishlistRowToCart(
-        row,
-        choiceFor(row),
-        (intent) => edit(intent, { notify: false, openDrawer: false }),
-        wishlist.remove,
-      );
-      if (result === "added" || result === "added-remove-failed") added += 1;
-      if (result === "added-remove-failed") removeFailed += 1;
-      if (result === "skipped") skipped += 1;
-      if (result === "failed") failed += 1;
+    try {
+      for (const row of targets) {
+        const result = await addWishlistRowToCart(
+          row,
+          choiceFor(row),
+          (intent) => edit(intent, { notify: false, openDrawer: false }),
+          (item) => wishlist.remove(item, { notify: false }),
+        );
+        if (result === "added" || result === "added-remove-failed") added += 1;
+        if (result === "added-remove-failed") removeFailed += 1;
+        if (result === "skipped") skipped += 1;
+        if (result === "failed") failed += 1;
+      }
+    } finally {
+      setAddingBatch(null);
     }
-    setIsAddingBatch(false);
     if (added > 0) openCartDrawer();
     const summary = [
       `${added} item${added === 1 ? "" : "s"} added`,
@@ -130,9 +138,11 @@ export default function WishlistView() {
           selectedCount={selectedRows.length}
           itemCount={rows.length}
           busy={busy}
+          addingSelected={addingBatch === "selected"}
+          addingAll={addingBatch === "all"}
           cartReady={cart.ready}
-          onAddSelected={() => void addBatch(selectedRows)}
-          onAddAll={() => void addBatch(rows)}
+          onAddSelected={() => void addBatch(selectedRows, "selected")}
+          onAddAll={() => void addBatch(rows, "all")}
         />
       </div>
 
@@ -159,7 +169,7 @@ export default function WishlistView() {
                       row,
                       choice,
                       (cartIntent) => edit(cartIntent),
-                      wishlist.remove,
+                      (item) => wishlist.remove(item, { notify: false }),
                     );
                 }}
                 onRemove={() =>

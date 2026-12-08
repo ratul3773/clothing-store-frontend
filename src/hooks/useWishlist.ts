@@ -59,21 +59,43 @@ export default function useWishlist(hydrate = true) {
       items.some((item) => item.type === type && item.itemId === itemId),
     [items],
   );
-  const runMutation = useCallback(async (operation: () => Promise<unknown>) => {
-    try {
-      await operation();
-      return true;
-    } catch (error) {
-      toast.error(apiErrorMessage(error, "Could not update your wishlist."));
-      return false;
-    }
-  }, []);
+  const runMutation = useCallback(
+    async (
+      operation: () => Promise<unknown>,
+      successMessage: string,
+      notify: boolean,
+    ) => {
+      try {
+        await operation();
+        if (notify) toast.success(successMessage);
+        return true;
+      } catch (error) {
+        if (notify)
+          toast.error(apiErrorMessage(error, "Could not update your wishlist."));
+        return false;
+      }
+    },
+    [],
+  );
   const add = useCallback(
-    (input: WishlistItemInput) => runMutation(() => addItem(input).unwrap()),
+    (input: WishlistItemInput) =>
+      runMutation(
+        () => addItem(input).unwrap(),
+        "Added to wishlist",
+        true,
+      ),
     [addItem, runMutation],
   );
   const remove = useCallback(
-    (input: WishlistItemInput) => runMutation(() => removeItem(input).unwrap()),
+    (
+      input: WishlistItemInput,
+      options: { notify?: boolean } = {},
+    ) =>
+      runMutation(
+        () => removeItem(input).unwrap(),
+        "Removed from wishlist",
+        options.notify ?? true,
+      ),
     [removeItem, runMutation],
   );
   const toggle = useCallback(
