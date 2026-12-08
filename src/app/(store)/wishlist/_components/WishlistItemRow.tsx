@@ -49,8 +49,8 @@ export default function WishlistItemRow({
         <Image
           src={image}
           alt={product?.name ?? ""}
-          width={112}
-          height={140}
+          width={80}
+          height={100}
           className="h-32 w-24 rounded-sm bg-muted object-cover"
         />
       <div className="min-w-0">
@@ -95,7 +95,7 @@ export default function WishlistItemRow({
         )}
       </div>
       <div className="flex items-center gap-2 ">
-        <Button
+        {/* <Button
           type="button"
           size="sm"
           disabled={busy || !canAdd}
@@ -103,7 +103,7 @@ export default function WishlistItemRow({
         >
           {busy ? <><FadeArc className="size-3.5" /> <TextShimmerWave>Adding...</TextShimmerWave></> : "Add to bag"}
 
-        </Button>
+        </Button> */}
         <Button
           type="button"
           size="icon"

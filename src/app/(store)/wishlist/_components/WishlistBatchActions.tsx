@@ -1,5 +1,7 @@
 "use client";
 
+import { FadeArc } from "@/components/animation/fade-arc";
+import { TextShimmerWave } from "@/components/animation/text-shimmer";
 import { Button } from "@/components/ui/button";
 
 export default function WishlistBatchActions({
@@ -25,7 +27,7 @@ export default function WishlistBatchActions({
         disabled={busy || !cartReady || selectedCount === 0}
         onClick={onAddSelected}
       >
-        Add selected
+        {busy ? <><FadeArc className="size-3.5" /> <TextShimmerWave>Adding...</TextShimmerWave></> : `Add ${selectedCount} selected`}
       </Button>
       <Button
         type="button"

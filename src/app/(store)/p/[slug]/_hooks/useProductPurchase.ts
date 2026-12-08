@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import useWishlist from "@/hooks/useWishlist";
 import useCart from "@/hooks/useCart";
 import useQuantityDraft from "@/hooks/useQuantityDraft";
 import type { Product } from "@/data/catalog";
@@ -13,7 +12,6 @@ const stockOf = (product: Product, color: string, size: string) =>
   )?.available ?? 0;
 
 export default function useProductPurchase(p: Product) {
-  const wishlist = useWishlist();
   const { cart, edit, reload } = useCart();
   const [ci, setCi] = useState(0);
   const [size, setSize] = useState<string | null>(null);
@@ -87,8 +85,6 @@ export default function useProductPurchase(p: Product) {
     }
   };
 
-  const wishlistType = p.type === "COMBO" ? "COMBO" : "PRODUCT";
-  const wishlistId = wishlistType === "COMBO" ? (p.comboId ?? p.id) : p.id;
   return {
     ci,
     setCi,
@@ -103,10 +99,6 @@ export default function useProductPurchase(p: Product) {
     decQty,
     incQty,
     add,
-    liked: wishlist.has(wishlistType, wishlistId),
-    wishlistPending: wishlist.pending,
-    toggleWish: () =>
-      void wishlist.toggle({ type: wishlistType, itemId: wishlistId }),
     stockOf,
     adding: cart.busy,
     error: cart.error,

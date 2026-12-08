@@ -19,6 +19,7 @@ import type {
 } from "@/redux/apis/types/wishlist.types";
 import WishlistBatchActions from "./WishlistBatchActions";
 import WishlistItemRow from "./WishlistItemRow";
+import WishlistSkeleton from "./WishlistSkeleton";
 
 const rowKey = (type: WishlistItemType, itemId: string) =>
   `${type}:${itemId}`;
@@ -92,8 +93,7 @@ export default function WishlistView() {
     else toast.info(summary || "No items were added.");
   };
 
-  if (wishlist.isLoading && !wishlist.items.length)
-    return <p role="status">Loading wishlist…</p>;
+  if (wishlist.isLoading) return <WishlistSkeleton />;
 
   if (wishlist.error) {
     return (

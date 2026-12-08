@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { activeFlash, type Product } from "@/data/catalog";
 import { useCms } from "@/lib/useCms";
+import useWishlist from "@/hooks/useWishlist";
 
 const MotionImage = motion.create(Image);
 
@@ -23,6 +25,10 @@ export default function ProductGallery({
   onSelect,
 }: Props) {
   useCms();
+  const wishlist = useWishlist();
+  const wishlistType = p.type === "COMBO" ? "COMBO" : "PRODUCT";
+  const wishlistId = wishlistType === "COMBO" ? (p.comboId ?? p.id) : p.id;
+  const liked = wishlist.has(wishlistType, wishlistId);
   const flash = activeFlash(p);
   const [selection, setSelection] = useState({
     colorImage: color.image,
@@ -103,6 +109,23 @@ export default function ProductGallery({
             <Badge key={b}>{b.replace("_", " ")}</Badge>
           ))}
         </div>
+        <Button
+          type="button"
+          aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
+          aria-pressed={liked}
+          variant="ghost"
+          size="icon"
+          disabled={wishlist.pending}
+          onClick={() =>
+            void wishlist.toggle({ type: wishlistType, itemId: wishlistId })
+          }
+          className="absolute right-4 top-4 z-10 rounded-full bg-background/90 shadow-sm"
+        >
+          <Heart
+            size={20}
+            className={cn(liked && "fill-accent text-accent")}
+          />
+        </Button>
       </div>
     </div>
   );
