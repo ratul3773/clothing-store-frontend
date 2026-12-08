@@ -1,4 +1,4 @@
-import { combos, coupons, products, taxonomy, type Product, type Taxon } from '@/data/catalog'
+import { combos, products, taxonomy, type Product, type Taxon } from '@/data/catalog'
 import { banners, emit, flashSales, settings, type Banner, type FlashSale, type Settings } from '@/data/site'
 import { DEMO_REFERENCE_TIME } from '@/data/demoTime'
 
@@ -89,19 +89,6 @@ export const deleteCombo = (id: string) =>
   change(() => {
     const i = combos.findIndex((x) => x.id === id)
     if (i >= 0) combos.splice(i, 1)
-  })
-
-// coupons
-export const saveCoupon = (c: (typeof coupons)[number], prevCode?: string) =>
-  change(() => {
-    const i = coupons.findIndex((x) => x.code === (prevCode ?? c.code))
-    if (i >= 0) coupons[i] = c
-    else coupons.push(c)
-  })
-export const deleteCoupon = (code: string) =>
-  change(() => {
-    const i = coupons.findIndex((x) => x.code === code)
-    if (i >= 0) coupons.splice(i, 1)
   })
 
 // banners

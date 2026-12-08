@@ -185,11 +185,6 @@ export const combos: Combo[] = [
   { id: 'c3', name: 'Dinner Ready', tag: 'Poplin + Trouser', items: [{ id: 'p2', color: 0 }, { id: 'p8', color: 1 }], price: 4990, image: img('1602810316693-3667c854239a', 800) },
 ]
 
-export const coupons = [
-  { code: 'WELCOME10', type: 'pct' as const, value: 10, min: 1500, max: 400, note: '10% off, up to ৳400, min order ৳1,500' },
-  { code: 'EID200', type: 'fix' as const, value: 200, min: 2500, max: 200, note: '৳200 off orders above ৳2,500' },
-]
-
 export const DELIVERY = {
   get dhaka() { return settings.delivery.dhaka },
   get outside() { return settings.delivery.outside },

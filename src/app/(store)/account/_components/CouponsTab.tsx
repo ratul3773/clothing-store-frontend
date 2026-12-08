@@ -1,20 +1,22 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { Ticket } from 'lucide-react'
-import { coupons } from '@/data/catalog'
-import { useCms } from '@/lib/useCms'
+import AvailableCoupons from "@/components/common/AvailableCoupons";
+import { authClient } from "@/lib/auth-client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CouponsTab() {
-  useCms()
+  const session = authClient.useSession();
+  const user = session.data?.user;
+  if (session.isPending) return <Skeleton className="h-32 w-full" />;
+  if (session.error)
+    return (
+      <p role="alert">Could not verify your session. Please sign in again.</p>
+    );
+  if (!user?.emailVerified || user.role !== "customer")
+    return <p>Sign in with a verified customer account to view coupons.</p>;
   return (
-    <>
-      {coupons.map((c) => (
-        <div key={c.code} className="relative flex items-center gap-4 overflow-hidden rounded-[3px] border-2 border-dashed border-accent bg-accent/10 p-5">
-          <Ticket className="text-accent" /><div><p className="font-displaysm:text-xl">{c.code}</p><p className="text-sm text-muted-foreground">{c.note}</p></div>
-        </div>
-      ))}
-      <Link href="/checkout" className="label-mono underline underline-offset-4">Use at checkout →</Link>
-    </>
-  )
+    <div className="col-span-full">
+      <AvailableCoupons key={user.id} owner={user.id} />
+    </div>
+  );
 }

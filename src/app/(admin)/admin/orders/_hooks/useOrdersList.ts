@@ -24,5 +24,16 @@ export default function useOrdersList() {
       refetchOnMountOrArgChange: true,
     },
   );
-  return { session, router, setFilters, setPage, limit, setLimit, creating, setCreating, owner, query };
+  return {
+    session,
+    router,
+    setFilters,
+    setPage,
+    limit,
+    setLimit,
+    creating,
+    setCreating,
+    owner,
+    query,
+  };
 }

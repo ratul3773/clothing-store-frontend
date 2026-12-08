@@ -1,6 +1,7 @@
 import type { PaginationQuery } from "../../api.utils";
 import type { DeliveryZone } from "./address.types";
 import type { ComboSelection } from "./combo.types";
+import type { CouponSnapshot } from "./coupon.types";
 
 export type OrderStatus =
   | "PENDING_CONFIRMATION"
@@ -32,7 +33,11 @@ export type OrderTotals = {
   deliveryFee: number;
   total: number;
 };
-export type DeliveryPolicy = { inside: number; outside: number; freeAbove: number };
+export type DeliveryPolicy = {
+  inside: number;
+  outside: number;
+  freeAbove: number;
+};
 export type OrderComponent = {
   id: string;
   variantId: string;
@@ -55,7 +60,11 @@ export type OrderLine = {
   imageUrl?: string | null;
   components: OrderComponent[];
 };
-export type OrderDisplay = OrderAddress & OrderTotals & { lines: OrderLine[] };
+export type OrderDisplay = OrderAddress &
+  OrderTotals & {
+    lines: OrderLine[];
+    coupon?: Pick<CouponSnapshot, "code" | "appliedAmount"> | null;
+  };
 export type OrderHistory = {
   id: string;
   event: string;
@@ -88,6 +97,7 @@ export type OrderReceipt = OrderSummary &
     lines: OrderLine[];
     history: OrderHistory[];
     guestToken?: string;
+    coupon: CouponSnapshot | null;
     createdById?: string | null;
   };
 export type OrderDestination =
@@ -95,6 +105,7 @@ export type OrderDestination =
   | { addressId: string };
 export type CheckoutSelection = { id: string; type: "VARIANT" | "COMBO" };
 export type CheckoutPayload = {
+  couponCode?: string;
   lines: CheckoutSelection[];
   version: number;
   destination: OrderDestination;

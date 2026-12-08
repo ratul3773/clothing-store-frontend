@@ -9,6 +9,8 @@ export const baseApi = createApi({
   }),
 
   tagTypes: [
+    "Coupons",
+    "Coupon",
     "Combos",
     "Combo",
     "Auth",

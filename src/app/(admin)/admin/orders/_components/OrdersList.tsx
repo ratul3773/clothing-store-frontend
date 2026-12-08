@@ -15,7 +15,18 @@ import ManualOrderModal from "./ManualOrderModal";
 import OrdersFilters from "./OrdersFilters";
 
 export default function OrdersList() {
-  const { session, router, setFilters, setPage, limit, setLimit, creating, setCreating, owner, query } = useOrdersList();
+  const {
+    session,
+    router,
+    setFilters,
+    setPage,
+    limit,
+    setLimit,
+    creating,
+    setCreating,
+    owner,
+    query,
+  } = useOrdersList();
   return (
     <div>
       <PageHeader
@@ -26,11 +37,7 @@ export default function OrdersList() {
             : "Cash on delivery orders"
         }
         actions={
-          <CmsButton
-
-            disabled={!owner}
-            onClick={() => setCreating(true)}
-          >
+          <CmsButton disabled={!owner} onClick={() => setCreating(true)}>
             <Plus className="size-4" />
             Create manual order
           </CmsButton>

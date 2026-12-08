@@ -15,6 +15,7 @@ import { apiErrorMessage } from "@/redux/api.utils";
 import { clearCheckoutHandoff, readCheckoutHandoff } from "@/lib/order-storage";
 import { emptyOrderAddress, orderAddressPayload } from "@/lib/order-form";
 import { cartOrderLines, orderTotals } from "@/lib/order-summary";
+import { couponDiscount } from "@/lib/coupon";
 import useOrderAttempt from "@/hooks/useOrderAttempt";
 import type useCart from "@/hooks/useCart";
 import {
@@ -43,10 +44,12 @@ export default function useCheckout(
       savedAddressId: "new",
       address: emptyOrderAddress,
       note: "",
+      coupon: null,
     },
     mode: "onChange",
   });
   const address = useWatch({ control: form.control, name: "address" });
+  const coupon = useWatch({ control: form.control, name: "coupon" });
   const attempt = useOrderAttempt(owner, false, (order) => {
     clearCheckoutHandoff();
     setCompleted(order);
@@ -78,15 +81,24 @@ export default function useCheckout(
     selected.length === handoff.lines.length &&
     selected.every((line) => line.status === "AVAILABLE");
   const lines = validSelection ? cartOrderLines(selected) : [];
+  const subtotal = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
+  const discount = couponDiscount(coupon, subtotal);
   const totals = policy.currentData
     ? orderTotals(
-        lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0),
+        subtotal,
         address.zone,
         policy.currentData,
+        discount.discount,
       )
     : null;
-  const summary: OrderDisplay | null =
-    totals && validSelection ? { ...address, ...totals, lines } : null;
+  const submitted = attempt.attempt?.body;
+  const displayTotals = submitted?.expected ?? totals;
+  const displayCode = submitted
+    ? ("couponCode" in submitted ? submitted.couponCode : undefined)
+    : (!discount.error ? coupon?.code : undefined);
+  const summary: OrderDisplay | null = displayTotals && validSelection
+    ? { ...address, ...displayTotals, lines, coupon: displayCode ? { code: displayCode, appliedAmount: displayTotals.discount } : null }
+    : null;
   const place = (event?: React.BaseSyntheticEvent) =>
     form.handleSubmit(async (values) => {
       if (
@@ -101,6 +113,8 @@ export default function useCheckout(
         cart.refreshing
       )
         return;
+      const checked = couponDiscount(values.coupon, subtotal);
+      if (checked.error) { form.setError("coupon", { message: checked.error }); return; }
       const saved = addresses.find((item) => item.id === values.savedAddressId);
       const unchanged =
         saved &&
@@ -114,6 +128,7 @@ export default function useCheckout(
           ? { addressId: values.savedAddressId }
           : { address: orderAddressPayload(values.address) },
         ...(values.note ? { note: values.note } : {}),
+        ...(values.coupon ? { couponCode: values.coupon.code } : {}),
         expected: totals,
       };
       await attempt.submit(body);
@@ -129,6 +144,7 @@ export default function useCheckout(
     place,
     attempt,
     completed,
+    couponError: discount.error,
     policyLoading: policy.isFetching,
     policyError: policy.error ? apiErrorMessage(policy.error) : "",
     retryPolicy: policy.refetch,

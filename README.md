@@ -2,11 +2,48 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+### Coupons
+
+Admin coupon management, account coupons, checkout selection and receipts use the
+backend coupon APIs through RTK Query. Deploy the backend coupon migration and
+the admin-detail customer-label addition before using these screens. Admin detail
+assignments preserve `customerId` and add `customer.user: { name, email, phone }`;
+customer-facing responses never include assignment labels.
+
+The admin form supports fixed/percentage discounts, minimum spend, percentage
+caps, selected customers, active status and required expiry. Date inputs are
+explicitly in Asia/Dhaka. Codes are immutable after creation. Editing sends only
+changed fields with the original version; conflicts preserve the draft and offer
+an explicit reload. Deactivate coupons instead of deleting them.
+
+Verified customers choose one coupon from the paginated available-coupon picker.
+Guests keep ordinary checkout and can sign in for coupons. Account coupon cards
+show the same terms and expiry without bypassing cart selection. Manual admin
+orders continue using manual discounts.
+
+Checkout computes its display from selected cart selling prices, including offers
+and combos. Percentage discounts round down, respect their cap and never exceed
+subtotal. Delivery eligibility uses subtotal before discount. Order creation alone
+verifies eligibility, expiry, prices and one-use rules; no preview or coupon
+validation API is called. A rejected coupon remains editable; an uncertain order
+locks changes and retries its exact stored payload and idempotency key.
+
+Receipts and invoices show the applied code from the immutable order snapshot.
+Customer coupon caches are account-scoped and refreshed after relevant mutations,
+on mount and on window focus.
+
+Run `bun run test:coupon` for pricing, forms, payload and API checks, or
+`bun test ./tests/coupon.test.ts ./tests/coupon-api.test.ts` with Bun's runner.
+Run `bun run test:coupon:browser` for mocked browser scenarios; set
+`PLAYWRIGHT_CHANNEL=msedge` to use installed Edge instead of Playwright Chromium.
+New coupon tests and the updated receipt fixture are explicitly included despite
+the repository's general test ignore rule.
+
 ### COD orders
 
 Checkout, customer receipts/account orders, and admin orders use the backend through
-RTK Query. All connected form fields use `src/components/common/form-field.tsx`
-with React Hook Form and Zod. Dashboard analytics and the legacy customer directory
+RTK Query. Connected forms use shared form controls with React Hook Form and Zod.
+Dashboard analytics and the legacy customer directory
 remain demo features.
 
 Configure `NEXT_PUBLIC_API_URL` to the backend `/api/v1` URL and
@@ -77,3 +114,28 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Coupon recipient finder
+
+Customer-specific coupon forms use the paginated `/api/v1/admin/customers`
+endpoint. Admins can search contacts, choose this month (default), previous
+month, the last 30 calendar days including today, all time, or custom dates,
+then filter delivered merchandise spend and order counts. Dates are Bangladesh
+calendar dates; custom end dates include the whole day. Spending excludes
+delivery fees and includes discounts. Sorting supports spend, order count, and
+latest delivery. Apply filters explicitly; pressing Enter inside a filter
+applies it without submitting the coupon.
+
+Select individuals or the current page and remove recipients from the selected
+list. Selections persist across pages/filters and remain capped at 1,000 without
+partial page selection. Only recipient IDs are saved; filter rules are not
+stored and assignments do not change automatically. The existing Customers
+page is unaffected. Filters use their own React Hook Form state, shared
+`form-field.tsx` controls, RTK Query, and hook-owned handlers.
+
+Run `bun run test:customer` for date/range/selection/API checks and
+`bun run test:coupon:browser` for the coupon/recipient browser suite. Install the
+configured Playwright browser first or set `PLAYWRIGHT_CHANNEL` to an installed
+browser. Deploy the backend customer endpoint and
+`20261110010000_customer_activity_index` before this UI. Verify the index query
+plan and mobile/keyboard behavior against the deployment environment.
