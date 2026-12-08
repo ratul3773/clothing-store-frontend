@@ -7,7 +7,6 @@ import { settings } from "@/data/site";
 import { bdt } from "@/lib/utils";
 import useCart from "@/hooks/useCart";
 import { openCartDrawer } from "@/lib/cart-ui";
-import { useStore } from "@/components/providers/StoreProvider";
 import { Button } from "@/components/ui/button";
 import ComboComponents from "@/components/common/ComboComponents";
 import type { ComboSelection } from "@/redux/apis/types/combo.types";
@@ -17,7 +16,6 @@ import SizePicker from "./SizePicker";
 
 export default function ComboInfo({ p }: { p: Product }) {
   const { cart, edit, reload } = useCart();
-  const { wishlist, toggleWish } = useStore();
   const [quantity, setQuantity] = useState(1);
   const [choices, setChoices] = useState<Record<string, string>>({});
   const pending = useRef(false);
@@ -140,11 +138,9 @@ export default function ComboInfo({ p }: { p: Product }) {
       </p>
       <PurchaseActions
         qty={quantity}
-        liked={wishlist.includes(p.id)}
         onDec={() => setQuantity((q) => Math.max(1, q - 1))}
         onInc={() => setQuantity((q) => Math.min(capacity, q + 1))}
         onAdd={() => void add()}
-        onWish={() => toggleWish(p.id)}
         canAdd={canAdd}
         canIncrease={quantity < capacity && !cart.busy}
         canDecrease={quantity > 1 && !cart.busy}

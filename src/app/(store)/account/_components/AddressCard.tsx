@@ -41,7 +41,7 @@ export default function AddressCard({
     >
       <div className="mb-3 flex items-start justify-between">
         <MapPin className="text-accent" />
-        {address.isDefault && <Badge variant="accent">Default</Badge>}
+        {address.isDefault && <Badge >Default</Badge>}
       </div>
       <p className="font-display text-lg sm:text-xl">
         {address.label ?? address.recipientName}

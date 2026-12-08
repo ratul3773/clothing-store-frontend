@@ -5,7 +5,7 @@ import { toast as sonnerToast } from 'sonner'
 import { products } from '@/data/catalog'
 import { initializeDemoFlashSale, settings } from '@/data/site'
 import type { Order, OrderItem, Source } from '@/data/orders'
-import wishlist from '@/components/providers/store/wishlist.slice'
+import recent from '@/components/providers/store/recent.slice'
 import session from '@/components/providers/store/session.slice'
 import orders from '@/components/providers/store/orders.slice'
 import reviews from '@/components/providers/store/reviews.slice'
@@ -19,14 +19,13 @@ const C = createContext<StoreContext>(null as never)
 export const useStore = () => useContext(C)
 
 /**
- * Legacy non-cart demo features only. Cart contents use the cart API
- * through useCart, never this provider.
+ * Legacy demo features only. Cart and wishlist contents come from their APIs.
  * Composes the store slices (each a Redux-Toolkit-shaped slice in ./store) behind the useStore() facade.
  * To move to Redux Toolkit: configureStore({ reducer: { cart: cart.reducer, ... } }), swap the useReducer calls for
  * useSelector/useDispatch, and keep the facade below (or inline it into hooks). Components need no change.
  */
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [wish, dWish] = useReducer(wishlist.reducer, wishlist.initialState)
+  const [recentItems, dRecent] = useReducer(recent.reducer, recent.initialState)
   const [sess, dSess] = useReducer(session.reducer, session.initialState)
   const [ord, dOrd] = useReducer(orders.reducer, orders.initialState)
   const [rev, dRev] = useReducer(reviews.reducer, reviews.initialState)
@@ -43,7 +42,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     sonnerToast.error(msg)
   }, [])
   const pushRecent = useCallback((id: string) => {
-    dWish(wishlist.actions.pushRecent(id))
+    dRecent(recent.actions.pushRecent(id))
   }, [])
 
   const value = useMemo<StoreContext>(() => {
@@ -57,13 +56,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return order
     }
     return {
-      wishlist: wish.ids,
-      recent: wish.recent,
+      recent: recentItems.ids,
       pushRecent,
-      toggleWish: (id) => {
-        dWish(wishlist.actions.toggle(id))
-        toast(wish.ids.includes(id) ? 'Removed from wishlist' : 'Saved to wishlist')
-      },
       user: sess.user,
       authOpen: sess.authOpen,
       setUser: (u) => dSess(session.actions.setUser(u)),
@@ -82,7 +76,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast,
       toastError,
     }
-  }, [wish, sess, ord, rev, toast, toastError, pushRecent])
+  }, [recentItems, sess, ord, rev, toast, toastError, pushRecent])
 
   return (
     <C.Provider value={value}>

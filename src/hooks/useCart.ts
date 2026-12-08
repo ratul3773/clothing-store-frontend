@@ -8,7 +8,10 @@ import {
   cartErrorStatus,
   type CartLineView,
 } from "@/lib/cart-view";
-import type { CartIntent } from "@/redux/apis/types/cart.types";
+import type {
+  CartEditOptions,
+  CartIntent,
+} from "@/redux/apis/types/cart.types";
 import type { PaginationQuery } from "@/redux/api.utils";
 
 export default function useCart(
@@ -70,10 +73,10 @@ export default function useCart(
   );
 
   const edit = useCallback(
-    async (intent: CartIntent) => {
+    async (intent: CartIntent, options?: CartEditOptions) => {
       if (blocked || mode === "resolving") return false;
       try {
-        const success = await run(intent);
+        const success = await run(intent, options);
         if (success) setError(null);
         return success;
       } catch (failure) {

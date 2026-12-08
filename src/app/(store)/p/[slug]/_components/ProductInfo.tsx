@@ -34,11 +34,9 @@ export default function ProductInfo({
       />
       <PurchaseActions
         qty={s.qty}
-        liked={s.liked}
         onDec={s.decQty}
         onInc={s.incQty}
         onAdd={() => void s.add(false)}
-        onWish={s.toggleWish}
         canAdd={s.canAdd}
         canIncrease={s.canIncrease}
         canDecrease={s.canDecrease}

@@ -53,7 +53,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li><Link className="transition hover:text-accent" href="/account">Profile</Link></li>
               <li><Link className="transition hover:text-accent" href="/account?tab=orders">My orders</Link></li>
-              <li><Link className="transition hover:text-accent" href="/account?tab=wishlist">Wishlist</Link></li>
+              <li><Link className="transition hover:text-accent" href="/wishlist">Wishlist</Link></li>
             </ul>
           </div>
           <div className="space-y-4">

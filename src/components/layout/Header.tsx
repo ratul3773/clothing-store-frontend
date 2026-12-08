@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'motion/react'
 import ThemeToggle from '@/components/common/ThemeToggle'
 import { Heart, Menu, Search, X } from 'lucide-react'
-import { useStore } from '@/components/providers/StoreProvider'
+import useWishlist from '@/hooks/useWishlist'
 import NavMenu from '@/components/layout/NavMenu'
 import { settings } from '@/data/site'
 import { useCms } from '@/lib/useCms'
@@ -19,7 +19,7 @@ import CartButton from './CartButton'
 
 export default function Header({ profileButton }: { profileButton: React.ReactNode }) {
   useCms()
-  const { wishlist } = useStore()
+  const wishlist = useWishlist(false)
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -112,7 +112,7 @@ export default function Header({ profileButton }: { profileButton: React.ReactNo
             </form>
             <ThemeToggle />
             <Tip label="Wishlist">
-              <Link href="/account?tab=wishlist" aria-label="Wishlist">
+              <Link href="/wishlist" aria-label="Wishlist">
                 <Button
                   aria-label="Wishlist"
                   size="icon"
@@ -120,9 +120,9 @@ export default function Header({ profileButton }: { profileButton: React.ReactNo
                   className="h-10 w-10 border-none place-items-center rounded-full"
                 >
                   <Heart size={19} />
-                  {wishlist.length > 0 && (
+                  {wishlist.count > 0 && (
                     <span className="absolute -right-2 -top-1.5 grid size-4 place-items-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground">
-                      {wishlist.length}
+                      {wishlist.count}
                     </span>
                   )}
                 </Button>

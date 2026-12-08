@@ -1,6 +1,11 @@
 import { ComboSelection } from "./combo.types";
 
-export type CartItemStatus = "AVAILABLE" | "INSUFFICIENT_STOCK" | "OUT_OF_STOCK" | "UNAVAILABLE" | "SELECTION_REQUIRED";
+export type CartItemStatus =
+  | "AVAILABLE"
+  | "INSUFFICIENT_STOCK"
+  | "OUT_OF_STOCK"
+  | "UNAVAILABLE"
+  | "SELECTION_REQUIRED";
 
 export type VariantCartItem = {
   type: "VARIANT";
@@ -9,15 +14,28 @@ export type VariantCartItem = {
   quantity: number;
   status: CartItemStatus;
   maxQuantity: number;
-  product: { id: string; name: string; slug: string; imageUrl: string | null } | null;
+  product: {
+    id: string;
+    name: string;
+    slug: string;
+    imageUrl: string | null;
+  } | null;
   variant: { color: string; size: string } | null;
   regularPrice: number | null;
   unitPrice: number | null;
   lineSubtotal: number | null;
 };
 
-export type ComboCartItem = Omit<VariantCartItem, "type" | "variantId" | "product" | "variant" | "regularPrice"> & {
-  type: "COMBO"; comboId: string | null; variantId: null; product: null; variant: null; regularPrice: null;
+export type ComboCartItem = Omit<
+  VariantCartItem,
+  "type" | "variantId" | "product" | "variant" | "regularPrice"
+> & {
+  type: "COMBO";
+  comboId: string | null;
+  variantId: null;
+  product: null;
+  variant: null;
+  regularPrice: null;
   combo: import("./combo.types").Combo | null;
   selections: import("./combo.types").CartComboSelection[];
   requiresSelection: boolean;
@@ -36,12 +54,32 @@ export type Cart = {
   totalQuantity: number;
   validItemsSubtotal: number;
   allItemsAvailable: boolean;
-  selectionItems?: Array<{ id: string; type: "VARIANT" | "COMBO"; status: CartItemStatus; lineSubtotal: number | null }>;
+  selectionItems?: Array<{
+    id: string;
+    type: "VARIANT" | "COMBO";
+    status: CartItemStatus;
+    lineSubtotal: number | null;
+  }>;
 };
 
 export type CartIntent =
-  | { type: "addCombo"; comboId: string; quantity: number; selections: ComboSelection[] }
+  | {
+      type: "addCombo";
+      comboId: string;
+      quantity: number;
+      selections: ComboSelection[];
+    }
   | { type: "add"; variantId: string; quantity: number }
-  | { type: "quantity"; id: string; lineType: "VARIANT" | "COMBO"; quantity: number }
+  | {
+      type: "quantity";
+      id: string;
+      lineType: "VARIANT" | "COMBO";
+      quantity: number;
+    }
   | { type: "remove"; id: string; lineType: "VARIANT" | "COMBO" }
   | { type: "clear" };
+
+export type CartEditOptions = {
+  notify?: boolean;
+  openDrawer?: boolean;
+};

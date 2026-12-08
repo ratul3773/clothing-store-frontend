@@ -17,7 +17,7 @@ export default function AuthSheet() {
       open={authOpen}
       onOpenChange={handleOpenChange}
       title="Member access"
-      description="Sign in to see orders, wishlist and saved addresses."
+      description="Sign in to see orders and saved addresses. Your wishlist is available here as a guest or signed-in customer."
     >
       <AuthForm />
     </Sheet>

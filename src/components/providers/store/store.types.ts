@@ -4,8 +4,6 @@ import type { Order } from '@/data/orders'
 import type { User } from './types'
 
 export type StoreContext = {
-  wishlist: string[]
-  toggleWish: (id: string) => void
   recent: string[]
   pushRecent: (id: string) => void
   user: User | null

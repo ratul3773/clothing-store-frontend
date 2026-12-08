@@ -1,4 +1,5 @@
 import type { OrderStatus } from "@/redux/apis/types/order.types";
+import { z } from "zod";
 
 export const ORDER_STATUSES: OrderStatus[] = [
   "PENDING_CONFIRMATION",
@@ -48,3 +49,10 @@ export const isUncertainOrderError = (error: unknown) => {
   const status = orderErrorStatus(error);
   return typeof status !== "number" || status >= 500 || status === 401 || status === 403 || status === 429;
 };
+
+export const legacyOrderNumber = (id: string) => {
+  const match = id.match(/-(\d+)$/);
+  return match ? `#${match[1]}` : null;
+}
+
+export const orderNumberSchema = z.string().regex(/^#?\d+$/).transform((val) => val.replace(/^#/, ""));

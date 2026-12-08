@@ -8,7 +8,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { cartMergeNotice } from "@/lib/cart-merge";
 import { useRouter } from "next/navigation";
-import { cartApi } from "@/redux/apis/cart.api";
+import { baseApi } from "@/redux/baseApi";
 import { useAppDispatch } from "@/redux/hooks";
 
 export function useLogin(isAdminLogin = false) {
@@ -37,7 +37,7 @@ export function useLogin(isAdminLogin = false) {
         return;
       }
 
-      dispatch(cartApi.util.resetApiState()); // drop the guest cart + old version
+      dispatch(baseApi.util.resetApiState()); // Drop guest-owned API cache after login/merge.
       const mergeNotice = cartMergeNotice(data);
       if (mergeNotice) toast.info(mergeNotice);
       setAuthOpen(false);
