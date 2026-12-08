@@ -19,7 +19,10 @@ import {
   useRemoveCartItemMutation,
   useUpdateCartItemMutation,
 } from "@/redux/apis/cart.api";
-import type { CartIntent } from "@/redux/apis/types/cart.types";
+import type {
+  CartEditOptions,
+  CartIntent,
+} from "@/redux/apis/types/cart.types";
 import type { PaginationQuery } from "@/redux/api.utils";
 import { cartErrorStatus } from "@/lib/cart-view";
 import { openCartDrawer } from "@/lib/cart-ui";
@@ -85,7 +88,7 @@ export default function useAccountCart(
   const { refetch } = query;
 
   const run = useCallback(
-    (intent: CartIntent) =>
+    (intent: CartIntent, options: CartEditOptions = {}) =>
       enqueue(async () => {
         if (!enabled) return false;
         const state = store.getState();
@@ -190,8 +193,11 @@ export default function useAccountCart(
                   : "Bag updated";
         try {
           await request.unwrap();
-          toast(toastMessage);
-          if (intent.type === "addCombo" || intent.type === "add") {
+          if (options.notify !== false) toast(toastMessage);
+          if (
+            options.openDrawer !== false &&
+            (intent.type === "addCombo" || intent.type === "add")
+          ) {
             openCartDrawer();
           }
         } catch (error) {
@@ -227,6 +233,7 @@ export default function useAccountCart(
       removeCombo,
       clear,
       refetch,
+      toast,
     ],
   );
 
