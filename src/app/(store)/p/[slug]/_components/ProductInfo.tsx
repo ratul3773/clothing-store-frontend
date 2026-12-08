@@ -35,6 +35,7 @@ export default function ProductInfo({
       <PurchaseActions
         qty={s.qty}
         liked={s.liked}
+        wishlistPending={s.wishlistPending}
         onDec={s.decQty}
         onInc={s.incQty}
         onAdd={() => void s.add(false)}

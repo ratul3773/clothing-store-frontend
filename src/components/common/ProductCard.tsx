@@ -9,6 +9,7 @@ import { activeFlash, priceOf, totalStock, type Product } from "@/data/catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/components/providers/StoreProvider";
+import useWishlist from "@/hooks/useWishlist";
 import { bdt, cn } from "@/lib/utils";
 import { useCms } from "@/lib/useCms";
 import { productHref } from "@/lib/productHref";
@@ -25,8 +26,12 @@ export default function ProductCard({
   now?: number;
 }) {
   useCms();
-  const { wishlist, toggleWish, reviews } = useStore();
-  const liked = wishlist.includes(p.id);
+  const { reviews } = useStore();
+  const wishlist = useWishlist();
+  const wishlistType = p.type === "COMBO" ? "COMBO" : "PRODUCT";
+  const wishlistId =
+    wishlistType === "COMBO" ? (p.comboId ?? p.id) : p.id;
+  const liked = wishlist.has(wishlistType, wishlistId);
   const flash = activeFlash(p, now ?? undefined);
   const price = priceOf(p, now ?? undefined);
   const was =
@@ -185,13 +190,14 @@ export default function ProductCard({
       </Link>
       <Button
         type="button"
-        variant="light"
+        variant="ghost"
         size="icon-sm"
         shape="pill"
         aria-pressed={liked}
         aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
-        onClick={() => toggleWish(p.id)}
-        className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-card/90 text-foreground backdrop-blur transition hover:scale-110"
+        disabled={wishlist.pending}
+        onClick={() => void wishlist.toggle({ type: wishlistType, itemId: wishlistId })}
+        className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-card/90 text-foreground"
       >
         <motion.span
           key={String(liked)}

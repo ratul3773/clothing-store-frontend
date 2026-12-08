@@ -28,7 +28,7 @@ export default async function ProfileButton() {
         options={[
           { href: "/account", icon: <User aria-hidden="true" />, label: "My account" },
           { href: "/account?tab=orders", icon: <ShoppingBag aria-hidden="true" />, label: "My orders" },
-          { href: "/account?tab=wishlist", icon: <Heart aria-hidden="true" />, label: "Wishlist" },
+          { href: "/wishlist", icon: <Heart aria-hidden="true" />, label: "Wishlist" },
           { href: "/account?tab=settings", icon: <Settings aria-hidden="true" />, label: "Settings" },
         ]}
         />

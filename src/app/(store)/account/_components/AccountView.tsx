@@ -13,11 +13,12 @@ import OrdersTab from './OrdersTab'
 import ProfileSettings from './ProfileSettings'
 import SecuritySettings from './SecuritySettings'
 import SignedOut from './SignedOut'
-import WishlistTab from './WishlistTab'
 import useAccountTab from '../_hooks/useAccountTab'
 import useReviewForm from '../_hooks/useReviewForm'
 import useExchange from '../_hooks/useExchange'
 import { stripSpaces } from '../_utils/account.utils'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 
 const NO_ANIM = 'data-[state=active]:animate-none'
 
@@ -30,10 +31,15 @@ export default function AccountView({user}: {
     role:string
   }
 }) {
-  const { orders, wishlist } = useStore()
+  const { orders } = useStore()
+  const router = useRouter()
   const [tab, setTab] = useAccountTab()
   const x = useExchange()
   const rf = useReviewForm()
+
+  useEffect(() => {
+    if (tab === 'wishlist') router.replace('/wishlist')
+  }, [router, tab])
 
   if (!user.isAuthenticated) return <SignedOut />
 
@@ -52,7 +58,6 @@ export default function AccountView({user}: {
         layoutId="acc-tab" 
         items={[
           { value: 'orders', label: 'Orders' },
-          { value: 'wishlist', label: 'Wishlist', count: wishlist.length },
           { value: 'reviews', label: 'Reviews' },
           { value: 'addresses', label: 'Addresses' },
           { value: 'coupons', label: 'Coupons' },
@@ -60,7 +65,6 @@ export default function AccountView({user}: {
           { value: 'security', label: 'Security' }
         ]} />
         <TabsContent value="orders" className={`space-y-4 ${NO_ANIM}`}><OrdersTab /></TabsContent>
-        <TabsContent value="wishlist" className={NO_ANIM}><WishlistTab /></TabsContent>
         <TabsContent value="reviews" className={NO_ANIM}><ReviewsTab delivered={delivered} form={rf} /></TabsContent>
         <TabsContent value="addresses" className={NO_ANIM}><AddressesTab /></TabsContent>
         <TabsContent value="coupons" className={`grid gap-4 md:grid-cols-3 ${NO_ANIM}`}><CouponsTab /></TabsContent>

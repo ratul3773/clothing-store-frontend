@@ -21,7 +21,7 @@ export function Check1({
 }: {
   checked: boolean;
   onChange: (b: boolean) => void;
-  label: string;
+  label?: string;
 }) {
   return (
     <label className="group flex cursor-pointer items-center gap-3 py-1.5 text-sm">
