@@ -33,11 +33,13 @@ type Target = {
 };
 
 const lineSize = (line: OrderLine) => {
-  const sizes = [...new Set(line.components.map((c) => c.size).filter(Boolean))];
+  const sizes = [
+    ...new Set(line.components.map((c) => c.size).filter(Boolean)),
+  ];
   return sizes.join(" / ");
 };
 
-export function useReviewForm(onDone: (orderLineId: string) => void) {
+export function useReviewForm() {
   const [target, setTarget] = useState<Target | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -91,7 +93,10 @@ export function useReviewForm(onDone: (orderLineId: string) => void) {
         toast.error(`You can upload up to ${MAX_REVIEW_IMAGES} photos.`);
         return current;
       }
-      if (next.length > room) toast.error(`Only ${room} more photo${room > 1 ? "s" : ""} can be added.`);
+      if (next.length > room)
+        toast.error(
+          `Only ${room} more photo${room > 1 ? "s" : ""} can be added.`,
+        );
       return [...current, ...next.slice(0, room)];
     });
   };
@@ -112,7 +117,9 @@ export function useReviewForm(onDone: (orderLineId: string) => void) {
         rating: values.rating,
         ...(values.title ? { title: values.title } : {}),
         ...(values.body ? { body: values.body } : {}),
-        ...(values.purchasedSize ? { purchasedSize: values.purchasedSize } : {}),
+        ...(values.purchasedSize
+          ? { purchasedSize: values.purchasedSize }
+          : {}),
         ...(imageKeys.length ? { imageKeys } : {}),
       };
       if (target.guest) {
@@ -129,14 +136,14 @@ export function useReviewForm(onDone: (orderLineId: string) => void) {
       setTarget(null);
       setFiles([]);
       form.reset({ rating: 0, title: "", body: "", purchasedSize: "" });
-      onDone(lineId);
+      // onDone(lineId);
     } catch (error) {
       const lineId = target.orderLine.id;
       toast.error(apiErrorMessage(error));
       if (isConflictError(error)) {
         setTarget(null);
         setFiles([]);
-        onDone(lineId);
+      // onDone(lineId);
       }
     }
   });

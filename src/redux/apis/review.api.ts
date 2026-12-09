@@ -38,6 +38,7 @@ export const reviewApi = baseApi.injectEndpoints({
       invalidatesTags: [
         { type: "Reviews", id: "LIST" },
         { type: "Reviews", id: "MINE" },
+        { type: "Order" },
       ],
     }),
     createGuestReview: builder.mutation<MyReview, CreateGuestReviewPayload>({
@@ -46,6 +47,7 @@ export const reviewApi = baseApi.injectEndpoints({
       invalidatesTags: [
         { type: "Reviews", id: "LIST" },
         { type: "Reviews", id: "MINE" },
+        { type: "Order" },
       ],
     }),
     getProductReviews: builder.query<

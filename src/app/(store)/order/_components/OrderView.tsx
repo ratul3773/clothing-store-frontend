@@ -96,7 +96,13 @@ function OrderContent({
   });
   const validId = z.string().uuid().safeParse(id).success;
   const access: OrderAccess = { id, owner, guest: !!token };
-  const query = useGetOrderQuery(access, {
+  const {
+    data: orderData,
+    isLoading,
+    error: orderError,
+    isFetching,
+    refetch,
+  } = useGetOrderQuery(access, {
     skip: !validId || (!token && (!customer || sessionError)),
     refetchOnMountOrArgChange: true,
   });
@@ -105,25 +111,16 @@ function OrderContent({
     resolver: zodResolver(cancellationSchema),
     defaultValues: { reason: "" },
   });
-  const [localReviewedLineIds, setLocalReviewedLineIds] = useState<Set<string>>(() => new Set());
-  const myReviews = useGetMyReviewsQuery(
-    { owner, page: 1, limit: 50 },
-    { skip: !customer || !!token || !query.currentData || query.currentData.status !== "DELIVERED" },
-  );
-  const reviewedLineIds = useMemo(() => {
-    const ids = new Set(localReviewedLineIds);
-    for (const review of myReviews.data?.items ?? []) ids.add(review.orderLineId);
-    return ids;
-  }, [localReviewedLineIds, myReviews.data?.items]);
-  const reviewForm = useReviewForm((lineId) =>
-    setLocalReviewedLineIds((prev) => new Set(prev).add(lineId)),
-  );
+
+
+
+  const reviewForm = useReviewForm();
   const openReview = (line: OrderLine) => {
-    if (!query.currentData) return;
+    if (!orderData) return;
     reviewForm.open({
       orderLine: line,
-      orderNumber: query.currentData.number,
-      recipientPhone: query.currentData.recipientPhone,
+      orderNumber: orderData.number,
+      recipientPhone: orderData.recipientPhone,
       guest: !!token,
     });
   };
@@ -139,22 +136,22 @@ function OrderContent({
   });
   const cancelOrder = cancelForm.handleSubmit(async ({ reason }) => {
     if (
-      !query.currentData ||
-      query.currentData.status !== "PENDING_CONFIRMATION" ||
+      !orderData ||
+      orderData.status !== "PENDING_CONFIRMATION" ||
       cancelState.isLoading
     )
       return;
     try {
       await cancel({
         ...access,
-        version: query.currentData.version,
+        version: orderData.version,
         reason,
       }).unwrap();
       setConfirmCancel(false);
     } catch (failure) {
       setError(apiErrorMessage(failure));
       setConfirmCancel(false);
-      void query.refetch();
+      void refetch();
     }
   });
   return (
@@ -172,35 +169,34 @@ function OrderContent({
           setSubmitError={setError}
         />
       )}
-      {query.isLoading ? (
+      {isLoading ? (
         <OrderSkeleton contentOnly />
-      ) : query.currentData ? (
+      ) : orderData ? (
         <>
           <div className="border border-border p-5">
             <OrderReceipt
-              order={query.currentData}
+              order={orderData}
               printable
-              canReview={query.currentData.status === "DELIVERED"}
-              reviewedLineIds={reviewedLineIds}
+              canReview={orderData.status === "DELIVERED"}
               onReview={openReview}
             />
           </div>
-          {query.currentData.status !== "CANCELLED" && (
+          {orderData.status !== "CANCELLED" && (
             <div className="flex flex-wrap gap-3">
               <Button variant="outline" onClick={() => window.print()}>
                 Print receipt
               </Button>
               <Button
                 variant="outline"
-                disabled={query.isFetching}
-                onClick={() => void query.refetch()}
+                disabled={isFetching}
+                onClick={() => void refetch()}
               >
                 Refresh status
               </Button>
-              {query.currentData.status === "PENDING_CONFIRMATION" && (
+              {orderData.status === "PENDING_CONFIRMATION" && (
                 <Button
                   variant="destructive"
-                  disabled={cancelState.isLoading || query.isFetching}
+                  disabled={cancelState.isLoading || isFetching}
                   onClick={() => setConfirmCancel(true)}
                 >
                   Cancel order
@@ -240,7 +236,7 @@ function OrderContent({
           <div className="space-y-3">
             <h2 className="font-semibold">Order history</h2>
             <ol className="space-y-3 border-l border-border pl-4">
-              {query.currentData.history.map((event) => (
+              {orderData.history.map((event) => (
                 <li key={event.id}>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={event.toStatus} />
@@ -258,15 +254,15 @@ function OrderContent({
         </>
       ) : (
         <div className="space-y-4">
-          {query.error && (
+          {orderError && (
             <div role="alert">
               <p>
                 {apiErrorMessage(
-                  query.error,
+                  orderError,
                   "Order unavailable. Check your account or access code.",
                 )}
               </p>
-              <Button variant="outline" onClick={() => void query.refetch()}>
+              <Button variant="outline" onClick={() => void refetch()}>
                 Retry
               </Button>
             </div>

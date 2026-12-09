@@ -59,6 +59,7 @@ export type OrderLine = {
   unitPrice: number;
   imageUrl?: string | null;
   components: OrderComponent[];
+  isReviewed: boolean;
 };
 export type OrderDisplay = OrderAddress &
   OrderTotals & {

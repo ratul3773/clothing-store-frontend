@@ -31,7 +31,7 @@ export default function ProductTabs({
         items={[
           { value: "details", label: "Details" },
           { value: "size", label: "Size chart" },
-          { value: "reviews", label: "Reviews", count },
+          // { value: "reviews", label: "Reviews", count },
         ]}
       />
       <TabsContent value="details" className="mt-2">
@@ -85,9 +85,9 @@ export default function ProductTabs({
           </table>
         )}
       </TabsContent>
-      <TabsContent value="reviews">
+      {/* <TabsContent value="reviews">
         <ProductReviews p={p} />
-      </TabsContent>
+      </TabsContent> */}
     </T.Root>
   );
 }

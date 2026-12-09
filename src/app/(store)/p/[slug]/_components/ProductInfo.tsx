@@ -6,7 +6,7 @@ import ColorPicker from "@/app/(store)/p/[slug]/_components/ColorPicker";
 import SizePicker from "@/app/(store)/p/[slug]/_components/SizePicker";
 import PurchaseActions from "@/app/(store)/p/[slug]/_components/PurchaseActions";
 import ProductTabs from "@/app/(store)/p/[slug]/_components/ProductTabs";
-import SizeAssistant from "@/app/(store)/p/[slug]/_components/SizeAssistant";
+// import SizeAssistant from "@/app/(store)/p/[slug]/_components/SizeAssistant";
 import type useProductPurchase from "@/app/(store)/p/[slug]/_hooks/useProductPurchase";
 import type { Product } from "@/data/catalog";
 import { Button } from "@/components/ui/button";
