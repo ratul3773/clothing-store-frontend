@@ -1,41 +1,97 @@
-'use client'
+"use client";
 
-import Image from 'next/image'
-import { PenLine } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import Pagination from '@/components/common/Pagination'
-import ReviewCard from '@/components/common/ReviewCard'
-import { useStore } from '@/components/providers/StoreProvider'
-import usePagination from '@/lib/usePagination'
-import { findProduct } from '@/lib/storefront'
-import type { Order } from '@/data/orders'
-import type useReviewForm from '@/app/(store)/account/_hooks/useReviewForm'
+import { useState } from "react";
+import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
+import Pagination from "@/components/common/Pagination";
+import ReviewCard from "@/components/common/ReviewCard";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { apiErrorMessage } from "@/redux/api.utils";
+import { useGetMyReviewsQuery } from "@/redux/apis/review.api";
+import type { ReviewStatus } from "@/redux/apis/types/review.types";
 
-const PAGE_SIZE = 4
+const STATUS: Record<ReviewStatus, { label: string; variant: "secondary" | "default" | "destructive" | "outline" }> = {
+  PENDING: { label: "Pending approval", variant: "secondary" },
+  APPROVED: { label: "Approved", variant: "default" },
+  REJECTED: { label: "Rejected", variant: "destructive" },
+};
 
-export default function ReviewsTab({ delivered, form }: { delivered: Order[]; form: ReturnType<typeof useReviewForm> }) {
-  const { reviews } = useStore()
-  const rows = delivered.flatMap((order) => order.items.map((item) => ({ order, item, review: reviews.find((r) => r.orderId === order.id && r.productId === item.productId) })))
-  const pg = usePagination(rows, PAGE_SIZE)
+export default function ReviewsTab() {
+  const session = authClient.useSession();
+  const owner = session.data?.user?.id ?? "";
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const query = useGetMyReviewsQuery(
+    { owner, page, limit },
+    { skip: !owner, refetchOnMountOrArgChange: true },
+  );
+  const data = query.currentData;
 
-  if (!rows.length) return <p className="text-muted-foreground">Once an order is delivered you can review its products here.</p>
-  return (
-    <div>
-      <p className="label-mono mb-4 text-muted-foreground">{rows.filter((r) => !r.review).length} waiting for your review</p>
-      <div className="space-y-4 grid grid-cols-2">
-        {pg.pageItems.map(({ order, item, review }) =>
-          review ? (
-            <ReviewCard key={review.id} r={review} showProduct />
-          ) : (
-            <div key={`${order.id}-${item.productId}`} className="flex flex-wrap items-center gap-4 rounded-[3px] border border-dashed border-accent bg-accent/5 p-5">
-              <Image width={64} height={80} src={item.image} alt="" className="h-20 w-16 rounded-[2px] object-cover" />
-              <div className="min-w-40 flex-1"><p className="font-semibold">{findProduct(item.productId)?.name ?? item.name}</p><p className="label-mono text-muted-foreground">{order.id} · {[item.color, item.size].filter(Boolean).join(' · ')}</p></div>
-              <Button size="sm" variant="accent" onClick={() => form.open({ order, item })}><PenLine size={14} /> Write a review</Button>
-            </div>
-          ),
-        )}
+  if (query.isLoading && !data) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full" />
       </div>
-      <Pagination paginationInfo={{ page: pg.page, limit: PAGE_SIZE, total: pg.total, totalPage: pg.pageCount }} onPageChange={pg.setPage} />
+    );
+  }
+
+  if (query.error) {
+    return (
+      <div role="alert" className="space-y-3">
+        <p className="text-sm text-muted-foreground">{apiErrorMessage(query.error)}</p>
+        <Button variant="outline" onClick={() => void query.refetch()}>Retry</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-dashed border-accent bg-accent/5 p-4">
+        <p className="text-sm text-muted-foreground">
+          Reviews can be written from delivered orders.
+        </p>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/account?tab=orders">Go to orders</Link>
+        </Button>
+      </div>
+
+      {!data?.items.length ? (
+        <p className="text-muted-foreground">You haven&apos;t submitted any reviews yet.</p>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          {data.items.map((review) => {
+            const status = STATUS[review.status];
+            return (
+              <ReviewCard key={review.id} review={review}>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Badge variant={status.variant}>{status.label}</Badge>
+                  {review.productId && (
+                    <span className="text-xs text-muted-foreground">Product review</span>
+                  )}
+                  {review.comboId && (
+                    <span className="text-xs text-muted-foreground">Combo review</span>
+                  )}
+                </div>
+              </ReviewCard>
+            );
+          })}
+        </div>
+      )}
+
+      {data?.meta && (
+        <Pagination
+          paginationInfo={data.meta}
+          onPageChange={setPage}
+          onItemsPerPageChange={(value) => {
+            setLimit(value);
+            setPage(1);
+          }}
+          itemsLabel="reviews"
+        />
+      )}
     </div>
-  )
+  );
 }

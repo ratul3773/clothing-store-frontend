@@ -3,16 +3,13 @@
 import { Star, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Countdown from "@/components/common/Countdown";
-import { useStore } from "@/components/providers/StoreProvider";
 import { activeFlash, priceOf, type Product } from "@/data/catalog";
-import { reviewCount } from "@/lib/storefront";
 import { useCms } from "@/lib/useCms";
 import { bdt } from "@/lib/utils";
 import { comboDiscountLabel } from "@/lib/combo-pricing";
 
 export default function ProductSummary({ p }: { p: Product }) {
   useCms();
-  const { reviews } = useStore();
   const flash = activeFlash(p);
   const was =
     p.type === "COMBO"
@@ -48,7 +45,7 @@ export default function ProductSummary({ p }: { p: Product }) {
           <span className="ml-auto flex items-center gap-1 text-sm">
             <Star size={15} className="fill-accent text-accent" /> {p.rating}{" "}
             <span className="text-muted-foreground">
-              ({reviewCount(p, reviews)})
+              ({p.reviews})
             </span>
           </span>
         )}

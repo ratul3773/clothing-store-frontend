@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,8 +26,11 @@ import {
   rememberGuestOrder,
 } from "@/lib/order-storage";
 import StatusBadge from "@/components/common/StatusBadge";
-import type { OrderAccess } from "@/redux/apis/types/order.types";
+import type { OrderAccess, OrderLine } from "@/redux/apis/types/order.types";
 import AlertText from "@/components/common/Alert";
+import ReviewFormDialog from "./ReviewFormDialog";
+import { useReviewForm } from "../_hooks/useReviewForm";
+import { useGetMyReviewsQuery } from "@/redux/apis/review.api";
 
 const accessSchema = z.object({
   id: z.string().uuid("Enter a valid order ID"),
@@ -102,6 +105,28 @@ function OrderContent({
     resolver: zodResolver(cancellationSchema),
     defaultValues: { reason: "" },
   });
+  const [localReviewedLineIds, setLocalReviewedLineIds] = useState<Set<string>>(() => new Set());
+  const myReviews = useGetMyReviewsQuery(
+    { owner, page: 1, limit: 50 },
+    { skip: !customer || !!token || !query.currentData || query.currentData.status !== "DELIVERED" },
+  );
+  const reviewedLineIds = useMemo(() => {
+    const ids = new Set(localReviewedLineIds);
+    for (const review of myReviews.data?.items ?? []) ids.add(review.orderLineId);
+    return ids;
+  }, [localReviewedLineIds, myReviews.data?.items]);
+  const reviewForm = useReviewForm((lineId) =>
+    setLocalReviewedLineIds((prev) => new Set(prev).add(lineId)),
+  );
+  const openReview = (line: OrderLine) => {
+    if (!query.currentData) return;
+    reviewForm.open({
+      orderLine: line,
+      orderNumber: query.currentData.number,
+      recipientPhone: query.currentData.recipientPhone,
+      guest: !!token,
+    });
+  };
   const openWithCode = form.handleSubmit((values) => {
     if (!rememberGuestOrder(values.id, values.token))
       setError(
@@ -152,7 +177,13 @@ function OrderContent({
       ) : query.currentData ? (
         <>
           <div className="border border-border p-5">
-            <OrderReceipt order={query.currentData} printable />
+            <OrderReceipt
+              order={query.currentData}
+              printable
+              canReview={query.currentData.status === "DELIVERED"}
+              reviewedLineIds={reviewedLineIds}
+              onReview={openReview}
+            />
           </div>
           {query.currentData.status !== "CANCELLED" && (
             <div className="flex flex-wrap gap-3">
@@ -304,6 +335,7 @@ function OrderContent({
           </div>
         </div>
       )}
+      <ReviewFormDialog form={reviewForm} />
       <AlertDialogText
         title="Cancel this order?"
         description="Cancellation releases the reserved items. It is only available before confirmation."
