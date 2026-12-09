@@ -1,10 +1,16 @@
 import { baseApi } from "../baseApi";
-import { unwrapData, unwrapPaged, type Paged, type PageMeta } from "../api.utils";
+import {
+  unwrapData,
+  unwrapPaged,
+  type Paged,
+  type PageMeta,
+} from "../api.utils";
 import type {
   AdminReview,
   AdminReviewListQuery,
   CreateGuestReviewPayload,
   CreateReviewPayload,
+  FeaturedReview,
   MyReview,
   ReviewListData,
   ReviewListQuery,
@@ -42,8 +48,15 @@ export const reviewApi = baseApi.injectEndpoints({
         { type: "Reviews", id: "MINE" },
       ],
     }),
-    getProductReviews: builder.query<ReviewListData & { meta?: PageMeta }, ListArg>({
-      query: ({ id, ...params }) => ({ url: `/reviews/product/${id}`, params, cache: "no-store" }),
+    getProductReviews: builder.query<
+      ReviewListData & { meta?: PageMeta },
+      ListArg
+    >({
+      query: ({ id, ...params }) => ({
+        url: `/reviews/product/${id}`,
+        params,
+        cache: "no-store",
+      }),
       transformResponse: (response: unknown) => {
         const envelope = response as { data: ReviewListData; meta?: PageMeta };
         return { ...envelope.data, meta: envelope.meta };
@@ -53,8 +66,15 @@ export const reviewApi = baseApi.injectEndpoints({
         { type: "Reviews", id: `product-${id}` },
       ],
     }),
-    getComboReviews: builder.query<ReviewListData & { meta?: PageMeta }, ListArg>({
-      query: ({ id, ...params }) => ({ url: `/reviews/combo/${id}`, params, cache: "no-store" }),
+    getComboReviews: builder.query<
+      ReviewListData & { meta?: PageMeta },
+      ListArg
+    >({
+      query: ({ id, ...params }) => ({
+        url: `/reviews/combo/${id}`,
+        params,
+        cache: "no-store",
+      }),
       transformResponse: (response: unknown) => {
         const envelope = response as { data: ReviewListData; meta?: PageMeta };
         return { ...envelope.data, meta: envelope.meta };
@@ -64,13 +84,33 @@ export const reviewApi = baseApi.injectEndpoints({
         { type: "Reviews", id: `combo-${id}` },
       ],
     }),
+    getFeaturedReviews: builder.query<
+      FeaturedReview[],
+      { limit?: number } | void
+    >({
+      query: (params) => ({
+        url: "/reviews/featured",
+        params: params ?? undefined,
+        cache: "no-store",
+      }),
+      transformResponse: unwrapData<FeaturedReview[]>,
+      providesTags: [{ type: "Reviews", id: "LIST" }],
+    }),
     getMyReviews: builder.query<Paged<MyReview>, MyListArg>({
-      query: ({ owner: _owner, ...params }) => ({ url: "/reviews/me", params, cache: "no-store" }),
+      query: ({ owner: _owner, ...params }) => ({
+        url: "/reviews/me",
+        params,
+        cache: "no-store",
+      }),
       transformResponse: unwrapPaged<MyReview>,
       providesTags: [{ type: "Reviews", id: "MINE" }],
     }),
     getAdminReviews: builder.query<Paged<AdminReview>, AdminListArg>({
-      query: ({ owner: _owner, ...params }) => ({ url: "/admin/reviews", params, cache: "no-store" }),
+      query: ({ owner: _owner, ...params }) => ({
+        url: "/admin/reviews",
+        params,
+        cache: "no-store",
+      }),
       transformResponse: unwrapPaged<AdminReview>,
       providesTags: [{ type: "Reviews", id: "ADMIN" }],
     }),
@@ -79,8 +119,15 @@ export const reviewApi = baseApi.injectEndpoints({
       transformResponse: unwrapData<AdminReview>,
       providesTags: (_r, _e, { id }) => [{ type: "Reviews", id }],
     }),
-    updateAdminReviewStatus: builder.mutation<AdminReview, { id: string; status: "APPROVED" | "REJECTED" }>({
-      query: ({ id, status }) => ({ url: `/admin/reviews/${id}/status`, method: "PATCH", body: { status } }),
+    updateAdminReviewStatus: builder.mutation<
+      AdminReview,
+      { id: string; status: "APPROVED" | "REJECTED" }
+    >({
+      query: ({ id, status }) => ({
+        url: `/admin/reviews/${id}/status`,
+        method: "PATCH",
+        body: { status },
+      }),
       transformResponse: unwrapData<AdminReview>,
       invalidatesTags: (_r, _e, { id }) => [
         { type: "Reviews", id },
@@ -89,8 +136,15 @@ export const reviewApi = baseApi.injectEndpoints({
         { type: "Reviews", id: "MINE" },
       ],
     }),
-    replyAdminReview: builder.mutation<AdminReview, { id: string; body: string }>({
-      query: ({ id, body }) => ({ url: `/admin/reviews/${id}/reply`, method: "POST", body: { body } }),
+    replyAdminReview: builder.mutation<
+      AdminReview,
+      { id: string; body: string }
+    >({
+      query: ({ id, body }) => ({
+        url: `/admin/reviews/${id}/reply`,
+        method: "POST",
+        body: { body },
+      }),
       transformResponse: unwrapData<AdminReview>,
       invalidatesTags: (_r, _e, { id }) => [
         { type: "Reviews", id },
@@ -116,6 +170,7 @@ export const {
   useCreateGuestReviewMutation,
   useGetProductReviewsQuery,
   useGetComboReviewsQuery,
+  useGetFeaturedReviewsQuery,
   useGetMyReviewsQuery,
   useGetAdminReviewsQuery,
   useGetAdminReviewQuery,

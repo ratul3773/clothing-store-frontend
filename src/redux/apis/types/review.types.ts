@@ -58,6 +58,11 @@ export type AdminReviewListQuery = PaginationQuery & {
   q?: string;
 };
 
+export type FeaturedReview = Review & {
+  product: { name: string; slug: string } | null;
+  combo: { name: string; slug: string } | null;
+};
+
 export type CreateReviewPayload = {
   orderLineId: string;
   rating: number;
