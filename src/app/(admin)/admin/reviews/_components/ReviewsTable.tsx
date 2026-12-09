@@ -2,15 +2,9 @@
 
 import { Search } from "lucide-react";
 import DataTable from "@/components/cms/DataTable";
-import {
-  Badge,
-  Card,
-  PageHeader,
-  Toolbar,
-} from "@/components/cms/ui";
+import { Card, PageHeader, Toolbar } from "@/components/cms/ui";
 import { Pick } from "@/components/ui/controls";
 import Pagination from "@/components/common/Pagination";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { apiErrorMessage } from "@/redux/api.utils";
 import type { AdminReview } from "@/redux/apis/types/review.types";
@@ -19,8 +13,10 @@ import { useAdminReviews } from "../_hooks/useAdminReviews";
 import ReviewDetailModal from "./ReviewDetailModal";
 import ReviewStats from "./ReviewStats";
 import { Input } from "@/components/ui/input";
+import TableSkeleton from "@/components/cms/TableSkeleton";
+import { Badge } from "@/components/ui/badge";
+import { tone } from "../_types/review.types";
 
-const tone = { PENDING: "amber", APPROVED: "green", REJECTED: "red" } as const;
 
 export default function ReviewsTable() {
   const admin = useAdminReviews();
@@ -65,10 +61,7 @@ export default function ReviewsTable() {
           <Pick
             value={admin.filters.status}
             onChange={(value) =>
-              admin.setFilter(
-                "status",
-                value as typeof admin.filters.status,
-              )
+              admin.setFilter("status", value as typeof admin.filters.status)
             }
             label="Status"
             isAdmin
@@ -81,12 +74,8 @@ export default function ReviewsTable() {
           />
         </Toolbar>
 
-        {admin.query.isLoading && !admin.query.currentData ? (
-          <div className="space-y-3 p-4">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-          </div>
+        {admin.sessionPending || admin.query.isLoading ? (
+          <TableSkeleton columns={6} />
         ) : admin.query.error ? (
           <div className="space-y-3 p-4" role="alert">
             <p className="text-sm text-muted-foreground">
@@ -106,13 +95,14 @@ export default function ReviewsTable() {
             rowKey={(r) => r.id}
             resetKey={`${admin.page}-${admin.limit}-${admin.filters.q}-${admin.filters.rating}-${admin.filters.status}`}
             onRowClick={(r) => admin.setSelectedId(r.id)}
+            // isLoading={admin.query.isFetching}
             columns={[
               { key: "author", header: "Author", cell: (r) => r.reviewerName },
               {
                 key: "rating",
                 header: "Rating",
                 cell: (r) => (
-                  <span className="tracking-wide text-amber-500">
+                  <span className="tracking-wide text-warning">
                     {stars(r.rating)}
                   </span>
                 ),
@@ -130,7 +120,7 @@ export default function ReviewsTable() {
               {
                 key: "status",
                 header: "Status",
-                cell: (r) => <Badge tone={tone[r.status]}>{r.status}</Badge>,
+                cell: (r) => <Badge variant={tone[r.status]}>{r.status}</Badge>,
               },
               {
                 key: "reply",

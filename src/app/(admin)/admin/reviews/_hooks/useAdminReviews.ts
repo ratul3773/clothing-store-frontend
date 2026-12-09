@@ -81,6 +81,7 @@ export function useAdminReviews() {
   };
 
   return {
+    sessionPending: session.isPending,
     filters,
     setFilter,
     page,
