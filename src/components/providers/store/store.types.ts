@@ -1,5 +1,4 @@
 import type { Product } from '@/data/catalog'
-import type { Review } from '@/data/reviews'
 import type { Order } from '@/data/orders'
 import type { User } from './types'
 
@@ -16,11 +15,6 @@ export type StoreContext = {
   removeOrder: (id: string) => void
   stockOf: (p: Product, color: string, size: string) => number
   setStock: (p: Product, color: string, size: string, v: number) => void
-  reviews: Review[]
-  addReview: (r: Omit<Review, 'id' | 'createdAt'>) => void
-  replyToReview: (id: string, text: string | null) => void
-  patchReview: (id: string, patch: Partial<Review>) => void
-  removeReview: (id: string) => void
   toast: (msg: string) => void
   toastError: (msg: string) => void
 }

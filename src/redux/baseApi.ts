@@ -29,6 +29,7 @@ export const baseApi = createApi({
     "Cart",
     "Wishlist",
     "Address",
+    "Reviews",
   ] as const,
 
   endpoints: () => ({}),
