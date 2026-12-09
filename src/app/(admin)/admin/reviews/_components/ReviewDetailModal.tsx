@@ -72,14 +72,14 @@ function Detail({ admin }: Props) {
         {review.title && <p className="font-semibold">{review.title}</p>}
         {review.body && <p className="whitespace-pre-wrap leading-relaxed">{review.body}</p>}
 
-        {review.images.length > 0 && (
+        {review.imageKeys.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            {review.images.map((img) => (
-              <a key={img.id} href={storageUrl(img.key)} target="_blank" rel="noreferrer">
+            {review.imageKeys.map((key) => (
+              <a key={key} href={storageUrl(key)} target="_blank" rel="noreferrer">
                 <Image
                   width={96}
                   height={96}
-                  src={storageUrl(img.key)}
+                  src={storageUrl(key)}
                   alt="Review photo"
                   className="size-24 rounded-md border border-border object-cover"
                   unoptimized
@@ -89,21 +89,23 @@ function Detail({ admin }: Props) {
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-          <CmsButton
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+          {review.status === "PENDING" && (
+            <><CmsButton
             variant="default"
-            disabled={admin.statusLoading || review.status === "APPROVED"}
+            disabled={admin.statusLoading }
             onClick={() => void admin.changeStatus(review.id, "APPROVED")}
           >
             <Check className="size-4" /> Approve
           </CmsButton>
           <CmsButton
             variant="outline"
-            disabled={admin.statusLoading || review.status === "REJECTED"}
+            disabled={admin.statusLoading}
             onClick={() => void admin.changeStatus(review.id, "REJECTED")}
           >
             <X className="size-4" /> Reject
           </CmsButton>
+          </>)}
           <CmsButton variant="destructive" disabled={admin.deleteLoading} onClick={() => setConfirmDelete(true)}>
             <Trash2 className="size-4" /> Delete review
           </CmsButton>
@@ -127,12 +129,14 @@ function Detail({ admin }: Props) {
                 name="reply"
                 isAdmin
                 isTextArea
-                label="Public reply"
+                label=""
                 placeholder="Write a reply visible on the product page"
+                className="px-0"
               />
+              <div className="flex justify-end">
               <CmsButton type="submit" variant="default" disabled={admin.replyLoading}>
                 {admin.replyLoading ? "Posting..." : "Post reply"}
-              </CmsButton>
+              </CmsButton></div>
             </form>
           )}
         </div>

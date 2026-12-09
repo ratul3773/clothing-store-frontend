@@ -2,13 +2,6 @@ import type { PaginationQuery } from "../../api.utils";
 
 export type ReviewStatus = "PENDING" | "APPROVED" | "REJECTED";
 
-export type ReviewImage = {
-  id: string;
-  key: string;
-  width: number | null;
-  height: number | null;
-};
-
 export type ReviewReply = {
   body: string;
   repliedAt: string;
@@ -23,8 +16,8 @@ export type Review = {
   body: string | null;
   purchasedSize: string | null;
   reviewerName: string;
+  imageKeys: string[];
   createdAt: string;
-  images: ReviewImage[];
   reply: ReviewReply | null;
 };
 
@@ -65,19 +58,13 @@ export type AdminReviewListQuery = PaginationQuery & {
   q?: string;
 };
 
-export type ReviewImageInput = {
-  key: string;
-  width?: number | null;
-  height?: number | null;
-};
-
 export type CreateReviewPayload = {
   orderLineId: string;
   rating: number;
   title?: string;
   body?: string;
   purchasedSize?: string;
-  images?: ReviewImageInput[];
+  imageKeys?: string[];
 };
 
 export type CreateGuestReviewPayload = CreateReviewPayload & {

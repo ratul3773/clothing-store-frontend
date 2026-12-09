@@ -25,14 +25,14 @@ export default function ReviewCard({ review: r, productLabel, children }: Props)
       {r.title && <p className="mt-3 font-semibold">{r.title}</p>}
       {r.body && <p className="mt-2 leading-snug text-foreground/90">“{r.body}”</p>}
       {!r.title && !r.body && <p className="mt-3 text-sm text-muted-foreground">Rated this item.</p>}
-      {r.images.length > 0 && (
+      {r.imageKeys.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {r.images.map((img) => (
-            <a key={img.id} href={storageUrl(img.key)} target="_blank" rel="noreferrer">
+          {r.imageKeys.map((key) => (
+            <a key={key} href={storageUrl(key)} target="_blank" rel="noreferrer">
               <Image
                 width={64}
                 height={80}
-                src={storageUrl(img.key)}
+                src={storageUrl(key)}
                 alt="Review photo"
                 className="h-20 w-16 rounded-[2px] object-cover transition hover:scale-105"
                 unoptimized

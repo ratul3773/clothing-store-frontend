@@ -102,9 +102,10 @@ export function useReviewForm(onDone: (orderLineId: string) => void) {
   const submit = form.handleSubmit(async (values) => {
     if (!target) return;
     try {
-      const images = [];
+      const imageKeys = [];
       for (const file of files) {
-        images.push(await uploadImage(file).unwrap());
+        const uploaded = await uploadImage(file).unwrap();
+        imageKeys.push(uploaded.key);
       }
       const payload = {
         orderLineId: target.orderLine.id,
@@ -112,7 +113,7 @@ export function useReviewForm(onDone: (orderLineId: string) => void) {
         ...(values.title ? { title: values.title } : {}),
         ...(values.body ? { body: values.body } : {}),
         ...(values.purchasedSize ? { purchasedSize: values.purchasedSize } : {}),
-        ...(images.length ? { images } : {}),
+        ...(imageKeys.length ? { imageKeys } : {}),
       };
       if (target.guest) {
         await createGuestReview({
