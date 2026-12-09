@@ -1,82 +1,153 @@
-'use client'
+"use client";
 
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, Trash2, X } from "lucide-react";
+import Image from "next/image";
+import Modal from "@/components/cms/Modal";
+import { Badge } from "@/components/cms/ui";
+import AlertDialogText from "@/components/common/Alert-Dialogue";
+import { FormField } from "@/components/common/form-field";
 import { CmsButton } from "@/components/ui/button";
-import { fmtDate, productOf, stars, statusOf } from '@/app/(admin)/admin/reviews/_utils/reviews.utils'
-import Modal from '@/components/cms/Modal'
-import { Badge } from '@/components/cms/ui';
-import AlertDialogText from '@/components/common/Alert-Dialogue'
-import { FormField } from '@/components/common/form-field'
-import { useStore } from '@/components/providers/StoreProvider'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, EyeOff, Trash2 } from 'lucide-react'
-import Image from 'next/image'
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { replySchema } from '../_schemas/reply.schema'
+import { Skeleton } from "@/components/ui/skeleton";
+import { storageUrl } from "@/lib/image";
+import { replySchema } from "../_schemas/reply.schema";
+import { fmtDate, stars } from "../_utils/reviews.utils";
+import type { useAdminReviews } from "../_hooks/useAdminReviews";
 
-export default function ReviewDetailModal({ id, onClose }: { id: string | null; onClose: () => void }) {
-  const { reviews, replyToReview, patchReview, removeReview, toast } = useStore()
-  const r = reviews.find((x) => x.id === id)
-  if (!r) return null
-  return <Inner key={r.id} id={r.id} onClose={onClose} {...{ replyToReview, patchReview, removeReview, toast }} />
+const tone = { PENDING: "amber", APPROVED: "green", REJECTED: "red" } as const;
+
+type Props = { admin: ReturnType<typeof useAdminReviews> };
+
+export default function ReviewDetailModal({ admin }: Props) {
+  const open = !!admin.selectedId;
+  const review = admin.detail.data;
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={(next) => !next && admin.setSelectedId(null)}
+      size="lg"
+      title={review ? `Review by ${review.reviewerName}` : "Review"}
+      description={review ? `${fmtDate(review.createdAt)} · ${review.orderId}` : "Loading review details"}
+    >
+      {admin.detail.isLoading && !review ? (
+        <div className="space-y-3">
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      ) : review ? (
+        <Detail key={review.id} admin={admin} />
+      ) : (
+        <p className="text-sm text-muted-foreground">Review not found.</p>
+      )}
+    </Modal>
+  );
 }
 
-function Inner({ id, onClose, replyToReview, patchReview, removeReview, toast }: { id: string; onClose: () => void } & Pick<ReturnType<typeof useStore>, 'replyToReview' | 'patchReview' | 'removeReview' | 'toast'>) {
-  const { reviews } = useStore()
-  const r = reviews.find((x) => x.id === id)!
-  const form = useForm({ resolver: zodResolver(replySchema), defaultValues: { reply: r.reply?.text ?? '' } })
-  const [confirm, setConfirm] = useState(false)
-  const p = productOf(r.productId)
+function Detail({ admin }: Props) {
+  const review = admin.detail.data!;
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const form = useForm({
+    resolver: zodResolver(replySchema),
+    defaultValues: { reply: "" },
+  });
 
-  const saveReply = form.handleSubmit(({ reply }) => {
-    replyToReview(r.id, reply)
-    form.reset({ reply })
-    toast('Reply saved')
-  })
+  const onReply = form.handleSubmit(async ({ reply }) => {
+    const ok = await admin.submitReply(review.id, reply);
+    if (ok) form.reset({ reply: "" });
+  });
 
   return (
     <>
-      <Modal
-        open
-        onOpenChange={(o) => !o && onClose()}
-        size="lg"
-        title={`Review by ${r.author}`}
-        description={`${p?.name ?? 'Unknown product'} · ${fmtDate(r.createdAt)}`}
-        footer={
-          <>
-            <CmsButton variant="destructive" onClick={() => setConfirm(true)}><Trash2 className="size-4" />Delete</CmsButton>
-            <CmsButton variant="outline" onClick={() => { patchReview(r.id, { hidden: !r.hidden }); toast(r.hidden ? 'Review published' : 'Review hidden') }}>
-              {r.hidden ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
-              {r.hidden ? 'Show' : 'Hide'}
-            </CmsButton>
-          </>
-        }
-      >
-        <div className="space-y-4 text-[13px]">
-          <div className="flex items-center gap-2">
-            <span className="text-base tracking-wide text-amber-500">{stars(r.rating)}</span>
-            <Badge>{r.fit}</Badge>
-            <Badge tone={r.hidden ? 'red' : r.reply ? 'green' : 'blue'}>{statusOf(r)}</Badge>
-            {r.orderId && <span className="text-xs text-muted-foreground">Order {r.orderId}</span>}
-          </div>
-          <p className="whitespace-pre-wrap leading-relaxed">{r.text}</p>
-          {r.images.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {r.images.map((src, i) => (
-                <Image width={96} height={96} key={i} src={src} alt={`Review photo ${i + 1}`} className="size-24 rounded-md border border-border object-cover" />
-              ))}
-            </div>
-          )}
-          <form id="review-reply" onSubmit={saveReply} noValidate>
-            <FormField form={form} id="review-reply-text" name="reply" isAdmin isTextArea label="Public reply" placeholder="Write a reply visible on the product page" />
-          </form>
-          <div className="flex gap-2">
-            <CmsButton type="submit" form="review-reply" variant="default">{r.reply ? 'Update reply' : 'Post reply'}</CmsButton>
-            {r.reply && <CmsButton variant="outline" onClick={() => { replyToReview(r.id, null); form.reset({ reply: '' }); toast('Reply removed') }}>Remove reply</CmsButton>}
-          </div>
+      <div className="space-y-4 text-[13px]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-base tracking-wide text-amber-500">{stars(review.rating)}</span>
+          <Badge tone={tone[review.status]}>{review.status}</Badge>
+          {review.purchasedSize && <Badge>Size: {review.purchasedSize}</Badge>}
+          {review.isVerifiedPurchase && <Badge tone="blue">Verified purchase</Badge>}
         </div>
-      </Modal>
-      <AlertDialogText mode="normal" open={confirm} onOpenChange={setConfirm} title="Delete review?" description="This permanently removes the review from the store." actionType="delete" onConfirm={() => { removeReview(r.id); toast('Review deleted'); onClose() }} />
+
+        {review.title && <p className="font-semibold">{review.title}</p>}
+        {review.body && <p className="whitespace-pre-wrap leading-relaxed">{review.body}</p>}
+
+        {review.images.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {review.images.map((img) => (
+              <a key={img.id} href={storageUrl(img.key)} target="_blank" rel="noreferrer">
+                <Image
+                  width={96}
+                  height={96}
+                  src={storageUrl(img.key)}
+                  alt="Review photo"
+                  className="size-24 rounded-md border border-border object-cover"
+                  unoptimized
+                />
+              </a>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+          <CmsButton
+            variant="default"
+            disabled={admin.statusLoading || review.status === "APPROVED"}
+            onClick={() => void admin.changeStatus(review.id, "APPROVED")}
+          >
+            <Check className="size-4" /> Approve
+          </CmsButton>
+          <CmsButton
+            variant="outline"
+            disabled={admin.statusLoading || review.status === "REJECTED"}
+            onClick={() => void admin.changeStatus(review.id, "REJECTED")}
+          >
+            <X className="size-4" /> Reject
+          </CmsButton>
+          <CmsButton variant="destructive" disabled={admin.deleteLoading} onClick={() => setConfirmDelete(true)}>
+            <Trash2 className="size-4" /> Delete review
+          </CmsButton>
+        </div>
+
+        <div className="border-t border-border pt-4">
+          <p className="mb-2 font-medium">Admin reply</p>
+          {review.reply ? (
+            <div className="rounded-md bg-muted/50 p-3">
+              <p className="text-xs text-muted-foreground">
+                {review.reply.admin.name} · {fmtDate(review.reply.repliedAt)}
+              </p>
+              <p className="mt-1 whitespace-pre-wrap">{review.reply.body}</p>
+              <p className="mt-2 text-xs text-muted-foreground">Replies cannot be edited or deleted.</p>
+            </div>
+          ) : (
+            <form onSubmit={onReply} noValidate className="space-y-3">
+              <FormField
+                form={form}
+                id="review-reply-text"
+                name="reply"
+                isAdmin
+                isTextArea
+                label="Public reply"
+                placeholder="Write a reply visible on the product page"
+              />
+              <CmsButton type="submit" variant="default" disabled={admin.replyLoading}>
+                {admin.replyLoading ? "Posting..." : "Post reply"}
+              </CmsButton>
+            </form>
+          )}
+        </div>
+      </div>
+
+      <AlertDialogText
+        mode="normal"
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title="Delete review?"
+        description="This permanently removes the review and its images. The order line becomes reviewable again."
+        actionType="delete"
+        onConfirm={() => void admin.remove(review.id)}
+        disabled={admin.deleteLoading}
+      />
     </>
-  )
+  );
 }
