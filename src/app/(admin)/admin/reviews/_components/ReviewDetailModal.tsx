@@ -18,7 +18,6 @@ import { Badge } from "@/components/ui/badge";
 import { tone } from "../_types/review.types";
 import { FadeArc } from "@/components/animation/fade-arc";
 
-
 type Props = { admin: ReturnType<typeof useAdminReviews> };
 
 export default function ReviewDetailModal({ admin }: Props) {
@@ -53,7 +52,9 @@ export default function ReviewDetailModal({ admin }: Props) {
 
 function Detail({ admin }: Props) {
   const review = admin.detail.data!;
-  const [confirmStatus, setConfirmStatus] = useState<"PUBLISHED" | "HIDDEN" | null>(null);
+  const [confirmStatus, setConfirmStatus] = useState<
+    "PUBLISHED" | "HIDDEN" | null
+  >(null);
   const form = useForm({
     resolver: zodResolver(replySchema),
     defaultValues: { reply: "" },
@@ -68,114 +69,126 @@ function Detail({ admin }: Props) {
 
   return (
     <div className="space-y-4 text-[13px]">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-base tracking-wide text-amber-500">
-            {stars(review.rating)}
-          </span>
-          <Badge variant={tone[review.status]}>{review.status}</Badge>
-          {review.purchasedSize && <Badge variant="outline">Size: {review.purchasedSize}</Badge>}
-          {review.isVerifiedPurchase && (
-            <Badge variant="info">Verified purchase</Badge>
-          )}
-        </div>
-
-        {review.title && <p className="font-semibold">{review.title}</p>}
-        {review.body && (
-          <p className="whitespace-pre-wrap leading-relaxed">{review.body}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-base tracking-wide text-amber-500">
+          {stars(review.rating)}
+        </span>
+        <Badge variant={tone[review.status]}>{review.status}</Badge>
+        {review.purchasedSize && (
+          <Badge variant="outline">Size: {review.purchasedSize}</Badge>
         )}
-
-        {review.imageKeys.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {review.imageKeys.map((key) => (
-              <a
-                key={key}
-                href={storageUrl(key)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Image
-                  width={96}
-                  height={96}
-                  src={storageUrl(key)}
-                  alt="Review photo"
-                  className="size-24 rounded-md border border-border object-cover"
-                  unoptimized
-                />
-              </a>
-            ))}
-          </div>
+        {review.isVerifiedPurchase && (
+          <Badge variant="info">Verified purchase</Badge>
         )}
+      </div>
 
-        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-          <CmsButton
-            variant={review.status === "PUBLISHED" ? "outline" : "default"}
-            disabled={admin.statusLoading}
-            onClick={() => setConfirmStatus(nextStatus)}
-          >
-            {review.status === "PUBLISHED" ? (
-             admin.statusLoading ? (
-                <><FadeArc className="size-3.5" /> Hiding...</>
-              ) : (
-                <>
-                  <EyeOff className="size-4" />
-                  Hide review
-                </>
-              )
-            ) : (
-              admin.statusLoading ? (
-                <><FadeArc className="size-3.5" /> Restoring...</>
-              ) : (
-                <>
-                  <Eye className="size-4" />
-                  Restore review
-                </>
-              )
-            )}
-          </CmsButton>
-        </div>
+      {review.title && <p className="font-semibold">{review.title}</p>}
+      {review.body && (
+        <p className="whitespace-pre-wrap leading-relaxed">{review.body}</p>
+      )}
 
-        <div className="border-t border-border pt-4">
-          <p className="mb-2 font-medium">Admin reply</p>
-          {review.reply ? (
-            <div className="rounded-md bg-muted/50 p-3">
-              <p className="text-xs text-muted-foreground">
-                {review.reply.admin.name} · {fmtDate(review.reply.repliedAt)}
-              </p>
-              <p className="mt-1 whitespace-pre-wrap">{review.reply.body}</p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Replies cannot be edited or deleted.
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={onReply} noValidate className="space-y-3">
-              <FormField
-                form={form}
-                id="review-reply-text"
-                name="reply"
-                isAdmin
-                isTextArea
-                label=""
-                placeholder="Write a reply visible on the product page"
-                className="px-0"
+      {review.imageKeys.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {review.imageKeys.map((key) => (
+            <a
+              key={key}
+              href={storageUrl(key)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Image
+                width={96}
+                height={96}
+                src={storageUrl(key)}
+                alt="Review photo"
+                className="size-24 rounded-md border border-border object-cover"
+                unoptimized
               />
-              <div className="flex justify-end">
-                <CmsButton
-                  type="submit"
-                  variant="default"
-                  disabled={admin.replyLoading}
-                >
-                  {admin.replyLoading ? "Posting..." : "Post reply"}
-                </CmsButton>
-              </div>
-            </form>
-          )}
+            </a>
+          ))}
         </div>
+      )}
+
+      <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
+        <CmsButton
+          variant={review.status === "PUBLISHED" ? "outline" : "default"}
+          disabled={admin.statusLoading}
+          onClick={() => setConfirmStatus(nextStatus)}
+        >
+          {review.status === "PUBLISHED" ? (
+            admin.statusLoading ? (
+              <>
+                <FadeArc className="size-3.5" /> Hiding...
+              </>
+            ) : (
+              <>
+                <EyeOff className="size-4" />
+                Hide review
+              </>
+            )
+          ) : admin.statusLoading ? (
+            <>
+              <FadeArc className="size-3.5" /> Restoring...
+            </>
+          ) : (
+            <>
+              <Eye className="size-4" />
+              Restore review
+            </>
+          )}
+        </CmsButton>
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <p className="mb-2 font-medium">Admin reply</p>
+        {review.reply ? (
+          <div className="rounded-md bg-muted/50 p-3">
+            <p className="text-xs text-muted-foreground">
+              {review.reply.admin.name} · {fmtDate(review.reply.repliedAt)}
+            </p>
+            <p className="mt-1 whitespace-pre-wrap">{review.reply.body}</p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Replies cannot be edited or deleted.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={onReply} noValidate className="space-y-3">
+            <FormField
+              form={form}
+              id="review-reply-text"
+              name="reply"
+              isAdmin
+              isTextArea
+              label=""
+              placeholder="Write a reply visible on the product page"
+              className="px-0"
+            />
+            <div className="flex justify-end">
+              <CmsButton
+                type="submit"
+                variant="default"
+                disabled={admin.replyLoading}
+              >
+                {admin.replyLoading ? (
+                  <>
+                    <FadeArc className="size-3.5" /> Posting...
+                  </>
+                ) : (
+                  "Post reply"
+                )}
+              </CmsButton>
+            </div>
+          </form>
+        )}
+      </div>
 
       <AlertDialogText
         mode="normal"
         open={!!confirmStatus}
         onOpenChange={(open) => !open && setConfirmStatus(null)}
-        title={nextStatus === "HIDDEN" ? "Hide this review?" : "Restore this review?"}
+        title={
+          nextStatus === "HIDDEN" ? "Hide this review?" : "Restore this review?"
+        }
         description={
           nextStatus === "HIDDEN"
             ? "This review will be hidden from the store. It will be permanently removed after the retention period."
