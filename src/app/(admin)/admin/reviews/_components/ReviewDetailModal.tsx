@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, Trash2, X } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import Modal from "@/components/cms/Modal";
 import AlertDialogText from "@/components/common/Alert-Dialogue";
@@ -16,6 +16,7 @@ import { fmtDate, stars } from "../_utils/reviews.utils";
 import type { useAdminReviews } from "../_hooks/useAdminReviews";
 import { Badge } from "@/components/ui/badge";
 import { tone } from "../_types/review.types";
+import { FadeArc } from "@/components/animation/fade-arc";
 
 
 type Props = { admin: ReturnType<typeof useAdminReviews> };
@@ -52,7 +53,7 @@ export default function ReviewDetailModal({ admin }: Props) {
 
 function Detail({ admin }: Props) {
   const review = admin.detail.data!;
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmStatus, setConfirmStatus] = useState<"PUBLISHED" | "HIDDEN" | null>(null);
   const form = useForm({
     resolver: zodResolver(replySchema),
     defaultValues: { reply: "" },
@@ -63,9 +64,10 @@ function Detail({ admin }: Props) {
     if (ok) form.reset({ reply: "" });
   });
 
+  const nextStatus = review.status === "PUBLISHED" ? "HIDDEN" : "PUBLISHED";
+
   return (
-    <>
-      <div className="space-y-4 text-[13px]">
+    <div className="space-y-4 text-[13px]">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base tracking-wide text-amber-500">
             {stars(review.rating)}
@@ -105,30 +107,30 @@ function Detail({ admin }: Props) {
         )}
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-          {review.status === "PENDING" && (
-            <>
-              <CmsButton
-                variant="default"
-                disabled={admin.statusLoading}
-                onClick={() => void admin.changeStatus(review.id, "APPROVED")}
-              >
-                <Check className="size-4" /> Approve
-              </CmsButton>
-              <CmsButton
-                variant="outline"
-                disabled={admin.statusLoading}
-                onClick={() => void admin.changeStatus(review.id, "REJECTED")}
-              >
-                <X className="size-4" /> Reject
-              </CmsButton>
-            </>
-          )}
           <CmsButton
-            variant="destructive"
-            disabled={admin.deleteLoading}
-            onClick={() => setConfirmDelete(true)}
+            variant={review.status === "PUBLISHED" ? "outline" : "default"}
+            disabled={admin.statusLoading}
+            onClick={() => setConfirmStatus(nextStatus)}
           >
-            <Trash2 className="size-4" /> Delete review
+            {review.status === "PUBLISHED" ? (
+             admin.statusLoading ? (
+                <><FadeArc className="size-3.5" /> Hiding...</>
+              ) : (
+                <>
+                  <EyeOff className="size-4" />
+                  Hide review
+                </>
+              )
+            ) : (
+              admin.statusLoading ? (
+                <><FadeArc className="size-3.5" /> Restoring...</>
+              ) : (
+                <>
+                  <Eye className="size-4" />
+                  Restore review
+                </>
+              )
+            )}
           </CmsButton>
         </div>
 
@@ -168,18 +170,25 @@ function Detail({ admin }: Props) {
             </form>
           )}
         </div>
-      </div>
 
       <AlertDialogText
         mode="normal"
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title="Delete review?"
-        description="This permanently removes the review and its images. The order line becomes reviewable again."
-        actionType="delete"
-        onConfirm={() => void admin.remove(review.id)}
-        disabled={admin.deleteLoading}
+        open={!!confirmStatus}
+        onOpenChange={(open) => !open && setConfirmStatus(null)}
+        title={nextStatus === "HIDDEN" ? "Hide this review?" : "Restore this review?"}
+        description={
+          nextStatus === "HIDDEN"
+            ? "This review will be hidden from the store. It will be permanently removed after the retention period."
+            : "This review will be visible on the store again."
+        }
+        actionType={nextStatus === "HIDDEN" ? "warning" : "confirm"}
+        onConfirm={() => {
+          if (!confirmStatus) return;
+          void admin.changeStatus(review.id, confirmStatus);
+          setConfirmStatus(null);
+        }}
+        disabled={admin.statusLoading}
       />
-    </>
+    </div>
   );
 }

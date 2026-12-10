@@ -67,9 +67,8 @@ export default function ReviewsTable() {
             isAdmin
             options={[
               { value: "", label: "Any status" },
-              { value: "PENDING", label: "Pending" },
-              { value: "APPROVED", label: "Approved" },
-              { value: "REJECTED", label: "Rejected" },
+              { value: "PUBLISHED", label: "Published" },
+              { value: "HIDDEN", label: "Hidden" },
             ]}
           />
         </Toolbar>

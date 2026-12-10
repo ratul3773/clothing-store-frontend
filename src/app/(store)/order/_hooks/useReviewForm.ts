@@ -39,7 +39,7 @@ const lineSize = (line: OrderLine) => {
   return sizes.join(" / ");
 };
 
-export function useReviewForm() {
+export function useReviewForm(onDone?: (orderLineId: string) => void) {
   const [target, setTarget] = useState<Target | null>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -132,18 +132,18 @@ export function useReviewForm() {
         await createReview(payload).unwrap();
       }
       const lineId = target.orderLine.id;
-      toast.success("Review submitted for approval.");
+      toast.success("Review published.");
       setTarget(null);
       setFiles([]);
       form.reset({ rating: 0, title: "", body: "", purchasedSize: "" });
-      // onDone(lineId);
+      onDone?.(lineId);
     } catch (error) {
       const lineId = target.orderLine.id;
       toast.error(apiErrorMessage(error));
       if (isConflictError(error)) {
         setTarget(null);
         setFiles([]);
-      // onDone(lineId);
+        onDone?.(lineId);
       }
     }
   });

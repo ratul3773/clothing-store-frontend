@@ -123,7 +123,7 @@ export const reviewApi = baseApi.injectEndpoints({
     }),
     updateAdminReviewStatus: builder.mutation<
       AdminReview,
-      { id: string; status: "APPROVED" | "REJECTED" }
+      { id: string; status: ReviewStatus }
     >({
       query: ({ id, status }) => ({
         url: `/admin/reviews/${id}/status`,
@@ -154,15 +154,6 @@ export const reviewApi = baseApi.injectEndpoints({
         { type: "Reviews", id: "LIST" },
       ],
     }),
-    deleteAdminReview: builder.mutation<null, string>({
-      query: (id) => ({ url: `/admin/reviews/${id}`, method: "DELETE" }),
-      transformResponse: unwrapData<null>,
-      invalidatesTags: [
-        { type: "Reviews", id: "ADMIN" },
-        { type: "Reviews", id: "LIST" },
-        { type: "Reviews", id: "MINE" },
-      ],
-    }),
   }),
 });
 
@@ -178,5 +169,4 @@ export const {
   useGetAdminReviewQuery,
   useUpdateAdminReviewStatusMutation,
   useReplyAdminReviewMutation,
-  useDeleteAdminReviewMutation,
 } = reviewApi;

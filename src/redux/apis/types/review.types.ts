@@ -1,6 +1,6 @@
 import type { PaginationQuery } from "../../api.utils";
 
-export type ReviewStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type ReviewStatus = "PUBLISHED" | "HIDDEN";
 
 export type ReviewReply = {
   body: string;

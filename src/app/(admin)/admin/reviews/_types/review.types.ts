@@ -6,4 +6,4 @@ export type ReviewFilters = {
   status: "" | ReviewStatus;
 };
 
-export const tone = { PENDING: "warning", APPROVED: "default", REJECTED: "destructive" } as const;
+export const tone = { PUBLISHED: "default", HIDDEN: "destructive" } as const;

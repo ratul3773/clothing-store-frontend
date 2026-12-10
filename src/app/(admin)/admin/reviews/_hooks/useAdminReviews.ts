@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { apiErrorMessage } from "@/redux/api.utils";
 import {
-  useDeleteAdminReviewMutation,
   useGetAdminReviewQuery,
   useGetAdminReviewsQuery,
   useReplyAdminReviewMutation,
@@ -41,17 +40,16 @@ export function useAdminReviews() {
 
   const [updateStatus, statusState] = useUpdateAdminReviewStatusMutation();
   const [reply, replyState] = useReplyAdminReviewMutation();
-  const [deleteReview, deleteState] = useDeleteAdminReviewMutation();
 
   const setFilter = <K extends keyof ReviewFilters>(key: K, value: ReviewFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
     setPage(1);
   };
 
-  const changeStatus = async (id: string, status: "APPROVED" | "REJECTED") => {
+  const changeStatus = async (id: string, status: "PUBLISHED" | "HIDDEN") => {
     try {
       await updateStatus({ id, status }).unwrap();
-      toast.success(status === "APPROVED" ? "Review approved" : "Review rejected");
+      toast.success(status === "PUBLISHED" ? "Review published" : "Review hidden");
     } catch (error) {
       toast.error(apiErrorMessage(error));
     }
@@ -61,18 +59,6 @@ export function useAdminReviews() {
     try {
       await reply({ id, body }).unwrap();
       toast.success("Reply posted");
-      return true;
-    } catch (error) {
-      toast.error(apiErrorMessage(error));
-      return false;
-    }
-  };
-
-  const remove = async (id: string) => {
-    try {
-      await deleteReview(id).unwrap();
-      toast.success("Review deleted");
-      setSelectedId(null);
       return true;
     } catch (error) {
       toast.error(apiErrorMessage(error));
@@ -97,9 +83,7 @@ export function useAdminReviews() {
     setSelectedId,
     changeStatus,
     submitReply,
-    remove,
     statusLoading: statusState.isLoading,
     replyLoading: replyState.isLoading,
-    deleteLoading: deleteState.isLoading,
   };
 }

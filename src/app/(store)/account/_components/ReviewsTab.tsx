@@ -12,10 +12,15 @@ import { apiErrorMessage } from "@/redux/api.utils";
 import { useGetMyReviewsQuery } from "@/redux/apis/review.api";
 import type { ReviewStatus } from "@/redux/apis/types/review.types";
 
-const STATUS: Record<ReviewStatus, { label: string; variant: "secondary" | "default" | "destructive" | "outline" }> = {
-  PENDING: { label: "Pending approval", variant: "secondary" },
-  APPROVED: { label: "Approved", variant: "default" },
-  REJECTED: { label: "Rejected", variant: "destructive" },
+const STATUS: Record<
+  ReviewStatus,
+  {
+    label: string;
+    variant: "secondary" | "default" | "destructive" | "outline";
+  }
+> = {
+  PUBLISHED: { label: "Published", variant: "default" },
+  HIDDEN: { label: "Hidden", variant: "destructive" },
 };
 
 export default function ReviewsTab() {
@@ -41,8 +46,12 @@ export default function ReviewsTab() {
   if (query.error) {
     return (
       <div role="alert" className="space-y-3">
-        <p className="text-sm text-muted-foreground">{apiErrorMessage(query.error)}</p>
-        <Button variant="outline" onClick={() => void query.refetch()}>Retry</Button>
+        <p className="text-sm text-muted-foreground">
+          {apiErrorMessage(query.error)}
+        </p>
+        <Button variant="outline" onClick={() => void query.refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }
@@ -53,13 +62,15 @@ export default function ReviewsTab() {
         <p className="text-sm text-muted-foreground">
           Reviews can be written from delivered orders.
         </p>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/account?tab=orders">Go to orders</Link>
+        <Button to="/account?tab=orders" variant="outline" size="sm">
+          Go to Orders
         </Button>
       </div>
 
       {!data?.items.length ? (
-        <p className="text-muted-foreground">You haven&apos;t submitted any reviews yet.</p>
+        <p className="text-muted-foreground">
+          You haven&apos;t submitted any reviews yet.
+        </p>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {data.items.map((review) => {
@@ -69,10 +80,14 @@ export default function ReviewsTab() {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Badge variant={status.variant}>{status.label}</Badge>
                   {review.productId && (
-                    <span className="text-xs text-muted-foreground">Product review</span>
+                    <span className="text-xs text-muted-foreground">
+                      Product review
+                    </span>
                   )}
                   {review.comboId && (
-                    <span className="text-xs text-muted-foreground">Combo review</span>
+                    <span className="text-xs text-muted-foreground">
+                      Combo review
+                    </span>
                   )}
                 </div>
               </ReviewCard>
