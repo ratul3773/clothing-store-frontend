@@ -1,10 +1,9 @@
-export type ReviewStatus = 'Published' | 'Hidden' | 'Replied'
+import type { ReviewStatus } from "@/redux/apis/types/review.types";
 
 export type ReviewFilters = {
-  q: string
-  rating: string
-  status: string
-  product: string
-  images: string
-  reply: string
-}
+  q: string;
+  rating: string;
+  status: "" | ReviewStatus;
+};
+
+export const tone = { PUBLISHED: "default", HIDDEN: "destructive" } as const;

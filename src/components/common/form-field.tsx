@@ -122,7 +122,6 @@ export function FormField<T extends FieldValues>({
                 className={cn(
                   StartIcon && "pl-10",
                   endAction && "pr-12",
-                  className,
                 )}
               />
             )}

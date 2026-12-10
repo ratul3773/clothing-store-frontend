@@ -6,10 +6,8 @@ import { Ruler } from "lucide-react";
 import { TabsList, TabsContent } from "@/components/ui/tabs";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import ProductReviews from "@/app/(store)/p/[slug]/_components/ProductReviews";
-import { useStore } from "@/components/providers/StoreProvider";
 import { sizeChart, type Product } from "@/data/catalog";
 import { cn } from "@/lib/utils";
-import { reviewCount } from "@/lib/storefront";
 import { useCms } from "@/lib/useCms";
 import { deliveryInfo } from "@/app/(store)/p/[slug]/_constants/product.constants";
 
@@ -22,8 +20,7 @@ export default function ProductTabs({
 }) {
   useCms();
   const [tab, setTab] = useState("details");
-  const { reviews } = useStore();
-  const count = reviewCount(p, reviews);
+  const count = p.reviews;
   const chart = sizeChart[p.category ?? ""] ?? [];
   const waist = p.sizes.every((z) => /^\d+(\.\d+)?$/.test(z));
   return (
@@ -34,7 +31,7 @@ export default function ProductTabs({
         items={[
           { value: "details", label: "Details" },
           { value: "size", label: "Size chart" },
-          { value: "reviews", label: "Reviews", count },
+          // { value: "reviews", label: "Reviews", count },
         ]}
       />
       <TabsContent value="details" className="mt-2">
@@ -88,9 +85,9 @@ export default function ProductTabs({
           </table>
         )}
       </TabsContent>
-      <TabsContent value="reviews">
+      {/* <TabsContent value="reviews">
         <ProductReviews p={p} />
-      </TabsContent>
+      </TabsContent> */}
     </T.Root>
   );
 }

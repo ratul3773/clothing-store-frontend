@@ -2,21 +2,17 @@
 
 import * as T from '@radix-ui/react-tabs'
 import { TabsContent, TabsList } from '@/components/ui/tabs'
-import { useStore } from '@/components/providers/StoreProvider'
 import AccountHeader from './AccountHeader'
 import AddressesTab from './AddressesTab'
 import CouponsTab from './CouponsTab'
 import ExchangeSheet from './ExchangeSheet'
 import ReviewsTab from './ReviewsTab'
-import ReviewFormSheet from './ReviewFormSheet'
 import OrdersTab from './OrdersTab'
 import ProfileSettings from './ProfileSettings'
 import SecuritySettings from './SecuritySettings'
 import SignedOut from './SignedOut'
 import useAccountTab from '../_hooks/useAccountTab'
-import useReviewForm from '../_hooks/useReviewForm'
 import useExchange from '../_hooks/useExchange'
-import { stripSpaces } from '../_utils/account.utils'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
@@ -31,22 +27,15 @@ export default function AccountView({user}: {
     role:string
   }
 }) {
-  const { orders } = useStore()
   const router = useRouter()
   const [tab, setTab] = useAccountTab()
   const x = useExchange()
-  const rf = useReviewForm()
 
   useEffect(() => {
     if (tab === 'wishlist') router.replace('/wishlist')
   }, [router, tab])
 
   if (!user.isAuthenticated) return <SignedOut />
-
-  const phone = stripSpaces(user.phone)
-  const mine = orders.filter((o) => stripSpaces(o.customer.phone) === phone)
-  const linked = mine.filter((o) => !o.guest)
-  const delivered = linked.filter((o) => o.status === 'DELIVERED')
 
   return (
     <div className="">
@@ -65,14 +54,13 @@ export default function AccountView({user}: {
           { value: 'security', label: 'Security' }
         ]} />
         <TabsContent value="orders" className={`space-y-4 ${NO_ANIM}`}><OrdersTab /></TabsContent>
-        <TabsContent value="reviews" className={NO_ANIM}><ReviewsTab delivered={delivered} form={rf} /></TabsContent>
+        <TabsContent value="reviews" className={NO_ANIM}><ReviewsTab /></TabsContent>
         <TabsContent value="addresses" className={NO_ANIM}><AddressesTab /></TabsContent>
         <TabsContent value="coupons" className={`grid gap-4 md:grid-cols-3 ${NO_ANIM}`}><CouponsTab /></TabsContent>
         <TabsContent value="settings" className={NO_ANIM}><ProfileSettings user={user} /></TabsContent>
         <TabsContent value="security" className={NO_ANIM}><SecuritySettings /></TabsContent>
       </T.Root>
       <ExchangeSheet x={x} />
-      <ReviewFormSheet f={rf} />
     </div>
   )
 }

@@ -1,14 +1,22 @@
-import { StatCard } from '@/components/cms/ui'
-import type { Review } from '@/data/reviews'
+import { StatCard } from "@/components/cms/ui";
+import type { AdminReview } from "@/redux/apis/types/review.types";
 
-export default function ReviewStats({ reviews }: { reviews: Review[] }) {
-  const avg = reviews.length ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(2) : '0.00'
+export default function ReviewStats({
+  total,
+  rows,
+}: {
+  total: number;
+  rows: AdminReview[];
+}) {
+  const hidden = rows.filter((r) => r.status === "HIDDEN").length;
+  const avg = rows.length
+    ? (rows.reduce((s, r) => s + r.rating, 0) / rows.length).toFixed(2)
+    : "0.00";
   return (
-    <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatCard label="Total reviews" value={reviews.length} />
-      <StatCard label="Average rating" value={`${avg} ★`} />
-      <StatCard label="Unreplied" value={reviews.filter((r) => !r.reply).length} />
-      <StatCard label="1–2★ reviews" value={reviews.filter((r) => r.rating <= 2).length} tone="bad" hint="Needs attention" />
+    <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <StatCard label="Total reviews" value={total} />
+      <StatCard label="Avg (this page)" value={`${avg} ★`} />
+      <StatCard label="Hidden (this page)" value={hidden} />
     </div>
-  )
+  );
 }

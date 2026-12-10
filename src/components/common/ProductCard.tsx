@@ -8,12 +8,11 @@ import StarRating from "@/components/common/StarRating";
 import { activeFlash, priceOf, totalStock, type Product } from "@/data/catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useStore } from "@/components/providers/StoreProvider";
 import useWishlist from "@/hooks/useWishlist";
 import { bdt, cn } from "@/lib/utils";
 import { useCms } from "@/lib/useCms";
 import { productHref } from "@/lib/productHref";
-import { discountPct, reviewCount, visibleReviews } from "@/lib/storefront";
+import { discountPct } from "@/lib/storefront";
 import { comboDiscountLabel } from "@/lib/combo-pricing";
 
 export default function ProductCard({
@@ -26,7 +25,6 @@ export default function ProductCard({
   now?: number;
 }) {
   useCms();
-  const { reviews } = useStore();
   const wishlist = useWishlist();
   const wishlistType = p.type === "COMBO" ? "COMBO" : "PRODUCT";
   const wishlistId =
@@ -54,17 +52,8 @@ export default function ProductCard({
     ...(p.inStock === false ? ["OUT OF STOCK"] : []),
   ].slice(0, 2);
   const off = discountPct(p, price);
-  const count = reviewCount(p, reviews);
-  const writtenReviews = visibleReviews(reviews).filter(
-    (review) => review.productId === p.id,
-  );
-  const rating =
-    p.rating > 0
-      ? p.rating
-      : writtenReviews.length
-        ? writtenReviews.reduce((sum, review) => sum + review.rating, 0) /
-          writtenReviews.length
-        : 0;
+  const count = p.reviews;
+  const rating = p.rating;
 
   return (
     <motion.article

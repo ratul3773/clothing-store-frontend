@@ -8,6 +8,7 @@ import ProductGallery from "@/app/(store)/p/[slug]/_components/ProductGallery";
 import ProductInfo from "@/app/(store)/p/[slug]/_components/ProductInfo";
 import CompleteTheLook from "@/app/(store)/p/[slug]/_components/CompleteTheLook";
 import RecentlyViewed from "@/app/(store)/p/[slug]/_components/RecentlyViewed";
+import ProductReviewsSection from "@/app/(store)/p/[slug]/_components/ProductReviewsSection";
 import { categoryLabel } from "@/lib/storefront";
 
 import type { Product } from "@/data/catalog";
@@ -47,6 +48,7 @@ function OrdinaryProductView({ p }: { p: Product }) {
         <ProductInfo p={p} s={s} />
       </div>
       <CompleteTheLook p={p} />
+      <ProductReviewsSection productId={p.id} kind="product" />
       <RecentlyViewed currentId={p.id} />
     </div>
   );
@@ -62,6 +64,7 @@ function ComboView({ p }: { p: Product }) {
         <ProductGallery p={p} />
         <ComboInfo p={p} />
       </div>
+      <ProductReviewsSection productId={p.id} kind="combo" />
       <RecentlyViewed currentId={p.id} />
     </div>
   );

@@ -19,3 +19,11 @@ export function validateImageFile(file: File): string | null {
   }
   return null;
 }
+
+const API = process.env.NEXT_PUBLIC_API_URL ?? "";
+const STORAGE_BASE =
+  process.env.NEXT_PUBLIC_STORAGE_URL ?? API.replace(/\/api\/v1\/?$/, "") + "/uploads";
+
+export function storageUrl(key: string) {
+  return `${STORAGE_BASE}/${key.split("/").map(encodeURIComponent).join("/")}`;
+}

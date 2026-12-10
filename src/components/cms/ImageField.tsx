@@ -4,8 +4,15 @@ import { CmsButton } from "@/components/ui/button";
 import Image from 'next/image'
 import { useRef } from 'react'
 import { ImagePlus, X } from 'lucide-react'
-import { readImage } from '@/app/(store)/account/_utils/account.utils'
 import { Input } from '@/components/cms/ui';
+
+const readImage = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
 
 type Props = { value: string; onChange: (v: string) => void; placeholder?: string }
 

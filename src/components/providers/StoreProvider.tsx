@@ -8,7 +8,6 @@ import type { Order, OrderItem, Source } from '@/data/orders'
 import recent from '@/components/providers/store/recent.slice'
 import session from '@/components/providers/store/session.slice'
 import orders from '@/components/providers/store/orders.slice'
-import reviews from '@/components/providers/store/reviews.slice'
 import { selectStock, stockKey } from '@/components/providers/store/selectors'
 import type { StoreContext } from '@/components/providers/store/store.types'
 import useNow from '@/lib/useNow'
@@ -28,7 +27,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [recentItems, dRecent] = useReducer(recent.reducer, recent.initialState)
   const [sess, dSess] = useReducer(session.reducer, session.initialState)
   const [ord, dOrd] = useReducer(orders.reducer, orders.initialState)
-  const [rev, dRev] = useReducer(reviews.reducer, reviews.initialState)
   const now = useNow(30_000)
 
   useEffect(() => {
@@ -68,15 +66,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       removeOrder: (id) => dOrd(orders.actions.removed(id)),
       stockOf: (p, c, s) => selectStock(ord.stock, p, c, s),
       setStock: (p, c, s, v) => dOrd(orders.actions.stockSet({ key: stockKey(p, c, s), value: v })),
-      reviews: rev.items,
-      addReview: (r) => dRev(reviews.actions.added({ ...r, id: `r${Date.now()}`, createdAt: new Date().toISOString() })),
-      replyToReview: (id, text) => dRev(reviews.actions.patched({ id, patch: { reply: text ? { text, at: new Date().toISOString() } : undefined } })),
-      patchReview: (id, patch) => dRev(reviews.actions.patched({ id, patch })),
-      removeReview: (id) => dRev(reviews.actions.removed(id)),
       toast,
       toastError,
     }
-  }, [recentItems, sess, ord, rev, toast, toastError, pushRecent])
+  }, [recentItems, sess, ord, toast, toastError, pushRecent])
 
   return (
     <C.Provider value={value}>
