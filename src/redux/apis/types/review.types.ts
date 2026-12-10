@@ -33,6 +33,8 @@ export type AdminReview = MyReview & {
   customerId: string | null;
   isVerifiedPurchase: boolean;
   updatedAt: string;
+  product: { name: string; slug: string; code: string | null } | null;
+  combo: { name: string; slug: string } | null;
 };
 
 export type ReviewSummary = {

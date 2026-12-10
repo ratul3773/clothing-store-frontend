@@ -95,6 +95,18 @@ function Detail({ admin }: Props) {
         )}
       </div>
 
+      <div className="rounded-md border border-border bg-muted/30 p-3">
+        <p className="text-xs text-muted-foreground">Reviewed item</p>
+        <p className="mt-1 font-medium">{review.product?.name ?? review.combo?.name ?? "Unknown item"}</p>
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <span>{review.combo ? "Combo" : "Product"}</span>
+          {(review.product?.slug ?? review.combo?.slug) && (
+            <span>Slug: {review.product?.slug ?? review.combo?.slug}</span>
+          )}
+          {review.product?.code && <span>Code: {review.product.code}</span>}
+        </div>
+      </div>
+
       {review.title && <p className="font-semibold">{review.title}</p>}
       {review.body && (
         <p className="whitespace-pre-wrap leading-relaxed">{review.body}</p>
