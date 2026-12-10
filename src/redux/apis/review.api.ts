@@ -154,6 +154,31 @@ export const reviewApi = baseApi.injectEndpoints({
         { type: "Reviews", id: "LIST" },
       ],
     }),
+    updateAdminReviewReply: builder.mutation<
+      AdminReview,
+      { id: string; body: string }
+    >({
+      query: ({ id, body }) => ({
+        url: `/admin/reviews/${id}/update-reply`,
+        method: "PATCH",
+        body: { body },
+      }),
+      transformResponse: unwrapData<AdminReview>,
+      invalidatesTags: (_r, _e, { id }) => [
+        { type: "Reviews", id },
+        { type: "Reviews", id: "ADMIN" },
+        { type: "Reviews", id: "LIST" },
+      ],
+    }),
+    deleteAdminReviewReply: builder.mutation<AdminReview, string>({
+      query: (id) => ({ url: `/admin/reviews/${id}/delete-reply`, method: "DELETE" }),
+      transformResponse: unwrapData<AdminReview>,
+      invalidatesTags: (_r, _e, id) => [
+        { type: "Reviews", id },
+        { type: "Reviews", id: "ADMIN" },
+        { type: "Reviews", id: "LIST" },
+      ],
+    }),
   }),
 });
 
@@ -169,4 +194,6 @@ export const {
   useGetAdminReviewQuery,
   useUpdateAdminReviewStatusMutation,
   useReplyAdminReviewMutation,
+  useUpdateAdminReviewReplyMutation,
+  useDeleteAdminReviewReplyMutation,
 } = reviewApi;

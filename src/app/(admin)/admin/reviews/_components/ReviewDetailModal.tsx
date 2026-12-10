@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Modal from "@/components/cms/Modal";
 import AlertDialogText from "@/components/common/Alert-Dialogue";
@@ -55,15 +55,28 @@ function Detail({ admin }: Props) {
   const [confirmStatus, setConfirmStatus] = useState<
     "PUBLISHED" | "HIDDEN" | null
   >(null);
+  const [editingReply, setEditingReply] = useState(false);
+  const [confirmDeleteReply, setConfirmDeleteReply] = useState(false);
   const form = useForm({
     resolver: zodResolver(replySchema),
     defaultValues: { reply: "" },
   });
 
   const onReply = form.handleSubmit(async ({ reply }) => {
-    const ok = await admin.submitReply(review.id, reply);
-    if (ok) form.reset({ reply: "" });
+    const ok =
+      review.reply && editingReply
+        ? await admin.updateReplyText(review.id, reply)
+        : await admin.submitReply(review.id, reply);
+    if (ok) {
+      form.reset({ reply: "" });
+      setEditingReply(false);
+    }
   });
+
+  const startEditReply = () => {
+    form.reset({ reply: review.reply?.body ?? "" });
+    setEditingReply(true);
+  };
 
   const nextStatus = review.status === "PUBLISHED" ? "HIDDEN" : "PUBLISHED";
 
@@ -116,19 +129,9 @@ function Detail({ admin }: Props) {
           onClick={() => setConfirmStatus(nextStatus)}
         >
           {review.status === "PUBLISHED" ? (
-            admin.statusLoading ? (
-              <>
-                <FadeArc className="size-3.5" /> Hiding...
-              </>
-            ) : (
-              <>
-                <EyeOff className="size-4" />
-                Hide review
-              </>
-            )
-          ) : admin.statusLoading ? (
             <>
-              <FadeArc className="size-3.5" /> Restoring...
+              <EyeOff className="size-4" />
+              Hide review
             </>
           ) : (
             <>
@@ -141,15 +144,39 @@ function Detail({ admin }: Props) {
 
       <div className="border-t border-border pt-4">
         <p className="mb-2 font-medium">Admin reply</p>
-        {review.reply ? (
+        {review.reply && !editingReply ? (
           <div className="rounded-md bg-muted/50 p-3">
             <p className="text-xs text-muted-foreground">
               {review.reply.admin.name} · {fmtDate(review.reply.repliedAt)}
             </p>
             <p className="mt-1 whitespace-pre-wrap">{review.reply.body}</p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Replies cannot be edited or deleted.
-            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <CmsButton
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={startEditReply}
+              >
+                <Pencil className="size-4" /> Edit
+              </CmsButton>
+              <CmsButton
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={() => setConfirmDeleteReply(true)}
+                disabled={admin.deleteReplyLoading}
+              >
+                {admin.deleteReplyLoading ? (
+                  <>
+                    <FadeArc className="size-3.5" /> Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="size-4" /> Delete reply
+                  </>
+                )}
+              </CmsButton>
+            </div>
           </div>
         ) : (
           <form onSubmit={onReply} noValidate className="space-y-3">
@@ -163,13 +190,33 @@ function Detail({ admin }: Props) {
               placeholder="Write a reply visible on the product page"
               className="px-0"
             />
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
+              {editingReply && (
+                <CmsButton
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setEditingReply(false);
+                    form.reset({ reply: "" });
+                  }}
+                >
+                  Cancel
+                </CmsButton>
+              )}
               <CmsButton
                 type="submit"
                 variant="default"
-                disabled={admin.replyLoading}
+                disabled={admin.replyLoading || admin.updateReplyLoading}
               >
-                {admin.replyLoading ? (
+                {editingReply ? (
+                  admin.updateReplyLoading ? (
+                    <>
+                      <FadeArc className="size-3.5" /> Saving...
+                    </>
+                  ) : (
+                    "Save reply"
+                  )
+                ) : admin.replyLoading ? (
                   <>
                     <FadeArc className="size-3.5" /> Posting...
                   </>
@@ -201,6 +248,21 @@ function Detail({ admin }: Props) {
           setConfirmStatus(null);
         }}
         disabled={admin.statusLoading}
+      />
+
+      <AlertDialogText
+        mode="normal"
+        open={confirmDeleteReply}
+        onOpenChange={setConfirmDeleteReply}
+        title="Delete this reply?"
+        description="The reply will be removed from the review. You can post a new reply later."
+        actionType="delete"
+        onConfirm={() => {
+          void admin.removeReply(review.id);
+          setConfirmDeleteReply(false);
+          setEditingReply(false);
+        }}
+        disabled={admin.deleteReplyLoading}
       />
     </div>
   );

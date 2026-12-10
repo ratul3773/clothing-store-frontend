@@ -5,9 +5,11 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { apiErrorMessage } from "@/redux/api.utils";
 import {
+  useDeleteAdminReviewReplyMutation,
   useGetAdminReviewQuery,
   useGetAdminReviewsQuery,
   useReplyAdminReviewMutation,
+  useUpdateAdminReviewReplyMutation,
   useUpdateAdminReviewStatusMutation,
 } from "@/redux/apis/review.api";
 import { EMPTY_FILTERS } from "../_constants/reviews.constants";
@@ -40,6 +42,8 @@ export function useAdminReviews() {
 
   const [updateStatus, statusState] = useUpdateAdminReviewStatusMutation();
   const [reply, replyState] = useReplyAdminReviewMutation();
+  const [updateReply, updateReplyState] = useUpdateAdminReviewReplyMutation();
+  const [deleteReply, deleteReplyState] = useDeleteAdminReviewReplyMutation();
 
   const setFilter = <K extends keyof ReviewFilters>(key: K, value: ReviewFilters[K]) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -66,6 +70,28 @@ export function useAdminReviews() {
     }
   };
 
+  const updateReplyText = async (id: string, body: string) => {
+    try {
+      await updateReply({ id, body }).unwrap();
+      toast.success("Reply updated");
+      return true;
+    } catch (error) {
+      toast.error(apiErrorMessage(error));
+      return false;
+    }
+  };
+
+  const removeReply = async (id: string) => {
+    try {
+      await deleteReply(id).unwrap();
+      toast.success("Reply deleted");
+      return true;
+    } catch (error) {
+      toast.error(apiErrorMessage(error));
+      return false;
+    }
+  };
+
   return {
     sessionPending: session.isPending,
     filters,
@@ -83,7 +109,11 @@ export function useAdminReviews() {
     setSelectedId,
     changeStatus,
     submitReply,
+    updateReplyText,
+    removeReply,
     statusLoading: statusState.isLoading,
     replyLoading: replyState.isLoading,
+    updateReplyLoading: updateReplyState.isLoading,
+    deleteReplyLoading: deleteReplyState.isLoading,
   };
 }
