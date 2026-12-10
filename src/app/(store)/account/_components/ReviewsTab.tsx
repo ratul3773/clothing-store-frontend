@@ -33,15 +33,7 @@ export default function ReviewsTab() {
     { skip: !owner, refetchOnMountOrArgChange: true },
   );
   const data = query.currentData;
-
-  if (query.isLoading && !data) {
-    return (
-      <div className="space-y-4">
-        <Skeleton className="h-28 w-full" />
-        <Skeleton className="h-28 w-full" />
-      </div>
-    );
-  }
+  const isLoading = session.isPending || query.isLoading;
 
   if (query.error) {
     return (
@@ -67,7 +59,17 @@ export default function ReviewsTab() {
         </Button>
       </div>
 
-      {!data?.items.length ? (
+      {isLoading && !data ? (
+        <div
+          aria-label="Loading your reviews"
+          className="grid gap-4 lg:grid-cols-2"
+          role="status"
+        >
+          {Array.from({ length: 4 }, (_, index) => (
+            <ReviewSkeletonCard key={index} />
+          ))}
+        </div>
+      ) : !data?.items.length ? (
         <p className="text-muted-foreground">
           You haven&apos;t submitted any reviews yet.
         </p>
@@ -108,5 +110,34 @@ export default function ReviewsTab() {
         />
       )}
     </div>
+  );
+}
+
+function ReviewSkeletonCard() {
+  return (
+    <article
+      aria-hidden="true"
+      className="rounded-[3px] border border-border bg-card/70 p-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-1">
+          {Array.from({ length: 5 }, (_, index) => (
+            <Skeleton key={index} className="size-4" />
+          ))}
+        </div>
+        <Skeleton className="h-3 w-32" />
+      </div>
+      <Skeleton className="mt-3 h-3 w-24" />
+      <Skeleton className="mt-3 h-4 w-2/3" />
+      <div className="mt-2 space-y-2">
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-3 w-5/6" />
+      </div>
+      <Skeleton className="mt-3 h-3 w-32" />
+      <div className="mt-3 flex items-center gap-2">
+        <Skeleton className="h-6 w-20 rounded-full" />
+        <Skeleton className="h-3 w-24" />
+      </div>
+    </article>
   );
 }
