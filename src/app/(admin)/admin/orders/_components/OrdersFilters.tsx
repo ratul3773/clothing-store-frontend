@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -27,14 +26,10 @@ const schema = z
     from: date,
     to: date,
   })
-  .refine(
-    (values) =>
-      !values.from || !values.to || values.from <= values.to,
-    {
-      message: "End date must follow start date",
-      path: ["to"],
-    },
-  );
+  .refine((values) => !values.from || !values.to || values.from <= values.to, {
+    message: "End date must follow start date",
+    path: ["to"],
+  });
 
 type FilterValues = z.infer<typeof schema>;
 
@@ -69,18 +64,10 @@ export default function OrdersFilters({
   const handleApply = (values: FilterValues) => {
     onChange({
       ...(values.q.trim() ? { q: values.q.trim() } : {}),
-      ...(values.status !== "ALL"
-        ? { status: values.status }
-        : {}),
-      ...(values.source !== "ALL"
-        ? { source: values.source }
-        : {}),
-      ...(values.from
-        ? { from: dhakaDateBoundary(values.from) }
-        : {}),
-      ...(values.to
-        ? { to: dhakaDateBoundary(values.to, true) }
-        : {}),
+      ...(values.status !== "ALL" ? { status: values.status } : {}),
+      ...(values.source !== "ALL" ? { source: values.source } : {}),
+      ...(values.from ? { from: dhakaDateBoundary(values.from) } : {}),
+      ...(values.to ? { to: dhakaDateBoundary(values.to, true) } : {}),
     });
   };
 
@@ -136,44 +123,44 @@ export default function OrdersFilters({
           </div>
 
           {/* Status */}
-            <FormField
-              form={form}
-              id="orders-status"
-              name="status"
-              label="Order status"
-              isSelect
-              isAdmin
-              options={[
-                {
-                  value: "ALL",
-                  label: "All statuses",
-                },
-                ...ORDER_STATUSES.map((value) => ({
-                  value,
-                  label: orderLabel(value),
-                })),
-              ]}
-            />
+          <FormField
+            form={form}
+            id="orders-status"
+            name="status"
+            label="Order status"
+            isSelect
+            isAdmin
+            options={[
+              {
+                value: "ALL",
+                label: "All statuses",
+              },
+              ...ORDER_STATUSES.map((value) => ({
+                value,
+                label: orderLabel(value),
+              })),
+            ]}
+          />
 
           {/* Source */}
-            <FormField
-              form={form}
-              id="orders-source"
-              name="source"
-              label="Order source"
-              isSelect
-              isAdmin
-              options={[
-                {
-                  value: "ALL",
-                  label: "All sources",
-                },
-                ...ORDER_SOURCES.map((value) => ({
-                  value,
-                  label: orderLabel(value),
-                })),
-              ]}
-            />
+          <FormField
+            form={form}
+            id="orders-source"
+            name="source"
+            label="Order source"
+            isSelect
+            isAdmin
+            options={[
+              {
+                value: "ALL",
+                label: "All sources",
+              },
+              ...ORDER_SOURCES.map((value) => ({
+                value,
+                label: orderLabel(value),
+              })),
+            ]}
+          />
 
           {/* From date */}
           <div className="flex">
@@ -199,17 +186,13 @@ export default function OrdersFilters({
 
           {/* Actions */}
           <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-6 lg:justify-end">
-            <CmsButton
-              type="button"
-              variant="outline"
-              onClick={handleClear}
-            >
-              <RotateCcw className="mr-2 size-3.5" />
+            <CmsButton type="button" variant="outline" onClick={handleClear}>
+              <RotateCcw className="size-3.5" />
               Reset
             </CmsButton>
 
             <CmsButton type="submit">
-              <Filter className="mr-2 size-3.5" />
+              <Filter className="size-3.5" />
               Apply filters
             </CmsButton>
           </div>

@@ -6,24 +6,27 @@ import useOrderDetail from "../_hooks/useOrderDetail";
 import StatusBadge from "@/components/common/StatusBadge";
 import { Card, CardHeader, PageHeader } from "@/components/cms/ui";
 import OrderReceipt from "@/components/common/OrderReceipt";
-import { Skeleton } from "@/components/ui/skeleton";
 import { nextOrderStatuses, orderLabel } from "@/lib/order-rules";
 import { apiErrorMessage } from "@/redux/api.utils";
 import Link from "next/link";
 import OrderTransitionDialog from "./OrderTransitionDialog";
+import { ArrowLeft, Printer, RefreshCw } from "lucide-react";
+import OrderDetailSkeleton from "./OrderDetailSkeleton";
 
 export default function OrderDetail({ id }: { id: string }) {
   const { session, query, target, setTarget, actionError, setActionError } =
     useOrderDetail({ id });
   if (session.isPending || query.isLoading)
-    return <Skeleton className="h-96" />;
+    return <OrderDetailSkeleton />;
   const order = query.currentData;
   if (!order)
     return (
       <div className="space-y-4" role="alert">
         <PageHeader title="Order unavailable" />
         <p>{apiErrorMessage(query.error || session.error)}</p>
-        <CmsButton variant="outline" onClick={() => void query.refetch()}>Retry</CmsButton>
+        <CmsButton variant="outline" onClick={() => void query.refetch()}>
+          Retry
+        </CmsButton>
         <Link href="/admin/orders">Back to orders</Link>
       </div>
     );
@@ -41,13 +44,20 @@ export default function OrderDetail({ id }: { id: string }) {
         actions={
           <>
             <Link href="/admin/orders">
-              <CmsButton variant="outline">Back</CmsButton>
+              <CmsButton variant="outline">
+                <ArrowLeft className="size-3.5" /> Back
+              </CmsButton>
             </Link>
-            <CmsButton variant="outline" onClick={() => window.print()}>Print receipt</CmsButton>
-            <CmsButton variant="outline"
+            <CmsButton variant="outline" onClick={() => window.print()}>
+              <Printer className="size-3.5" />
+              Print receipt
+            </CmsButton>
+            <CmsButton
+              variant="outline"
               disabled={query.isFetching}
               onClick={() => void query.refetch()}
             >
+              <RefreshCw className={`size-3.5 ${query.isFetching && "animate-spin"}`} />
               Refresh
             </CmsButton>
           </>
@@ -76,7 +86,8 @@ export default function OrderDetail({ id }: { id: string }) {
               )}
               <div className="flex flex-wrap gap-2">
                 {nextOrderStatuses(order.status).map((status) => (
-                  <CmsButton variant="outline"
+                  <CmsButton
+                    variant="outline"
                     key={status}
                     disabled={query.isFetching}
                     onClick={() => setTarget(status)}
@@ -114,7 +125,11 @@ export default function OrderDetail({ id }: { id: string }) {
                     </div>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      {event.actorType === "SYSTEM" ? "System" : event.actorType === "CUSTOMER" && !event.actorId ? "Guest" : "Unavailable user"}
+                      {event.actorType === "SYSTEM"
+                        ? "System"
+                        : event.actorType === "CUSTOMER" && !event.actorId
+                          ? "Guest"
+                          : "Unavailable user"}
                     </p>
                   )}
                   {event.reason && <p>{event.reason}</p>}
