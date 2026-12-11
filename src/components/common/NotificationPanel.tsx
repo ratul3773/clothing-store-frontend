@@ -28,6 +28,7 @@ import type {
 } from "@/redux/apis/notification.api";
 import { notificationHref } from "@/redux/apis/notification.api";
 import type { useNotifications } from "@/lib/useNotifications";
+import { Button } from "../ui/button";
 
 type NotificationKind = "order" | "delivery" | "review" | "stock" | "promo" | "system";
 type PanelNotification = Notification & { kind: NotificationKind; read: boolean; href?: string };
@@ -144,26 +145,17 @@ export default function NotificationPanel({
 
   return (
     <>
-      <button
+      <Button
         ref={triggerRef}
         type="button"
         aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((o) => !o)}
-        className={cn(
-          "relative grid place-items-center transition",
-          variant === "store"
-            ? cn(
-                "h-10 w-10 rounded-full hover:bg-foreground hover:text-background",
-                open && "bg-foreground text-background",
-              )
-            : cn(
-                "size-8 rounded-md border border-border hover:bg-muted",
-                open && "bg-muted",
-              ),
-          triggerClassName,
-        )}
+        size="icon"
+        mode={variant === "store" ? "animated" : "normal"}
+        variant={variant === "store" ? "ghost" : "outline"}
+        className="rounded-full"
       >
         <motion.span
           key={unread}
@@ -179,16 +171,13 @@ export default function NotificationPanel({
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className={cn(
-                "absolute grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-none text-accent-foreground ring-2 ring-background",
-                variant === "store" ? "right-1 top-1" : "-right-1.5 -top-1.5",
-              )}
+              className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground"
             >
               {unread > 9 ? "9+" : unread}
             </motion.span>
           )}
         </AnimatePresence>
-      </button>
+      </Button>
 
       {mounted &&
         createPortal(
