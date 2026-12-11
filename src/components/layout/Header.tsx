@@ -134,7 +134,7 @@ export default function Header({
                 aria-label="Search"
                 className="grid h-10 w-10 place-items-center rounded-full border-none"
               >
-                <Search size={19} />
+                <Search className="size-4.5" />
               </Button>
             </form>
             <ThemeToggle />
@@ -146,7 +146,7 @@ export default function Header({
                   variant="outline"
                   className="h-10 w-10 border-none place-items-center rounded-full"
                 >
-                  <Heart size={19} />
+                  <Heart className="size-4.5" />
                   {wishlist.count > 0 && (
                     <span className="absolute -right-2 -top-1.5 grid size-4 place-items-center rounded-full bg-accent text-[10px] font-bold text-accent-foreground">
                       {wishlist.count}

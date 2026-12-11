@@ -40,7 +40,7 @@ export default function SiteHeader() {
           themeClass="cms"
           viewAllHref="/admin/notifications"
         />
-        <ThemeToggle />
+        <ThemeToggle admin />
 
         <Link
           href="/"

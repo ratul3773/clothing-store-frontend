@@ -101,8 +101,6 @@ export default function NotificationPanel({
     [unread],
   );
 
-  const bellSize = variant === "store" ? "size-5" : "size-4";
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -120,7 +118,7 @@ export default function NotificationPanel({
             transition={{ duration: 0.5 }}
             className="grid"
           >
-            <Bell className={bellSize} aria-hidden="true" />
+            <Bell className="size-4.5" aria-hidden="true" />
           </motion.span>
           <AnimatePresence>
             {unread > 0 && (
