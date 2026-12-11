@@ -6,18 +6,18 @@ import { cn } from "@/lib/utils";
 import { Card, Input, PageHeader, Toolbar } from "@/components/cms/ui";
 import {
   NotificationList,
-  KIND_META,
   NotificationRowsSkeleton,
 } from "@/components/common/NotificationsList";
 import {
   useNotifications,
-  type NotificationKind,
 } from "@/lib/useNotifications";
 import { Button, CmsButton } from "@/components/ui/button";
 import { apiErrorMessage } from "@/redux/api.utils";
 import Pagination from "@/components/common/Pagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { Skeleton } from "@/components/ui/skeleton";
+import { KIND_META, NotificationKind } from "@/lib/notification";
+import { FadeArc } from "@/components/animation/fade-arc";
 
 const KINDS: NotificationKind[] = ["order", "stock", "review"];
 
@@ -49,12 +49,15 @@ export default function NotificationsCenter() {
       <PageHeader
         title="Notifications"
         description="Order, review, and stock alerts in one place."
-        crumbs={["Admin", "Notifications"]}
+        crumbs={["admin", "Notifications"]}
         actions={
           <>
-            <CmsButton onClick={() => void markAllRead()} disabled={!unread}>
-              <Check className="size-3.5" />
-              Mark all read
+            <CmsButton onClick={() => void markAllRead()} disabled={!unread || isLoading}>
+              {isLoading ? (
+                <><FadeArc className="size-3.5" /> Marking...</>
+              ) : (
+                <><Check className="size-3.5" /> Mark all read</>
+              )}
             </CmsButton>
           </>
         }

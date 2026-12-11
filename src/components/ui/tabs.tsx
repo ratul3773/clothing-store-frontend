@@ -39,12 +39,16 @@ export function TabsList({
   value,
   layoutId,
   className,
+  triggerClassName,
+  admin=false,
   variant = "default",
 }: {
   items: { value: string; label: string; count?: number }[];
   value: string;
   layoutId: string;
   className?: string;
+  triggerClassName?: string;
+  admin?: boolean;
   variant?: "default" | "line";
 }) {
   return (
@@ -57,7 +61,10 @@ export function TabsList({
         <T.Trigger
           key={i.value}
           value={i.value}
-          className="label-mono relative cursor-pointer shrink-0 px-4 py-3 text-muted-foreground transition-colors hover:text-foreground data-[state=active]:text-foreground"
+          className={cn(
+            `${admin ? "" : "label-mono"} relative cursor-pointer shrink-0 px-4 py-3 text-muted-foreground transition-colors hover:text-foreground data-[state=active]:text-foreground`,
+            triggerClassName,
+          )}
         >
           {i.label}
           {i.count !== undefined && (
@@ -66,12 +73,38 @@ export function TabsList({
           {value === i.value && (
             <motion.span
               layoutId={layoutId}
-              className="absolute inset-x-0 -bottom-px h-[3px] bg-accent"
+              className={`absolute inset-x-0 -bottom-px h-[3px] ${admin ? "bg-primary" : "bg-accent"}`}
               transition={{ type: "spring", stiffness: 500, damping: 36 }}
             />
           )}
         </T.Trigger>
       ))}
     </T.List>
+  );
+}
+
+export function AdminTabsList({
+  items,
+  value,
+  layoutId,
+  className,
+  triggerClassName,
+}: {
+  items: { value: string; label: string; count?: number }[];
+  value: string;
+  layoutId: string;
+  className?: string;
+  triggerClassName?: string;
+}) {
+  return (
+    <TabsList
+      variant="line"
+      items={items}
+      value={value}
+      layoutId={layoutId}
+      className={className}
+      triggerClassName={triggerClassName}
+      admin={true}
+    />
   );
 }

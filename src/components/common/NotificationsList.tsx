@@ -14,42 +14,16 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
-import { cn, groupOf, timeAgo } from "@/lib/utils";
-import type { Notification, NotificationKind } from "@/lib/useNotifications";
+import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { apiErrorMessage } from "@/redux/api.utils";
 import { useNotifications } from "@/lib/useNotifications";
 import Pagination from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { groupOf, KIND_META, Notification, timeAgo } from "@/lib/notification";
 
-export const KIND_META: Record<
-  NotificationKind,
-  { icon: LucideIcon; tone: string; label: string }
-> = {
-  order: { icon: Package, tone: "text-primary bg-primary/10", label: "Orders" },
-  delivery: {
-    icon: Truck,
-    tone: "text-primary bg-primary/10",
-    label: "Delivery",
-  },
-  review: {
-    icon: Star,
-    tone: "text-warning bg-warning/10 dark:text-warning/40",
-    label: "Reviews",
-  },
-  stock: {
-    icon: AlertTriangle,
-    tone: "text-destructive bg-destructive/10 dark:text-destructive/40",
-    label: "Stock",
-  },
-  promo: { icon: Tag, tone: "text-accent bg-accent/10", label: "Offers" },
-  system: {
-    icon: Bell,
-    tone: "text-muted-foreground bg-muted",
-    label: "System",
-  },
-};
+
 
 export function NotificationRowsSkeleton({ count = 5 }: { count?: number }) {
   return (
@@ -74,7 +48,6 @@ export function NotificationRowsSkeleton({ count = 5 }: { count?: number }) {
 type Props = {
   items: Notification[];
   onOpen: (n: Notification) => void;
-  onMarkRead?: (id: string) => void;
   /** `compact` for popovers, `comfortable` for full pages. */
   density?: "compact" | "comfortable";
   emptyTitle?: string;
@@ -136,7 +109,7 @@ export function NotificationList({
   );
 }
 
-function Row({
+export function Row({
   n,
   density,
   onOpen,
@@ -208,7 +181,7 @@ function Row({
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0, transition: { duration: 0.15 } }}
-      className="group relative border border-border my-0.5 rounded-lg transition-colors hover:bg-foreground/[0.04]"
+      className={`${!n.read && "bg-warning/3"} group relative border border-border my-0.5 rounded-lg transition-colors hover:bg-foreground/4`}
     >
       {n.href ? (
         <Link href={n.href} onClick={onOpen} className={cls}>
@@ -261,7 +234,6 @@ export function NotificationsFeed({ limit = 10 }: { limit?: number }) {
         onOpen={(n) => {
           if (!n.read) void api.markRead(n.id);
         }}
-        onMarkRead={(id) => void api.markRead(id)}
       />
       {api.meta && api.meta.totalPage > 1 && (
         <Pagination

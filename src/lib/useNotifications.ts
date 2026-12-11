@@ -8,34 +8,9 @@ import {
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
 } from "@/redux/apis/notification.api";
-import {
-  notificationHref,
-  type Notification as ApiNotification,
-  type NotificationType,
-} from "@/redux/apis/notification.api";
+import { notificationHref } from "@/redux/apis/notification.api";
 import type { NotificationListQuery } from "@/redux/apis/notification.api";
-
-export type NotificationKind =
-  | "order"
-  | "delivery"
-  | "review"
-  | "stock"
-  | "promo"
-  | "system";
-export type Notification = ApiNotification & {
-  kind: NotificationKind;
-  read: boolean;
-  href?: string;
-};
-
-function kindFor(type: NotificationType): NotificationKind {
-  if (type === "ORDER_CREATED") return "order";
-  if (type === "ORDER_STATUS_UPDATED") return "delivery";
-  if (type === "PRODUCT_REVIEW_CREATED") return "review";
-  if (type === "LOW_STOCK") return "stock";
-  if (type === "COUPON_CREATED" || type === "PROMOTIONAL") return "promo";
-  return "system";
-}
+import { notificationKind, Notification } from "./notification";
 
 export function useNotifications(
   page = 1,
@@ -72,7 +47,7 @@ export function useNotifications(
     items: (query.currentData?.data ?? []).map(
       (item): Notification => ({
         ...item,
-        kind: kindFor(item.type),
+        kind: notificationKind(item.type),
         read: Boolean(item.readAt),
         href: item.linkUrl ? notificationHref(item.linkUrl) : undefined,
       }),
