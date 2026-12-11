@@ -16,8 +16,11 @@ import BrandName from '@/components/common/BrandName'
 import { Tip } from '@/components/ui/controls'
 import { Button } from '../ui/button'
 import CartButton from './CartButton'
+import NotificationPanel from '@/components/common/NotificationPanel'
+import { useNotifications } from '@/lib/useNotifications'
 
 export default function Header({ profileButton }: { profileButton: React.ReactNode }) {
+  const notifications = useNotifications()
   useCms()
   const wishlist = useWishlist(false)
   const navigate = useNavigate()
@@ -130,6 +133,7 @@ export default function Header({ profileButton }: { profileButton: React.ReactNo
             </Tip>
 
             <CartButton />
+            {notifications.authenticated && <NotificationPanel api={notifications} viewAllHref="/account?tab=notifications" />}
             {profileButton}
           </div>
         </div>

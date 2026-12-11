@@ -6,8 +6,11 @@ import { useLogout } from "@/hooks/useLogout";
 import { ExternalLink, LogOut, Menu } from "lucide-react";
 import { NAV } from "../_constants/nav.constants";
 import { usePathname } from "next/navigation";
+import NotificationPanel from "@/components/common/NotificationPanel";
+import { useNotifications } from "@/lib/useNotifications";
 
 export default function SiteHeader() {
+    const notifications = useNotifications(1, 10, true);
     const { handleSignOut, isSigningOut } = useLogout();
     const pathname = usePathname().replace(/\/+$/, "") || "/admin";
 
@@ -30,6 +33,7 @@ export default function SiteHeader() {
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+              <NotificationPanel api={notifications} variant="admin" themeClass="cms" viewAllHref="/admin/notifications" />
               <ThemeToggle />
 
               <a
