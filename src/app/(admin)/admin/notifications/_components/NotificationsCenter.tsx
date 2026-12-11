@@ -13,12 +13,11 @@ import {
   useNotifications,
   type NotificationKind,
 } from "@/lib/useNotifications";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Button, CmsButton } from "@/components/ui/button";
 import { apiErrorMessage } from "@/redux/api.utils";
 import Pagination from "@/components/common/Pagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import NotificationsCenterSkeleton from "./NotificationSkeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const KINDS: NotificationKind[] = ["order", "stock", "review"];
 
@@ -45,8 +44,6 @@ export default function NotificationsCenter() {
   const rows = items;
   const metaCounts = meta?.countsByKind;
 
-  if (isLoading) return <NotificationsCenterSkeleton />;
-
   return (
     <>
       <PageHeader
@@ -68,23 +65,18 @@ export default function NotificationsCenter() {
             <Toolbar className="justify-between">
               <div className="flex gap-1">
                 {(["all", "unread", "read"] as const).map((s) => (
-                  <button
+                  <CmsButton
                     key={s}
                     type="button"
                     onClick={() => {
                       setStatus(s);
                       setPage(1);
                     }}
-                    className={cn(
-                      "rounded px-2 py-1 text-xs font-medium capitalize",
-                      status === s
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground hover:bg-muted",
-                    )}
+                    variant={status === s ? "default" : "ghost"}
                   >
                     {s}
                     {s === "unread" && unread > 0 && ` (${unread})`}
-                  </button>
+                  </CmsButton>
                 ))}
               </div>
               <div className="relative w-full sm:w-60">
@@ -102,7 +94,9 @@ export default function NotificationsCenter() {
               </div>
             </Toolbar>
             <div className="p-2">
-              {error ? (
+              {isLoading ? (
+                <NotificationRowsSkeleton count={5} />
+              ) : error ? (
                 <div role="alert" className="space-y-3 p-4 text-sm">
                   <p>{apiErrorMessage(error)}</p>
                   <Button variant="outline" onClick={() => void refetch()}>
@@ -116,7 +110,6 @@ export default function NotificationsCenter() {
                   onOpen={(n) => {
                     if (!n.read) void markRead(n.id);
                   }}
-                  onMarkRead={(id) => void markRead(id)}
                   emptyTitle={
                     (meta?.total ?? 0) > 0
                       ? "No matching notifications"
@@ -140,43 +133,52 @@ export default function NotificationsCenter() {
             />
           )}
         </div>
-        <Card className="h-fit p-2">
-          <p className="px-2 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-            Categories
-          </p>
-          {(["all", ...KINDS] as const).map((k) => {
-            const meta = k === "all" ? null : KIND_META[k];
-            const Icon = meta?.icon;
-            const count =
-              k === "all" ? (metaCounts?.all ?? 0) : (metaCounts?.[k] ?? 0);
-            return (
-              <CmsButton
-                key={k}
-                type="button"
-                onClick={() => {
-                  setKind(k);
-                  setPage(1);
-                }}
-                variant={kind === k ? "default" : "ghost"}
-                className="w-full justify-start"
-              >
-                {Icon ? (
-                  <Icon className="size-4" />
-                ) : (
-                  <span className="grid size-4 place-items-center">
-                    <span className="size-1.5 rounded-full bg-current" />
+        {isLoading ? (
+          <Card className="h-fit space-y-3 p-4">
+            <Skeleton className="mb-2 h-3 w-24" />
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-8 w-full" />
+            ))}
+          </Card>
+        ) : (
+          <Card className="h-fit p-2">
+            <p className="px-2 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              Categories
+            </p>
+            {(["all", ...KINDS] as const).map((k) => {
+              const meta = k === "all" ? null : KIND_META[k];
+              const Icon = meta?.icon;
+              const count =
+                k === "all" ? (metaCounts?.all ?? 0) : (metaCounts?.[k] ?? 0);
+              return (
+                <CmsButton
+                  key={k}
+                  type="button"
+                  onClick={() => {
+                    setKind(k);
+                    setPage(1);
+                  }}
+                  variant={kind === k ? "default" : "ghost"}
+                  className="w-full justify-start"
+                >
+                  {Icon ? (
+                    <Icon className="size-4" />
+                  ) : (
+                    <span className="grid size-4 place-items-center">
+                      <span className="size-1.5 rounded-full bg-current" />
+                    </span>
+                  )}
+                  <span className="flex-1 text-left">
+                    {meta?.label ?? "All notifications"}
                   </span>
-                )}
-                <span className="flex-1 text-left">
-                  {meta?.label ?? "All notifications"}
-                </span>
-                <span className="text-[11px] tabular-nums text-current">
-                  {count}
-                </span>
-              </CmsButton>
-            );
-          })}
-        </Card>
+                  <span className="text-[11px] tabular-nums text-current">
+                    {count}
+                  </span>
+                </CmsButton>
+              );
+            })}
+          </Card>
+        )}
       </div>
     </>
   );

@@ -110,7 +110,6 @@ export default function NotificationsTab() {
           onOpen={(n) => {
             if (!n.read) void markRead(n.id);
           }}
-          onMarkRead={(id) => void markRead(id)}
           emptyTitle={
             (api.meta?.total ?? 0) > 0 ? "Nothing here" : "You're all caught up"
           }

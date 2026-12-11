@@ -8,11 +8,25 @@ import {
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
 } from "@/redux/apis/notification.api";
-import { notificationHref, type Notification as ApiNotification, type NotificationType } from "@/redux/apis/notification.api";
+import {
+  notificationHref,
+  type Notification as ApiNotification,
+  type NotificationType,
+} from "@/redux/apis/notification.api";
 import type { NotificationListQuery } from "@/redux/apis/notification.api";
 
-export type NotificationKind = "order" | "delivery" | "message" | "review" | "stock" | "promo" | "system";
-export type Notification = ApiNotification & { kind: NotificationKind; read: boolean; href?: string };
+export type NotificationKind =
+  | "order"
+  | "delivery"
+  | "review"
+  | "stock"
+  | "promo"
+  | "system";
+export type Notification = ApiNotification & {
+  kind: NotificationKind;
+  read: boolean;
+  href?: string;
+};
 
 function kindFor(type: NotificationType): NotificationKind {
   if (type === "ORDER_CREATED") return "order";
@@ -31,7 +45,10 @@ export function useNotifications(
   const session = authClient.useSession();
   const query = useGetNotificationsQuery(
     { page, limit, ...filters },
-    { skip: session.isPending || !session.data?.user?.id, refetchOnMountOrArgChange: true },
+    {
+      skip: session.isPending || !session.data?.user?.id,
+      refetchOnMountOrArgChange: true,
+    },
   );
   const [markOne] = useMarkNotificationReadMutation();
   const [markAll] = useMarkAllNotificationsReadMutation();
@@ -52,18 +69,23 @@ export function useNotifications(
   };
 
   return {
-    items: (query.currentData?.data ?? []).map((item): Notification => ({
-      ...item,
-      kind: kindFor(item.type),
-      read: Boolean(item.readAt),
-      href: item.linkUrl ? notificationHref(item.linkUrl) : undefined,
-    })),
+    items: (query.currentData?.data ?? []).map(
+      (item): Notification => ({
+        ...item,
+        kind: kindFor(item.type),
+        read: Boolean(item.readAt),
+        href: item.linkUrl ? notificationHref(item.linkUrl) : undefined,
+      }),
+    ),
     meta: query.currentData?.meta,
     unread: query.currentData?.meta.unreadCount ?? 0,
     authenticated: Boolean(session.data?.user?.id),
     markRead,
     markAllRead,
-    isLoading: session.isPending || query.isLoading || (query.isFetching && !query.currentData),
+    isLoading:
+      session.isPending ||
+      query.isLoading ||
+      (query.isFetching && !query.currentData),
     error: query.error || session.error,
     refetch: query.refetch,
   };

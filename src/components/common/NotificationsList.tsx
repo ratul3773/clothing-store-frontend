@@ -14,7 +14,7 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, groupOf, timeAgo } from "@/lib/utils";
 import type { Notification, NotificationKind } from "@/lib/useNotifications";
 import { useState } from "react";
 import { apiErrorMessage } from "@/redux/api.utils";
@@ -33,19 +33,14 @@ export const KIND_META: Record<
     tone: "text-primary bg-primary/10",
     label: "Delivery",
   },
-  message: {
-    icon: MessageSquare,
-    tone: "text-sky-600 bg-sky-500/10 dark:text-sky-400",
-    label: "Messages",
-  },
   review: {
     icon: Star,
-    tone: "text-amber-600 bg-amber-500/10 dark:text-amber-400",
+    tone: "text-warning bg-warning/10 dark:text-warning/40",
     label: "Reviews",
   },
   stock: {
     icon: AlertTriangle,
-    tone: "text-red-600 bg-red-500/10 dark:text-red-400",
+    tone: "text-destructive bg-destructive/10 dark:text-destructive/40",
     label: "Stock",
   },
   promo: { icon: Tag, tone: "text-accent bg-accent/10", label: "Offers" },
@@ -56,23 +51,14 @@ export const KIND_META: Record<
   },
 };
 
-export function timeAgo(iso: string) {
-  const s = Math.max(0, (Date.now() - +new Date(iso)) / 1000);
-  if (s < 60) return "now";
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  if (s < 604800) return `${Math.floor(s / 86400)}d`;
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
-}
-
 export function NotificationRowsSkeleton({ count = 5 }: { count?: number }) {
   return (
     <div className="space-y-1" aria-hidden="true">
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="flex items-start gap-3 rounded-lg px-3 py-3.5">
+        <div
+          key={index}
+          className="flex items-start gap-3 rounded-lg px-3 py-3.5"
+        >
           <Skeleton className="size-9 shrink-0 rounded-full" />
           <div className="min-w-0 flex-1 space-y-2 pt-1">
             <Skeleton className="h-4 w-2/5" />
@@ -83,16 +69,6 @@ export function NotificationRowsSkeleton({ count = 5 }: { count?: number }) {
       ))}
     </div>
   );
-}
-
-function groupOf(iso: string) {
-  const d = new Date(iso);
-  const today = new Date();
-  const y = new Date(today);
-  y.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return "Today";
-  if (d.toDateString() === y.toDateString()) return "Yesterday";
-  return "Earlier";
 }
 
 type Props = {
@@ -108,7 +84,6 @@ type Props = {
 export function NotificationList({
   items,
   onOpen,
-  onMarkRead,
   density = "compact",
   emptyTitle = "You're all caught up",
   emptyText = "New updates will show up here.",
@@ -151,7 +126,6 @@ export function NotificationList({
                   n={n}
                   density={density}
                   onOpen={() => onOpen(n)}
-                  onMarkRead={onMarkRead && (() => onMarkRead(n.id))}
                 />
               ))}
             </AnimatePresence>
@@ -166,12 +140,10 @@ function Row({
   n,
   density,
   onOpen,
-  onMarkRead,
 }: {
   n: Notification;
   density: "compact" | "comfortable";
   onOpen: () => void;
-  onMarkRead?: () => void;
 }) {
   const { icon: Icon, tone, label } = KIND_META[n.kind];
   const roomy = density === "comfortable";
@@ -229,8 +201,6 @@ function Row({
     "flex w-full items-start gap-3 rounded-lg text-left",
     roomy ? "px-3 py-3.5" : "px-2 py-2.5",
   );
-  const action =
-    "grid size-7 place-items-center rounded-full bg-card text-muted-foreground shadow-sm ring-1 ring-border transition hover:text-foreground";
 
   return (
     <motion.li
@@ -238,44 +208,26 @@ function Row({
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0, transition: { duration: 0.15 } }}
-      className="group relative rounded-lg transition-colors hover:bg-foreground/[0.04]"
+      className="group relative border border-border my-0.5 rounded-lg transition-colors hover:bg-foreground/[0.04]"
     >
       {n.href ? (
         <Link href={n.href} onClick={onOpen} className={cls}>
           {content}
         </Link>
       ) : (
-        <button type="button" onClick={onOpen} className={cls}>
+        <Button type="button" onClick={onOpen} className={cls}>
           {content}
-        </button>
+        </Button>
       )}
       {!n.read && (
         <span
           aria-label="Unread"
           className={cn(
-            "pointer-events-none absolute size-1.5 rounded-full bg-accent transition-opacity group-hover:opacity-0",
+            "pointer-events-none absolute size-1.5 rounded-full bg-accent transition-opacity",
             roomy ? "right-4 top-1/2 -translate-y-1/2" : "bottom-3 right-3",
           )}
         />
       )}
-      <div
-        className={cn(
-          "absolute top-1/2 flex -translate-y-1/2 gap-1 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100",
-          roomy ? "right-3" : "right-1.5",
-        )}
-      >
-        {!n.read && onMarkRead && (
-          <button
-            type="button"
-            aria-label="Mark as read"
-            title="Mark as read"
-            onClick={onMarkRead}
-            className={action}
-          >
-            <Check className="size-3.5" />
-          </button>
-        )}
-      </div>
     </motion.li>
   );
 }

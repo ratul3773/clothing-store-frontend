@@ -70,7 +70,6 @@ type Props = {
   variant?: "store" | "admin";
   /** Extra class applied around the portalled panel (e.g. `cms` to inherit admin tokens). */
   themeClass?: string;
-  triggerClassName?: string;
   viewAllHref?: string;
 };
 
@@ -78,7 +77,6 @@ export default function NotificationPanel({
   api,
   variant = "store",
   themeClass,
-  triggerClassName,
   viewAllHref,
 }: Props) {
   const { items: notifications, unread, markRead, markAllRead, isLoading, error, refetch } = api;
@@ -154,8 +152,8 @@ export default function NotificationPanel({
         onClick={() => setOpen((o) => !o)}
         size="icon"
         mode={variant === "store" ? "animated" : "normal"}
-        variant={variant === "store" ? "ghost" : "outline"}
-        className="rounded-full"
+        variant={variant === "store" ? "outline" : "outline"}
+        className="rounded-full border-none"
       >
         <motion.span
           key={unread}
