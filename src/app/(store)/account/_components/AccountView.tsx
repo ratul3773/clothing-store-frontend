@@ -10,7 +10,7 @@ import ReviewsTab from "./ReviewsTab";
 import OrdersTab from "./OrdersTab";
 import ProfileSettings from "./ProfileSettings";
 import SecuritySettings from "./SecuritySettings";
-import NotificationsList from "@/components/common/NotificationsList";
+import NotificationsTab from "./NotificationsTab";
 import SignedOut from "./SignedOut";
 import useAccountTab from "../_hooks/useAccountTab";
 import useExchange from "../_hooks/useExchange";
@@ -68,7 +68,7 @@ export default function AccountView({
           <AddressesTab />
         </TabsContent>
         <TabsContent value="notifications" className={NO_ANIM}>
-          <NotificationsList />
+          <NotificationsTab />
         </TabsContent>
         <TabsContent
           value="coupons"

@@ -1,0 +1,183 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Card, Input, PageHeader, Toolbar } from "@/components/cms/ui";
+import {
+  NotificationList,
+  KIND_META,
+  NotificationRowsSkeleton,
+} from "@/components/common/NotificationsList";
+import {
+  useNotifications,
+  type NotificationKind,
+} from "@/lib/useNotifications";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button, CmsButton } from "@/components/ui/button";
+import { apiErrorMessage } from "@/redux/api.utils";
+import Pagination from "@/components/common/Pagination";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import NotificationsCenterSkeleton from "./NotificationSkeleton";
+
+const KINDS: NotificationKind[] = ["order", "stock", "review"];
+
+export default function NotificationsCenter() {
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState<"all" | "unread" | "read">("all");
+  const [kind, setKind] = useState<NotificationKind | "all">("all");
+  const [q, setQ] = useState("");
+  const query = useDebouncedValue(q.trim());
+  const {
+    items,
+    unread,
+    meta,
+    markRead,
+    markAllRead,
+    isLoading,
+    error,
+    refetch,
+  } = useNotifications(page, 20, {
+    status,
+    ...(kind !== "all" ? { kind } : {}),
+    ...(query ? { q: query } : {}),
+  });
+  const rows = items;
+  const metaCounts = meta?.countsByKind;
+
+  if (isLoading) return <NotificationsCenterSkeleton />;
+
+  return (
+    <>
+      <PageHeader
+        title="Notifications"
+        description="Order, review, and stock alerts in one place."
+        crumbs={["Admin", "Notifications"]}
+        actions={
+          <>
+            <CmsButton onClick={() => void markAllRead()} disabled={!unread}>
+              <Check className="size-3.5" />
+              Mark all read
+            </CmsButton>
+          </>
+        }
+      />
+      <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
+        <div className="space-y-4">
+          <Card className="min-w-0 overflow-hidden">
+            <Toolbar className="justify-between">
+              <div className="flex gap-1">
+                {(["all", "unread", "read"] as const).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => {
+                      setStatus(s);
+                      setPage(1);
+                    }}
+                    className={cn(
+                      "rounded px-2 py-1 text-xs font-medium capitalize",
+                      status === s
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted",
+                    )}
+                  >
+                    {s}
+                    {s === "unread" && unread > 0 && ` (${unread})`}
+                  </button>
+                ))}
+              </div>
+              <div className="relative w-full sm:w-60">
+                <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
+                <Input
+                  className="pl-8"
+                  placeholder="Search notifications"
+                  maxLength={200}
+                  value={q}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    setPage(1);
+                  }}
+                />
+              </div>
+            </Toolbar>
+            <div className="p-2">
+              {error ? (
+                <div role="alert" className="space-y-3 p-4 text-sm">
+                  <p>{apiErrorMessage(error)}</p>
+                  <Button variant="outline" onClick={() => void refetch()}>
+                    Retry
+                  </Button>
+                </div>
+              ) : (
+                <NotificationList
+                  items={rows}
+                  density="comfortable"
+                  onOpen={(n) => {
+                    if (!n.read) void markRead(n.id);
+                  }}
+                  onMarkRead={(id) => void markRead(id)}
+                  emptyTitle={
+                    (meta?.total ?? 0) > 0
+                      ? "No matching notifications"
+                      : "You're all caught up"
+                  }
+                  emptyText={
+                    (meta?.total ?? 0) > 0
+                      ? "Try another filter or search term."
+                      : "New activity from the store will appear here."
+                  }
+                />
+              )}
+            </div>
+          </Card>
+          {meta && meta.totalPage >= 1 && (
+            <Pagination
+              mode="normal"
+              paginationInfo={meta}
+              onPageChange={setPage}
+              itemsLabel="notifications"
+            />
+          )}
+        </div>
+        <Card className="h-fit p-2">
+          <p className="px-2 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            Categories
+          </p>
+          {(["all", ...KINDS] as const).map((k) => {
+            const meta = k === "all" ? null : KIND_META[k];
+            const Icon = meta?.icon;
+            const count =
+              k === "all" ? (metaCounts?.all ?? 0) : (metaCounts?.[k] ?? 0);
+            return (
+              <CmsButton
+                key={k}
+                type="button"
+                onClick={() => {
+                  setKind(k);
+                  setPage(1);
+                }}
+                variant={kind === k ? "default" : "ghost"}
+                className="w-full justify-start"
+              >
+                {Icon ? (
+                  <Icon className="size-4" />
+                ) : (
+                  <span className="grid size-4 place-items-center">
+                    <span className="size-1.5 rounded-full bg-current" />
+                  </span>
+                )}
+                <span className="flex-1 text-left">
+                  {meta?.label ?? "All notifications"}
+                </span>
+                <span className="text-[11px] tabular-nums text-current">
+                  {count}
+                </span>
+              </CmsButton>
+            );
+          })}
+        </Card>
+      </div>
+    </>
+  );
+}

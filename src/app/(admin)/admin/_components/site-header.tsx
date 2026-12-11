@@ -10,7 +10,7 @@ import NotificationPanel from "@/components/common/NotificationPanel";
 import { useNotifications } from "@/lib/useNotifications";
 
 export default function SiteHeader() {
-    const notifications = useNotifications(1, 10, true);
+    const notifications = useNotifications();
     const { handleSignOut, isSigningOut } = useLogout();
     const pathname = usePathname().replace(/\/+$/, "") || "/admin";
 

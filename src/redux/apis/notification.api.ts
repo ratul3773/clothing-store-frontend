@@ -27,6 +27,16 @@ export type NotificationPage = {
     total: number;
     totalPage: number;
     unreadCount: number;
+    countsByKind: {
+      all: number;
+      order: number;
+      delivery: number;
+      message: number;
+      review: number;
+      stock: number;
+      promo: number;
+      system: number;
+    };
   };
 };
 
@@ -34,7 +44,9 @@ export type NotificationListQuery = {
   page?: number;
   limit?: number;
   unreadOnly?: boolean;
-  admin?: boolean;
+  status?: "all" | "unread" | "read";
+  kind?: "order" | "delivery" | "message" | "review" | "stock" | "promo" | "system";
+  q?: string;
 };
 
 export function notificationHref(value: string) {
@@ -51,8 +63,8 @@ export function notificationHref(value: string) {
 export const notificationApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getNotifications: builder.query<NotificationPage, NotificationListQuery>({
-      query: ({ ...params }) => ({
-        url:"/notifications",
+      query: (params) => ({
+        url: "/notifications",
         params,
         cache: "no-store",
       }),
