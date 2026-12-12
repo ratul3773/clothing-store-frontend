@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Search } from "lucide-react";
+import { Check, Search, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
+import BroadcastModal from "./BroadcastModal";
 import { Card, Input, PageHeader, Toolbar } from "@/components/cms/ui";
 import {
   NotificationList,
@@ -22,6 +23,7 @@ import { FadeArc } from "@/components/animation/fade-arc";
 const KINDS: NotificationKind[] = ["order", "stock", "review"];
 
 export default function NotificationsCenter() {
+  const [broadcastOpen, setBroadcastOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<"all" | "unread" | "read">("all");
   const [kind, setKind] = useState<NotificationKind | "all">("all");
@@ -52,12 +54,22 @@ export default function NotificationsCenter() {
         crumbs={["admin", "Notifications"]}
         actions={
           <>
-            <CmsButton onClick={() => void markAllRead()} disabled={!unread || isLoading}>
+            <CmsButton
+              variant="outline"
+              onClick={() => void markAllRead()}
+              disabled={!unread || isLoading}
+            >
               {isLoading ? (
                 <><FadeArc className="size-3.5" /> Marking...</>
               ) : (
                 <><Check className="size-3.5" /> Mark all read</>
               )}
+            </CmsButton>
+            <CmsButton
+              variant="default"
+              onClick={() => setBroadcastOpen(true)}
+            >
+              <Send className="size-3.5" /> Send notification
             </CmsButton>
           </>
         }
@@ -183,6 +195,7 @@ export default function NotificationsCenter() {
           </Card>
         )}
       </div>
+      <BroadcastModal open={broadcastOpen} onOpenChange={setBroadcastOpen} />
     </>
   );
 }

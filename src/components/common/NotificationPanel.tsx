@@ -148,7 +148,7 @@ export default function NotificationPanel({
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-3.5">
+        <div className="flex items-center justify-between gap-3 px-4 pt-3.5">
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold tracking-tight">
               Notifications
@@ -160,6 +160,7 @@ export default function NotificationPanel({
             )}
           </div>
           <Button
+            mode={variant === "store" ? "animated" : "normal"}                                                                           
             type="button"
             variant="ghost"
             size="sm"

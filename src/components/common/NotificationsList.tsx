@@ -3,16 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  AlertTriangle,
-  Bell,
   BellOff,
-  Check,
-  MessageSquare,
-  Package,
-  Star,
-  Tag,
-  Truck,
-  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -188,9 +179,9 @@ export function Row({
           {content}
         </Link>
       ) : (
-        <Button type="button" onClick={onOpen} className={cls}>
+        <div onClick={onOpen} className={`${cls} cursor-pointer`}>
           {content}
-        </Button>
+        </div>
       )}
       {!n.read && (
         <span
