@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { useSearchParams } from "@/lib/nav";
 import { apiErrorMessage } from "@/redux/api.utils";
 import {
   useDeleteAdminReviewReplyMutation,
@@ -21,7 +22,14 @@ export function useAdminReviews() {
   const [filters, setFilters] = useState<ReviewFilters>(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedId = searchParams.get("id");
+  const setSelectedId = (id: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (id) next.set("id", id);
+    else next.delete("id");
+    setSearchParams(next);
+  };
 
   const query = useGetAdminReviewsQuery(
     {

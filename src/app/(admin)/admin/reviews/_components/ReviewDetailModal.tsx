@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Pencil, Reply, Save, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Modal from "@/components/cms/Modal";
 import AlertDialogText from "@/components/common/Alert-Dialogue";
@@ -97,7 +97,9 @@ function Detail({ admin }: Props) {
 
       <div className="rounded-md border border-border bg-muted/30 p-3">
         <p className="text-xs text-muted-foreground">Reviewed item</p>
-        <p className="mt-1 font-medium">{review.product?.name ?? review.combo?.name ?? "Unknown item"}</p>
+        <p className="mt-1 font-medium">
+          {review.product?.name ?? review.combo?.name ?? "Unknown item"}
+        </p>
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span>{review.combo ? "Combo" : "Product"}</span>
           {(review.product?.slug ?? review.combo?.slug) && (
@@ -226,14 +228,18 @@ function Detail({ admin }: Props) {
                       <FadeArc className="size-3.5" /> Saving...
                     </>
                   ) : (
-                    "Save reply"
+                    <>
+                      <Save className="size-3.5" /> Save reply
+                    </>
                   )
                 ) : admin.replyLoading ? (
                   <>
                     <FadeArc className="size-3.5" /> Posting...
                   </>
                 ) : (
-                  "Post reply"
+                  <>
+                    <Reply className="size-3.5" /> Post reply
+                  </>
                 )}
               </CmsButton>
             </div>

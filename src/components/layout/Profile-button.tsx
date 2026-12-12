@@ -21,8 +21,8 @@ export default async function ProfileButton() {
               variant="ghost"
               className="group/profile h-10 gap-1 rounded-full px-2.5 sm:px-3"
             >
-              <User size={19} aria-hidden="true" />
-              <ChevronDown size={14} aria-hidden="true" className="transition-transform group-data-[state=open]/profile:rotate-180 motion-reduce:transition-none" />
+              <User className="size-5" aria-hidden="true" />
+              <ChevronDown aria-hidden="true" className="size-4.5 transition-transform group-data-[state=open]/profile:rotate-180 motion-reduce:transition-none" />
             </Button>
         } 
         options={[
