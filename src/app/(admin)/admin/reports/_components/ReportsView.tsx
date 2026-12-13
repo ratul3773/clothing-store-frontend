@@ -53,7 +53,7 @@ export default function ReportsView() {
           <>
             <div className="inline-flex overflow-hidden rounded-md border border-border bg-card">
               {RANGES.map((r) => (
-                <button key={r.key} onClick={() => setRange(r.key)} className={`h-8 px-3 text-[13px] ${range === r.key ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
+                <button type="button" key={r.key} onClick={() => setRange(r.key)} className={`h-8 px-3 text-[13px] ${range === r.key ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
                   {r.key === 'all' ? 'All' : r.key}
                 </button>
               ))}

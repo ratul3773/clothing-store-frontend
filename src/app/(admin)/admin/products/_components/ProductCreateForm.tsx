@@ -40,17 +40,30 @@ export default function ProductCreateForm() {
         crumbs={["Catalog", "Products", "New"]}
         actions={
           <>
-            <Button isAdmin variant="outline" onClick={() => go("/admin/products")} disabled={submitting}>
+            <Button
+              isAdmin
+              variant="outline"
+              onClick={() => go("/admin/products")}
+              disabled={submitting}
+            >
               Cancel
             </Button>
-            <Button isAdmin
+            <Button
+              isAdmin
               type="submit"
               form="product-create-form"
               variant="default"
               disabled={submitting || createState.isLoading}
             >
-              
-              {submitting ? <><FadeArc className="size-3.5" /> Creating…</> : <><Save className="size-4" /> Create draft</>}
+              {submitting ? (
+                <>
+                  <FadeArc className="size-3.5" /> Creating…
+                </>
+              ) : (
+                <>
+                  <Save className="size-4" /> Create draft
+                </>
+              )}
             </Button>
           </>
         }
@@ -78,7 +91,14 @@ export default function ProductCreateForm() {
             <Card>
               <CardHeader title="Saving" />
               <div className="space-y-3 p-4">
-                <FormField form={draftForm} id="publish-now" name="publishNow" isAdmin isSwitch label="Publish after saving" />
+                <FormField
+                  form={draftForm}
+                  id="publish-now"
+                  name="publishNow"
+                  isAdmin
+                  isSwitch
+                  label="Publish after saving"
+                />
                 <p className="text-xs text-muted-foreground">
                   Publishing requires an active category, at least one colour
                   and variant, and at least one image. Leave this off to save a

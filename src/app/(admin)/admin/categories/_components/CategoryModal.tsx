@@ -1,7 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import useCategoryModalForm, { type Props } from "../_hooks/useCategoryModalForm";
+import useCategoryModalForm, {
+  type Props,
+} from "../_hooks/useCategoryModalForm";
 
 import { ImagePlus, Trash2 } from "lucide-react";
 
@@ -43,7 +45,8 @@ function CategoryModalContent({ onOpenChange, categories, editing }: Props) {
   } = useCategoryModalForm({ onOpenChange, categories, editing });
 
   return (
-    <Dialog isAdmin
+    <Dialog
+      isAdmin
       open
       onOpenChange={onOpenChange}
       title={editing ? "Edit category" : "New category"}
@@ -51,27 +54,48 @@ function CategoryModalContent({ onOpenChange, categories, editing }: Props) {
       size="lg"
       footer={
         <>
-          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
+          <Button
+            isAdmin
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={saving}
+          >
             Cancel
           </Button>
-          <Button isAdmin
+          <Button
+            isAdmin
             type="submit"
             form="category-form"
             variant="default"
             disabled={saving || (imageRequired && !hasImage)}
           >
-            {saving ? <><FadeArc className="size-3.5" /> Saving…</> : editing ? "Save category" : "Create category"}
+            {saving ? (
+              <>
+                <FadeArc className="size-3.5" /> Saving…
+              </>
+            ) : (
+              "Save category"
+            )}
           </Button>
         </>
       }
     >
       <form id="category-form" onSubmit={onSubmit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField isAdmin isInput id="name" form={form}
+          <FormField
+            isAdmin
+            isInput
+            id="name"
+            form={form}
             name="name"
             label="Name"
-            placeholder="e.g. Shirts" />
-          <FormField isAdmin isSelect id="parentId" form={form}
+            placeholder="e.g. Shirts"
+          />
+          <FormField
+            isAdmin
+            isSelect
+            id="parentId"
+            form={form}
             name="parentId"
             label="Parent category"
             placeholder="No parent (top level)"
@@ -80,34 +104,60 @@ function CategoryModalContent({ onOpenChange, categories, editing }: Props) {
               label: `${"— ".repeat(category.depth)}${category.name}`,
               disabled: forbiddenParentIds.has(category.id),
             }))}
-            description="A category cannot be its own parent or a descendant." />
-          <FormField isAdmin isInput id="sortOrder" form={form}
+            description="A category cannot be its own parent or a descendant."
+          />
+          <FormField
+            isAdmin
+            isInput
+            id="sortOrder"
+            form={form}
             name="sortOrder"
             label="Sort order"
             inputMode="numeric"
             placeholder="0"
-            description="Lower numbers appear first." />
-          <FormField isAdmin isSwitch id="isActive" form={form}
+            description="Lower numbers appear first."
+          />
+          <FormField
+            isAdmin
+            isSwitch
+            id="isActive"
+            form={form}
             name="isActive"
             label="Active"
-            description="Inactive categories cannot be used for publishing products." />
+            description="Inactive categories cannot be used for publishing products."
+          />
         </div>
 
-        <FormField isAdmin isTextArea id="description" form={form}
+        <FormField
+          isAdmin
+          isTextArea
+          id="description"
+          form={form}
           name="description"
           label="Description"
           rows={3}
-          placeholder="Optional category description" />
+          placeholder="Optional category description"
+        />
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField isAdmin isInput id="seoTitle" form={form}
+          <FormField
+            isAdmin
+            isInput
+            id="seoTitle"
+            form={form}
             name="seoTitle"
             label="SEO title"
-            placeholder="Optional search title" />
-          <FormField isAdmin isInput id="seoDescription" form={form}
+            placeholder="Optional search title"
+          />
+          <FormField
+            isAdmin
+            isInput
+            id="seoDescription"
+            form={form}
             name="seoDescription"
             label="SEO description"
-            placeholder="Optional search description" />
+            placeholder="Optional search description"
+          />
         </div>
 
         {!parentId && (
@@ -131,7 +181,9 @@ function CategoryModalContent({ onOpenChange, categories, editing }: Props) {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <Button isAdmin variant="outline"
+                <Button
+                  isAdmin
+                  variant="outline"
                   size="sm"
                   onClick={() => inputRef.current?.click()}
                   disabled={uploadState.isLoading || saving}
@@ -143,7 +195,8 @@ function CategoryModalContent({ onOpenChange, categories, editing }: Props) {
                 </Button>
 
                 {selectedImage && (
-                  <Button isAdmin
+                  <Button
+                    isAdmin
                     size="sm"
                     variant="destructive"
                     onClick={() => setSelectedImage(null)}
@@ -154,7 +207,8 @@ function CategoryModalContent({ onOpenChange, categories, editing }: Props) {
                 )}
 
                 {editing && existingImageUrl && !selectedImage && (
-                  <Button isAdmin
+                  <Button
+                    isAdmin
                     size="sm"
                     variant="destructive"
                     disabled={uploadState.isLoading || removeState.isLoading}

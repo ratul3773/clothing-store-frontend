@@ -141,6 +141,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       children,
       disabled,
       onClick,
+      type,
       ...props
     },
     ref,
@@ -206,6 +207,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cls}
         disabled={disabled}
         onClick={onClick}
+        type={type ?? (asChild ? undefined : 'button')}
         {...props}
       >
         {content}

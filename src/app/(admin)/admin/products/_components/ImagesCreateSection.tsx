@@ -60,7 +60,9 @@ export default function ImagesCreateSection({ files, onChange, error }: Props) {
         title="Images"
         description={`Staged locally now and uploaded after the draft is created. Up to ${MAX_IMAGES} images, 5 MB each. The first image becomes the primary image.`}
         actions={
-          <Button isAdmin variant="outline"
+          <Button
+            isAdmin
+            variant="outline"
             size="sm"
             onClick={() => inputRef.current?.click()}
             disabled={files.length >= MAX_IMAGES}

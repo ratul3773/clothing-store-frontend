@@ -1,7 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import useStockAdjustDialog, { type Props } from "../_hooks/useStockAdjustDialog";
+import useStockAdjustDialog, {
+  type Props,
+} from "../_hooks/useStockAdjustDialog";
 
 import { Boxes, History } from "lucide-react";
 
@@ -18,7 +20,9 @@ import { formatDate, variantName } from "../_utils/products.utils";
 import { FadeArc } from "@/components/animation/fade-arc";
 
 export default function StockAdjustDialog(props: Props) {
-  return props.open ? <StockAdjustDialogContent key={props.variant.id} {...props} /> : null;
+  return props.open ? (
+    <StockAdjustDialogContent key={props.variant.id} {...props} />
+  ) : null;
 }
 
 function StockAdjustDialogContent({
@@ -27,7 +31,17 @@ function StockAdjustDialogContent({
   open,
   onOpenChange,
 }: Props) {
-  const { tab, setTab, setHistoryPage, adjustState, form, type, history, historyLoading, onSubmit } = useStockAdjustDialog({
+  const {
+    tab,
+    setTab,
+    setHistoryPage,
+    adjustState,
+    form,
+    type,
+    history,
+    historyLoading,
+    onSubmit,
+  } = useStockAdjustDialog({
     productId,
     variant,
     open,
@@ -35,7 +49,8 @@ function StockAdjustDialogContent({
   });
 
   return (
-    <Dialog isAdmin
+    <Dialog
+      isAdmin
       open={open}
       onOpenChange={onOpenChange}
       title={`Stock · ${variantName(variant)}`}
@@ -44,18 +59,33 @@ function StockAdjustDialogContent({
       footer={
         tab === "adjust" ? (
           <>
-            <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button isAdmin
+            <Button
+              isAdmin
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              isAdmin
               type="submit"
               form="stock-adjust-form"
               variant="default"
               disabled={adjustState.isLoading}
             >
-              {adjustState.isLoading ? <><FadeArc className="size-3.5" /> Saving…</> : "Apply adjustment"}
+              {adjustState.isLoading ? (
+                <>
+                  <FadeArc className="size-3.5" /> Saving…
+                </>
+              ) : (
+                "Apply adjustment"
+              )}
             </Button>
           </>
         ) : (
-          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
+          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>
+            Close
+          </Button>
         )
       }
     >
@@ -85,20 +115,34 @@ function StockAdjustDialogContent({
 
       {tab === "adjust" ? (
         <form id="stock-adjust-form" onSubmit={onSubmit} className="space-y-4">
-          <FormField isAdmin isSelect id="type" form={form}
+          <FormField
+            isAdmin
+            isSelect
+            id="type"
+            form={form}
             name="type"
             label="Adjustment type"
-            options={STOCK_TYPE_OPTIONS} />
+            options={STOCK_TYPE_OPTIONS}
+          />
 
           {type === "STOCKTAKE" ? (
-            <FormField isAdmin isInput id="onHand" form={form}
+            <FormField
+              isAdmin
+              isInput
+              id="onHand"
+              form={form}
               name="onHand"
               label="Counted stock"
               inputMode="numeric"
               placeholder="e.g. 42"
-              description="The variant on-hand count is replaced with this number." />
+              description="The variant on-hand count is replaced with this number."
+            />
           ) : (
-            <FormField isAdmin isInput id="quantity" form={form}
+            <FormField
+              isAdmin
+              isInput
+              id="quantity"
+              form={form}
               name="quantity"
               label={type === "ADJUSTMENT" ? "Change (+/−)" : "Quantity"}
               inputMode="numeric"
@@ -109,14 +153,20 @@ function StockAdjustDialogContent({
                   : type === "ADJUSTMENT"
                     ? "Use a negative number to reduce stock."
                     : undefined
-              } />
+              }
+            />
           )}
 
-          <FormField isAdmin isTextArea id="note" form={form}
+          <FormField
+            isAdmin
+            isTextArea
+            id="note"
+            form={form}
             name="note"
             label="Note"
             rows={2}
-            placeholder="Optional reason or reference" />
+            placeholder="Optional reason or reference"
+          />
         </form>
       ) : (
         <div>
@@ -187,7 +237,9 @@ function StockAdjustDialogContent({
                 Page {history.meta.page} of {history.meta.totalPage}
               </span>
               <div className="flex gap-1">
-                <Button isAdmin variant="outline"
+                <Button
+                  isAdmin
+                  variant="outline"
                   size="sm"
                   disabled={history.meta.page <= 1}
                   onClick={() =>
@@ -196,7 +248,9 @@ function StockAdjustDialogContent({
                 >
                   Previous
                 </Button>
-                <Button isAdmin variant="outline"
+                <Button
+                  isAdmin
+                  variant="outline"
                   size="sm"
                   disabled={history.meta.page >= history.meta.totalPage}
                   onClick={() => setHistoryPage((page) => page + 1)}

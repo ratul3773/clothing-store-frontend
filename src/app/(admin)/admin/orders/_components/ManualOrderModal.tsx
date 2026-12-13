@@ -7,10 +7,7 @@ import { FormField } from "@/components/common/form-field";
 import OrderReceipt from "@/components/common/OrderReceipt";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  addressFieldLabels,
-  zoneOptions
-} from "@/lib/order-form";
+import { addressFieldLabels, zoneOptions } from "@/lib/order-form";
 import { orderLabel } from "@/lib/order-rules";
 import { apiErrorMessage } from "@/redux/api.utils";
 import ManualOrderLines from "./ManualOrderLines";
@@ -47,7 +44,8 @@ export default function ManualOrderModal({
     onOpenChange,
   });
   return (
-    <Dialog isAdmin
+    <Dialog
+      isAdmin
       open={open}
       onOpenChange={(value) => {
         if (!attempt.pending) onOpenChange(value);
@@ -63,7 +61,8 @@ export default function ManualOrderModal({
       }
       footer={
         <>
-          <Button isAdmin
+          <Button
+            isAdmin
             variant="outline"
             disabled={attempt.pending}
             onClick={() => onOpenChange(false)}
@@ -71,7 +70,8 @@ export default function ManualOrderModal({
             Close
           </Button>
           {attempt.attempt ? (
-            <Button isAdmin
+            <Button
+              isAdmin
               disabled={attempt.pending}
               onClick={() => void attempt.submit()}
             >
@@ -80,13 +80,17 @@ export default function ManualOrderModal({
           ) : (
             <>
               {(attempt.conflict || policy.error) && (
-                <Button isAdmin
+                <Button
+                  isAdmin
                   variant="outline"
-                  disabled={locked} onClick={() => void refreshPrices()}>
+                  disabled={locked}
+                  onClick={() => void refreshPrices()}
+                >
                   Refresh prices and availability
                 </Button>
               )}
-              <Button isAdmin
+              <Button
+                isAdmin
                 disabled={
                   locked ||
                   attempt.conflict ||
@@ -96,7 +100,13 @@ export default function ManualOrderModal({
                 }
                 onClick={() => void create()}
               >
-                {attempt.pending ? <><FadeArc className="size-3.5" /> Creating…</> : "Create order"}
+                {attempt.pending ? (
+                  <>
+                    <FadeArc className="size-3.5" /> Creating…
+                  </>
+                ) : (
+                  "Create order"
+                )}
               </Button>
             </>
           )}
@@ -112,6 +122,7 @@ export default function ManualOrderModal({
         <form onSubmit={create} noValidate className="space-y-6">
           <fieldset disabled={locked} className="space-y-5">
             <FormField
+              isAdmin
               form={form}
               id="manual-customer-search"
               name="customerSearch"
@@ -127,6 +138,7 @@ export default function ManualOrderModal({
               <p role="alert">{apiErrorMessage(customerQuery.error)}</p>
             )}
             <FormField
+              isAdmin
               form={form}
               id="manual-customer"
               name="customerId"
@@ -221,7 +233,8 @@ export default function ManualOrderModal({
             )}
             <div className="flex flex-wrap gap-2">
               {catalogQuery.currentData?.items.map((product) => (
-                <Button isAdmin
+                <Button
+                  isAdmin
                   key={product.id}
                   disabled={locked || array.fields.length >= 50}
                   onClick={() => {
@@ -238,9 +251,9 @@ export default function ManualOrderModal({
                       selections:
                         product.type === "COMBO"
                           ? product.items.map((item) => ({
-                            comboItemId: item.id,
-                            variantId: "",
-                          }))
+                              comboItemId: item.id,
+                              variantId: "",
+                            }))
                           : [],
                     });
                   }}
