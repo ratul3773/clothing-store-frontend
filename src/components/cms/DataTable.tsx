@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Empty } from "@/components/cms/ui";
+import Empty from "@/components/cms/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export type Column<T> = {
