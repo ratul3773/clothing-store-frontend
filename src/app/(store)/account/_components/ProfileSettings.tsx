@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import Switch from '@/components/ui/switch'
+import { Switch } from '@/components/ui/switch'
 // import { Field, inputCls } from '@/components/common/FormField'
 import { useStore } from '@/components/providers/StoreProvider'
 import EmailChange from '@/app/(store)/account/_components/EmailChange'
