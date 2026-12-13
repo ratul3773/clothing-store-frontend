@@ -10,9 +10,7 @@ import Card from "@/components/cms/card";
 import CardHeader from "@/components/cms/card-header";
 import Empty from "@/components/cms/empty";
 import AlertDialogText from "@/components/ui/confirm-dialog";
-import type {
-  AdminProduct
-} from "@/redux/apis/types/product.types";
+import type { AdminProduct } from "@/redux/apis/types/product.types";
 
 import { variantStockState } from "../_utils/products.utils";
 import ColorDialog from "./ColorDialog";
@@ -52,7 +50,12 @@ export default function VariantsManager({
           title="Colours"
           description="Colours group variants and can be attached to images."
           actions={
-            <Button isAdmin variant="outline" size="sm" onClick={() => setColorDialog({ open: true })}>
+            <Button
+              isAdmin
+              variant="outline"
+              size="sm"
+              onClick={() => setColorDialog({ open: true })}
+            >
               <Plus className="size-3.5" /> Add colour
             </Button>
           }
@@ -79,7 +82,8 @@ export default function VariantsManager({
                       {color.hex}
                     </span>
                   )}
-                  <Button isAdmin
+                  <Button
+                    isAdmin
                     size="icon"
                     variant="ghost"
                     className="size-6"
@@ -88,7 +92,8 @@ export default function VariantsManager({
                   >
                     <Pencil className="size-3.5" />
                   </Button>
-                  <Button isAdmin
+                  <Button
+                    isAdmin
                     size="icon"
                     variant="ghost"
                     className="size-6 text-destructive"
@@ -109,7 +114,9 @@ export default function VariantsManager({
           title="Variants"
           description={`${product.variants.length} variant${product.variants.length === 1 ? "" : "s"} · SKUs are generated from the product code.`}
           actions={
-            <Button isAdmin variant="outline"
+            <Button
+              isAdmin
+              variant="outline"
               size="sm"
               onClick={() => setVariantDialog({ open: true })}
               disabled={product.colors.length === 0}
@@ -177,10 +184,17 @@ export default function VariantsManager({
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center justify-end gap-1">
-                        <Button isAdmin variant="outline" size="sm" onClick={() => setStockVariant(variant)}>
+                        <Button
+                          isAdmin
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setStockVariant(variant)}
+                        >
                           <Warehouse className="size-3.5" /> Stock
                         </Button>
-                        <Button isAdmin variant="outline"
+                        <Button
+                          isAdmin
+                          variant="outline"
                           size="sm"
                           onClick={() =>
                             setVariantDialog({ open: true, variant })
@@ -188,7 +202,8 @@ export default function VariantsManager({
                         >
                           <Pencil className="size-3.5" /> Edit
                         </Button>
-                        <Button isAdmin
+                        <Button
+                          isAdmin
                           size="icon"
                           variant="ghost"
                           className="size-7 text-red-600"

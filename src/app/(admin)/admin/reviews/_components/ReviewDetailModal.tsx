@@ -25,7 +25,8 @@ export default function ReviewDetailModal({ admin }: Props) {
   const review = admin.detail.data;
 
   return (
-    <Dialog isAdmin
+    <Dialog
+      isAdmin
       open={open}
       onOpenChange={(next) => !next && admin.setSelectedId(null)}
       size="lg"
@@ -137,7 +138,8 @@ function Detail({ admin }: Props) {
       )}
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-        <Button isAdmin
+        <Button
+          isAdmin
           variant={review.status === "PUBLISHED" ? "outline" : "default"}
           disabled={admin.statusLoading}
           onClick={() => setConfirmStatus(nextStatus)}
@@ -165,7 +167,8 @@ function Detail({ admin }: Props) {
             </p>
             <p className="mt-1 whitespace-pre-wrap">{review.reply.body}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button isAdmin
+              <Button
+                isAdmin
                 type="button"
                 variant="outline"
                 size="sm"
@@ -173,7 +176,8 @@ function Detail({ admin }: Props) {
               >
                 <Pencil className="size-4" /> Edit
               </Button>
-              <Button isAdmin
+              <Button
+                isAdmin
                 type="button"
                 variant="destructive"
                 size="sm"
@@ -206,7 +210,8 @@ function Detail({ admin }: Props) {
             />
             <div className="flex justify-end gap-2">
               {editingReply && (
-                <Button isAdmin
+                <Button
+                  isAdmin
                   type="button"
                   variant="outline"
                   onClick={() => {
@@ -217,7 +222,8 @@ function Detail({ admin }: Props) {
                   Cancel
                 </Button>
               )}
-              <Button isAdmin
+              <Button
+                isAdmin
                 type="submit"
                 variant="default"
                 disabled={admin.replyLoading || admin.updateReplyLoading}
@@ -285,5 +291,3 @@ function Detail({ admin }: Props) {
     </div>
   );
 }
-
-

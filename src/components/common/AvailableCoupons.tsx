@@ -111,7 +111,7 @@ export default function AvailableCoupons({
       </div>
       {query.currentData.meta && (
         <Pagination
-          mode="normal"
+          isAdmin
           paginationInfo={query.currentData.meta}
           onPageChange={(value) => {
             if (!disabled) setPage(value);

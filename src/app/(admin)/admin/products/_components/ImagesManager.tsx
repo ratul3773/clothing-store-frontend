@@ -47,7 +47,10 @@ export default function ImagesManager({ product }: { product: AdminProduct }) {
         title="Images"
         description={`${product.images.length} of ${MAX_IMAGES} images · JPEG, PNG, WebP, or AVIF · max 5 MB each.`}
         actions={
-          <Button isAdmin type="button" variant="outline"
+          <Button
+            isAdmin
+            type="button"
+            variant="outline"
             size="sm"
             onClick={() => inputRef.current?.click()}
             disabled={busy || product.images.length >= MAX_IMAGES}
@@ -210,7 +213,8 @@ export default function ImagesManager({ product }: { product: AdminProduct }) {
         />
       )}
 
-      <AlertDialogText isAdmin
+      <AlertDialogText
+        isAdmin
         open={!!deleteTarget}
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
@@ -225,6 +229,3 @@ export default function ImagesManager({ product }: { product: AdminProduct }) {
     </Card>
   );
 }
-
-
-

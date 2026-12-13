@@ -112,8 +112,6 @@ function OrderContent({
     defaultValues: { reason: "" },
   });
 
-
-
   const reviewForm = useReviewForm();
   const openReview = (line: OrderLine) => {
     if (!orderData) return;

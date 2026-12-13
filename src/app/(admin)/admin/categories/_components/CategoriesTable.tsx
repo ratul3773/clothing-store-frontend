@@ -30,7 +30,8 @@ export default function CategoriesTable({
   onEdit,
   isLoading,
 }: Props) {
-  const { deleteState, target, setTarget, confirmDelete } = useCategoriesTable();
+  const { deleteState, target, setTarget, confirmDelete } =
+    useCategoriesTable();
 
   const columns: Column<CategoryRow>[] = [
     {
@@ -110,10 +111,16 @@ export default function CategoriesTable({
       align: "right",
       cell: (category) => (
         <div className="flex items-center justify-end gap-1">
-          <Button isAdmin variant="outline" size="sm" onClick={() => onEdit(category)}>
+          <Button
+            isAdmin
+            variant="outline"
+            size="sm"
+            onClick={() => onEdit(category)}
+          >
             <Pencil className="size-3.5" /> Edit
           </Button>
-          <Button isAdmin
+          <Button
+            isAdmin
             size="icon"
             variant="ghost"
             className="size-7 text-red-600"
@@ -149,7 +156,8 @@ export default function CategoriesTable({
         }
       />
 
-      <AlertDialogText isAdmin
+      <AlertDialogText
+        isAdmin
         open={!!target}
         onOpenChange={(open) => {
           if (!open) setTarget(null);
@@ -170,6 +178,3 @@ export default function CategoriesTable({
     </>
   );
 }
-
-
-

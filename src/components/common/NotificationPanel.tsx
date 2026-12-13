@@ -105,10 +105,10 @@ export default function NotificationPanel({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          isAdmin={variant === "admin"}
           type="button"
           aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
           size="icon"
-          mode={variant === "store" ? "animated" : "normal"}
           variant={variant === "store" ? "outline" : "ghost"}
           className="relative rounded-full border-none"
         >
@@ -160,7 +160,7 @@ export default function NotificationPanel({
             )}
           </div>
           <Button
-            mode={variant === "store" ? "animated" : "normal"}                                                                           
+            isAdmin={variant === "admin"}                                                                      
             type="button"
             variant="ghost"
             size="sm"

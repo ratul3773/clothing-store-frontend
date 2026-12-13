@@ -5,7 +5,6 @@ import useProductStatusActions from "../_hooks/useProductStatusActions";
 
 import { Archive, RotateCcw, Send, Trash2, Undo2 } from "lucide-react";
 
-
 import AlertDialogText from "@/components/ui/confirm-dialog";
 import type { AdminProduct } from "@/redux/apis/types/product.types";
 import { FadeArc } from "@/components/animation/fade-arc";
@@ -41,7 +40,8 @@ export default function ProductStatusActions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {product.status === "DRAFT" && (
-        <Button isAdmin
+        <Button
+          isAdmin
           size={size}
           variant="default"
           disabled={busy}
@@ -49,12 +49,22 @@ export default function ProductStatusActions({
             void run(() => publish(product.id).unwrap(), "Product published.")
           }
         >
-          {isPublishing ? <><FadeArc className="size-3.5" /> Publishing…</> : <><Send className="size-3.5" /> Publish</>}
+          {isPublishing ? (
+            <>
+              <FadeArc className="size-3.5" /> Publishing…
+            </>
+          ) : (
+            <>
+              <Send className="size-3.5" /> Publish
+            </>
+          )}
         </Button>
       )}
 
       {product.status === "ACTIVE" && (
-        <Button isAdmin variant="outline"
+        <Button
+          isAdmin
+          variant="outline"
           size={size}
           disabled={busy}
           onClick={() =>
@@ -64,12 +74,22 @@ export default function ProductStatusActions({
             )
           }
         >
-          {isUnpublishing ? <><FadeArc className="size-3.5" /> Unpublishing…</> : <><Undo2 className="size-3.5" /> Unpublish</>}
+          {isUnpublishing ? (
+            <>
+              <FadeArc className="size-3.5" /> Unpublishing…
+            </>
+          ) : (
+            <>
+              <Undo2 className="size-3.5" /> Unpublish
+            </>
+          )}
         </Button>
       )}
 
       {product.status === "ARCHIVED" ? (
-        <Button isAdmin variant="outline"
+        <Button
+          isAdmin
+          variant="outline"
           size={size}
           disabled={busy}
           onClick={() =>
@@ -79,23 +99,42 @@ export default function ProductStatusActions({
             )
           }
         >
-          {isRestoring ? <><FadeArc className="size-3.5" /> Restoring…</> : <><RotateCcw className="size-3.5" /> Restore</>}
+          {isRestoring ? (
+            <>
+              <FadeArc className="size-3.5" /> Restoring…
+            </>
+          ) : (
+            <>
+              <RotateCcw className="size-3.5" /> Restore
+            </>
+          )}
         </Button>
       ) : (
-        <Button isAdmin variant="outline"
+        <Button
+          isAdmin
+          variant="outline"
           size={size}
           disabled={busy}
           onClick={() =>
             void run(() => archive(product.id).unwrap(), "Product archived.")
           }
         >
-          { isArchiving ? <><FadeArc className="size-3.5" /> Archiving…</> : <><Archive className="size-3.5" /> Archive</> }
+          {isArchiving ? (
+            <>
+              <FadeArc className="size-3.5" /> Archiving…
+            </>
+          ) : (
+            <>
+              <Archive className="size-3.5" /> Archive
+            </>
+          )}
         </Button>
       )}
 
       {product.status === "DRAFT" && (
         <>
-          <Button isAdmin
+          <Button
+            isAdmin
             size={size}
             variant="destructive"
             disabled={busy}
@@ -103,7 +142,8 @@ export default function ProductStatusActions({
           >
             <Trash2 className="size-3.5" /> Delete
           </Button>
-          <AlertDialogText isAdmin
+          <AlertDialogText
+            isAdmin
             open={confirmDelete}
             onOpenChange={setConfirmDelete}
             actionType="delete"

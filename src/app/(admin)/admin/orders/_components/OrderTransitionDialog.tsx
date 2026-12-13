@@ -26,7 +26,8 @@ export default function OrderTransitionDialog({
       onConflict,
     });
   return (
-    <AlertDialogText isAdmin
+    <AlertDialogText
+      isAdmin
       open
       title={
         target === "RETURNED"
@@ -105,5 +106,3 @@ export default function OrderTransitionDialog({
     />
   );
 }
-
-

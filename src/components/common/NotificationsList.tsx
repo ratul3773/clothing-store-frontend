@@ -228,7 +228,7 @@ export function NotificationsFeed({ limit = 10 }: { limit?: number }) {
       />
       {api.meta && api.meta.totalPage > 1 && (
         <Pagination
-          mode="normal"
+        
           paginationInfo={api.meta}
           onPageChange={setPage}
           itemsLabel="notifications"

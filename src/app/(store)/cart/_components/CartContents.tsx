@@ -208,14 +208,27 @@ export default function CartContents({
                 Quantity changes are saved only after you click Update. Your
                 subtotal uses saved quantities.
               </p>
-              <Button variant="accent" className="w-full" disabled={disabled || !cart.selectedCount} onClick={() => {
-                if (!saveCheckoutHandoff({ owner: cart.identityKey, version: cart.version, lines: cart.selectedLines })) {
-                  toast.error("Enable browser session storage to continue to checkout.");
-                  return;
-                }
-                onNavigate?.();
-                router.push("/checkout");
-              }}>
+              <Button
+                variant="accent"
+                className="w-full"
+                disabled={disabled || !cart.selectedCount}
+                onClick={() => {
+                  if (
+                    !saveCheckoutHandoff({
+                      owner: cart.identityKey,
+                      version: cart.version,
+                      lines: cart.selectedLines,
+                    })
+                  ) {
+                    toast.error(
+                      "Enable browser session storage to continue to checkout.",
+                    );
+                    return;
+                  }
+                  onNavigate?.();
+                  router.push("/checkout");
+                }}
+              >
                 Checkout selected items
               </Button>
               {!cart.selectedCount && (

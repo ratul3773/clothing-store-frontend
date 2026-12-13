@@ -14,8 +14,6 @@ import {
 
 interface PaginationProps {
   isAdmin?: boolean;
-  /** @deprecated use isAdmin */
-  mode?: "animated" | "normal";
   paginationInfo: PageMeta;
   onPageChange: (page: number) => void;
   onItemsPerPageChange?: (itemsPerPage: number) => void;
@@ -80,7 +78,6 @@ function generatePageNumbers(
 
 export default function PaginationComponent({
   isAdmin: isAdminProp,
-  mode = "animated",
   paginationInfo,
   onPageChange,
   onItemsPerPageChange,
@@ -93,7 +90,7 @@ export default function PaginationComponent({
   firstLabel = "First",
   lastLabel = "Last",
 }: PaginationProps) {
-  const isAdmin = isAdminProp ?? mode === "normal";
+  const isAdmin = isAdminProp;
   const displayPageNumbers = showPageNumbers ?? !isAdmin;
   const {
     page: currentPage,

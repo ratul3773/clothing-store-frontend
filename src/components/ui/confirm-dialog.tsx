@@ -21,8 +21,6 @@ interface ConfirmDialogProps {
   description: string;
   open: boolean;
   isAdmin?: boolean;
-  /** @deprecated use isAdmin */
-  mode?: "animated" | "normal";
   onOpenChange: (open: boolean) => void;
   onConfirm: (event: React.MouseEvent<HTMLButtonElement>) => void;
   onCancel?: () => void;
@@ -36,7 +34,12 @@ interface ConfirmDialogProps {
 const getActionConfig = (type: ActionType) => {
   const config: Record<
     ActionType,
-    { icon: React.ReactNode; bgColor: string; textColor: string; variant: "destructive" | "default" }
+    {
+      icon: React.ReactNode;
+      bgColor: string;
+      textColor: string;
+      variant: "destructive" | "default";
+    }
   > = {
     delete: {
       icon: <Trash2Icon className="w-6 h-6" />,
@@ -72,7 +75,6 @@ export default function ConfirmDialog({
   onOpenChange,
   onConfirm,
   isAdmin: isAdminProp,
-  mode,
   description,
   warningMessage,
   actionType = "delete",
@@ -81,7 +83,7 @@ export default function ConfirmDialog({
   disabled,
 }: ConfirmDialogProps) {
   const config = getActionConfig(actionType);
-  const isAdmin = isAdminProp ?? mode === "normal";
+  const isAdmin = isAdminProp;
   const defaultButtonText = {
     delete: "Delete",
     update: "Update",
@@ -93,7 +95,11 @@ export default function ConfirmDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
         size={size}
-        className={isAdmin ? "cms data-open:animate-none! data-closed:animate-none!" : undefined}
+        className={
+          isAdmin
+            ? "cms data-open:animate-none! data-closed:animate-none!"
+            : undefined
+        }
       >
         <AlertDialogHeader>
           <AlertDialogMedia className={`${config.bgColor} ${config.textColor}`}>
