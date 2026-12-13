@@ -2,9 +2,17 @@
 
 import { Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Field, inputCls } from '@/components/common/FormField'
+import { inputCls } from '@/components/common/form-field'
 import { cn } from '@/lib/utils'
+import type { ReactNode } from 'react'
 import type useContactForm from '@/app/(store)/contact/_hooks/useContactForm'
+
+const Field = ({ label, children }: { label: string; children: ReactNode }) => (
+  <label className="block">
+    <span className="mb-1.5 block text-xs">{label}</span>
+    {children}
+  </label>
+)
 
 type Form = ReturnType<typeof useContactForm>
 

@@ -9,7 +9,7 @@ import useCart from "@/hooks/useCart";
 import { useCallback } from "react";
 import { bdt } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 import PaginationComponent from "@/components/common/Pagination";
 import type { CartItem } from "@/redux/apis/types/cart.types";
 import { saveCheckoutHandoff } from "@/lib/order-storage";

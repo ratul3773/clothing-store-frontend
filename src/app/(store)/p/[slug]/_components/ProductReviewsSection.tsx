@@ -5,7 +5,7 @@ import { Star } from "lucide-react";
 import Pagination from "@/components/common/Pagination";
 import ReviewCard from "@/components/common/ReviewCard";
 import StarRating from "@/components/common/StarRating";
-import { Pick } from "@/components/ui/controls";
+import Select from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { apiErrorMessage } from "@/redux/api.utils";
@@ -47,7 +47,7 @@ export default function ProductReviewsSection({
           <h2 className="mt-2 font-display text-2xl">What people say</h2>
         </div>
         <div className="w-44">
-          <Pick
+          <Select
             value={sort}
             onChange={(value) => {
               setSort(value as ReviewSort);

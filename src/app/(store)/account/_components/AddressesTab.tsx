@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import AddressCard from "../_components/AddressCard";
 import AddressFormSheet from "../_components/AddressFormSheet";
 import useAddressBook from "../_hooks/useAddressBook";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 export default function AddressesTab() {
   const book = useAddressBook();
 

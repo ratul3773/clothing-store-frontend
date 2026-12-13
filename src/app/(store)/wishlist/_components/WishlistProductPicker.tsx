@@ -1,6 +1,6 @@
 "use client";
 
-import { Pick } from "@/components/ui/controls";
+import Select from "@/components/ui/select";
 import type { WishlistChoice } from "@/lib/wishlist-cart";
 import type { PublicProduct } from "@/redux/apis/types/product.types";
 
@@ -31,7 +31,7 @@ export default function WishlistProductPicker({
     <div className="mt-3 grid max-w-sm gap-2 grid-cols-2">
       <div className="grid gap-1">
         <span className="text-xs text-muted-foreground">Color</span>
-        <Pick
+        <Select
           label={`Color for ${product.name}`}
           value={selectedVariant?.colorId ?? ""}
           disabled={disabled || colors.length === 0}
@@ -58,7 +58,7 @@ export default function WishlistProductPicker({
       </div>
       <div className="grid gap-1">
         <span className="text-xs text-muted-foreground">Size</span>
-        <Pick
+        <Select
           label={`Size for ${product.name}`}
           value={selectedVariant?.id ?? ""}
           disabled={disabled || !selectedVariant}

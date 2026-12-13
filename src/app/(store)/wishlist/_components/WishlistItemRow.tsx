@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Check1 } from "@/components/ui/controls";
+import Checkbox from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
   wishlistCartIntent,
@@ -42,7 +42,7 @@ export default function WishlistItemRow({
 
   return (
     <article className="grid gap-4 border-b border-border py-5 sm:grid-cols-[auto_7rem_1fr_auto] sm:items-start">
-      <Check1
+      <Checkbox
         checked={selected}
         onChange={onSelected}
       />

@@ -2,7 +2,7 @@
 
 import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Sheet } from "@/components/ui/sheeet";
+import Sheet from "@/components/ui/sheet";
 
 import type { AddressFormValues } from "@/app/(store)/account/_schemas/address.schema";
 import { FormField } from "@/components/common/form-field";

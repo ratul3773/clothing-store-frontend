@@ -8,7 +8,7 @@ import { z } from "zod";
 import { authClient } from "@/lib/auth-client";
 import { FormField } from "@/components/common/form-field";
 import OrderReceipt from "@/components/common/OrderReceipt";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import OrderSkeleton from "./OrderSkeleton";
 import {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Tip } from "@/components/ui/controls";
+import Tooltip from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/data/catalog";
@@ -20,7 +20,7 @@ export default function ColorPicker({ colors, index, onSelect }: Props) {
       </p>
       <div className="flex gap-3">
         {colors.map((c, i) => (
-          <Tip key={c.name} label={c.name}>
+          <Tooltip key={c.name} label={c.name}>
             <Button
               type="button"
               variant="ghost"
@@ -36,7 +36,7 @@ export default function ColorPicker({ colors, index, onSelect }: Props) {
               )}
               style={{ background: c.hex }}
             />
-          </Tip>
+          </Tooltip>
         ))}
       </div>
     </div>
