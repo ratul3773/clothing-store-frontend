@@ -22,7 +22,7 @@ export default function BasicSection({
     name,
     parentCategoryId,
     parentOptions,
-    subcategoryOptions,
+    hasActiveSubcategories,
     categoryHint,
     parentChange,
     subcategoryOptionsWithPlaceholder,
@@ -45,6 +45,7 @@ export default function BasicSection({
           name="name"
           label="Product name"
           placeholder="e.g. Dhaka Oxford Shirt"
+          description={name.trim() ? `Slug preview: ${slugPreview(name) || "—"}` : undefined}
           className="sm:col-span-2"
         />
         <FormField
@@ -68,7 +69,6 @@ export default function BasicSection({
           disabled={isLoading}
           options={parentOptions}
           onValueChange={parentChange}
-          description={categoryHint}
         />
         <FormField
           isAdmin
@@ -76,21 +76,23 @@ export default function BasicSection({
           id="categoryId"
           form={form}
           name="categoryId"
-          label="Subcategory"
+          label={
+            parentCategoryId && !hasActiveSubcategories
+              ? "Product category"
+              : "Subcategory"
+          }
           placeholder={
             !parentCategoryId
               ? "Select a category first"
-              : "Select a subcategory"
+              : hasActiveSubcategories
+                ? "Select a subcategory"
+                : "Using selected category"
           }
           disabled={
-            isLoading || !parentCategoryId
+            isLoading || !parentCategoryId || !hasActiveSubcategories
           }
           options={subcategoryOptionsWithPlaceholder}
-          description={
-            name.trim()
-              ? `Slug preview: ${slugPreview(name) || "—"}`
-              : "Products must be assigned to an active subcategory."
-          }
+          description={categoryHint}
         />
         <BadgesField
           form={form}
