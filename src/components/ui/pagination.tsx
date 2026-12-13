@@ -35,24 +35,24 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean
-} & Pick<React.ComponentProps<typeof Button>, "size" | "mode"> &
+} & Pick<React.ComponentProps<typeof Button>, "size" | "isAdmin"> &
   React.ComponentProps<"a">
 
 function PaginationLink({
   className,
   isActive,
   size = "sm",
-  mode = "animated",
+  isAdmin = false,
   children,
   ...props
 }: PaginationLinkProps) {
   return (
     <Button
       asChild
-      mode={mode}
+      isAdmin={isAdmin}
       variant={isActive ? "outline" : "ghost"}
       size={size}
-      className={cn(mode === "normal" && "transition-none active:not-aria-[haspopup]:translate-y-0", className)}
+      className={cn(isAdmin && "transition-none active:not-aria-[haspopup]:translate-y-0", className)}
     >
       <a
         aria-current={isActive ? "page" : undefined}

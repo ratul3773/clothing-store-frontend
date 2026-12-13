@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 const badgeVariants = cva(
@@ -32,20 +32,46 @@ const badgeVariants = cva(
   }
 )
 
+const toneStyles = {
+  gray: "bg-muted text-foreground/70",
+  blue: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+  green:
+    "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+  amber: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+  red: "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300",
+  violet:
+    "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
+}
+
+export type Tone = keyof typeof toneStyles
+
 function Badge({
   className,
   variant = "default",
+  tone,
   asChild = false,
   ...props
 }: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
+  VariantProps<typeof badgeVariants> & {
+    asChild?: boolean
+    /** Flat admin badge tones. */
+    tone?: Tone
+  }) {
   const Comp = asChild ? Slot.Root : "span"
 
   return (
     <Comp
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
+      className={cn(
+        tone
+          ? cn(
+              "inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium",
+              toneStyles[tone],
+            )
+          : badgeVariants({ variant }),
+        className,
+      )}
       {...props}
     />
   )

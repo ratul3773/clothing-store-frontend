@@ -6,8 +6,9 @@ import { XIcon } from "lucide-react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import Dialog from "@/components/ui/dialog"
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
+function SheetRoot({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
 }
 
@@ -135,7 +136,7 @@ function SheetDescription({
 }
 
 export {
-  Sheet,
+  SheetRoot,
   SheetTrigger,
   SheetClose,
   SheetContent,
@@ -144,3 +145,27 @@ export {
   SheetTitle,
   SheetDescription,
 }
+
+type SheetProps = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title?: string
+  description?: string
+  side?: "right" | "center"
+  isAdmin?: boolean
+  className?: string
+  children: React.ReactNode
+}
+
+/** High-level sheet: animated drawer on the storefront, flat in admin. */
+function Sheet({ side = "center", title, ...props }: SheetProps) {
+  return (
+    <Dialog
+      variant={side === "right" ? "drawer" : "dialog"}
+      title={title ?? ""}
+      {...props}
+    />
+  )
+}
+
+export default Sheet
