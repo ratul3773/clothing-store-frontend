@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import { PageHeader } from '@/components/cms/ui'
+import PageHeader from "@/components/cms/page-header";
 import { useStore } from '@/components/providers/StoreProvider'
 import { useCms } from '@/lib/useCms'
 import useNow from '@/lib/useNow'

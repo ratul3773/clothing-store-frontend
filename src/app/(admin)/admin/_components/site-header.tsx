@@ -1,6 +1,6 @@
 "use client";
 import ThemeToggle from "@/components/common/ThemeToggle";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useLogout } from "@/hooks/useLogout";
 import { ExternalLink, LogOut, Menu } from "lucide-react";
@@ -52,14 +52,14 @@ export default function SiteHeader() {
           <span className="hidden sm:inline">View store</span>
         </Link>
 
-        <CmsButton
+        <Button isAdmin
           variant="outline"
           onClick={handleSignOut}
           disabled={isSigningOut}
         >
           <LogOut size={14} />
           <span className="hidden sm:inline">Sign out</span>
-        </CmsButton>
+        </Button>
       </div>
     </header>
   );

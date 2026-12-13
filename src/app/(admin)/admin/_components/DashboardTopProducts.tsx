@@ -1,5 +1,7 @@
 import Image from 'next/image'
-import { Card, CardHeader, Empty } from '@/components/cms/ui'
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
+import Empty from "@/components/cms/empty";
 import { bdt } from '@/lib/utils'
 import type { TopProduct } from '@/app/(admin)/admin/_types/dashboard.types'
 

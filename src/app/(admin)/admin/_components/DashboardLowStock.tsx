@@ -1,5 +1,8 @@
 import Link from 'next/link'
-import { Card, CardHeader, Empty, Badge } from '@/components/cms/ui'
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
+import Empty from "@/components/cms/empty";
+import { Badge } from "@/components/ui/badge";
 import type { LowStockRow } from '@/app/(admin)/admin/_types/dashboard.types'
 
 export default function DashboardLowStock({ rows, threshold }: { rows: LowStockRow[]; threshold: number }) {
