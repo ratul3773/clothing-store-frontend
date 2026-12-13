@@ -1,7 +1,7 @@
 "use client";
 
 import useOrderTransitionDialog from "../_hooks/useOrderTransitionDialog";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 
 import { FormField } from "@/components/common/form-field";
 import { orderLabel } from "@/lib/order-rules";
@@ -26,7 +26,7 @@ export default function OrderTransitionDialog({
       onConflict,
     });
   return (
-    <AlertDialogText
+    <AlertDialogText isAdmin
       open
       title={
         target === "RETURNED"
@@ -37,7 +37,6 @@ export default function OrderTransitionDialog({
       onOpenChange={(open) => {
         if (!open && !pending) onClose();
       }}
-      mode="normal"
       actionType={needsReason ? "warning" : "update"}
       size={target === "RETURNED" ? "default" : "sm"}
       disabled={pending}
@@ -106,3 +105,5 @@ export default function OrderTransitionDialog({
     />
   );
 }
+
+

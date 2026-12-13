@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Modal from "@/components/cms/Modal";
+import Dialog from "@/components/ui/dialog";
 import { FormField } from "@/components/common/form-field";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiErrorMessage } from "@/redux/api.utils";
 import { useGetAdminCouponQuery } from "@/redux/apis/coupon.api";
@@ -31,7 +31,7 @@ export default function CouponForm({
     { skip: !open || !couponId, refetchOnMountOrArgChange: true },
   );
   return (
-    <Modal
+    <Dialog isAdmin
       open={open}
       onOpenChange={(value) => {
         if (!saving) onOpenChange(value);
@@ -44,9 +44,9 @@ export default function CouponForm({
           detail.error ? (
             <div role="alert">
               <p>{apiErrorMessage(detail.error)}</p>
-              <CmsButton onClick={() => void detail.refetch()}>
+              <Button isAdmin onClick={() => void detail.refetch()}>
                 Retry coupon
-              </CmsButton>
+              </Button>
             </div>
           ) : (
             <Skeleton className="h-64 w-full" />
@@ -61,7 +61,7 @@ export default function CouponForm({
             reload={detail.refetch}
           />
         ))}
-    </Modal>
+    </Dialog>
   );
 }
 
@@ -94,14 +94,14 @@ function Editor(props: CouponEditorOptions) {
             This coupon changed. Your draft has been kept. Reload to replace it
             with the latest version.
           </p>
-          <CmsButton
+          <Button isAdmin
             type="button"
             variant="outline"
             disabled={busy}
             onClick={() => void refresh()}
           >
             Reload latest coupon
-          </CmsButton>
+          </Button>
         </div>
       )}
       <fieldset disabled={busy} className="flex flex-col gap-4">
@@ -225,14 +225,14 @@ function Editor(props: CouponEditorOptions) {
                 <li>
                   {customer.name} ({customer.email})
                 </li>
-                <CmsButton
+                <Button isAdmin
                   type="button"
                   variant="ghost"
                   aria-label={`Remove ${customer.name}`}
                   onClick={() => removeCustomer(index)}
                 >
                   Remove
-                </CmsButton>
+                </Button>
               </ul>
             ))}
             {form.formState.errors.customers?.message && (
@@ -270,15 +270,15 @@ function Editor(props: CouponEditorOptions) {
         />
       </fieldset>
       <div className="flex justify-end gap-2">
-        <CmsButton
+        <Button isAdmin
           type="button"
           variant="outline"
           disabled={busy}
           onClick={onClose}
         >
           Cancel
-        </CmsButton>
-        <CmsButton
+        </Button>
+        <Button isAdmin
           type="submit"
           disabled={busy || conflict || !form.formState.isDirty}
         >
@@ -289,7 +289,7 @@ function Editor(props: CouponEditorOptions) {
           ) : (
             <><Save className="size-4" /> Save coupon</>
           )}
-        </CmsButton>
+        </Button>
       </div>
     </form>
   );

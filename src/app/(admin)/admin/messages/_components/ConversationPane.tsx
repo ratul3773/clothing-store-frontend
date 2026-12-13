@@ -1,9 +1,10 @@
 'use client'
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { fmtDateTime, statusTone } from '@/app/(admin)/admin/messages/_utils/messages.utils'
-import { Badge, Empty } from '@/components/cms/ui';
-import AlertDialogText from '@/components/common/Alert-Dialogue'
+import { Badge } from "@/components/ui/badge";
+import Empty from "@/components/cms/empty";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 import { FormField } from '@/components/common/form-field'
 import { useStore } from '@/components/providers/StoreProvider'
 import { deleteMessage, patchMessage, type Message } from '@/data/cms'
@@ -40,11 +41,11 @@ export default function ConversationPane({ message: m, onDeleted }: { message: M
         </div>
         <div className="flex gap-2">
           {m.status === 'resolved' ? (
-            <CmsButton variant="outline" onClick={() => { patchMessage(m.id, { status: 'open' }); toast('Conversation reopened') }}><RotateCcw className="size-4" />Reopen</CmsButton>
+            <Button isAdmin variant="outline" onClick={() => { patchMessage(m.id, { status: 'open' }); toast('Conversation reopened') }}><RotateCcw className="size-4" />Reopen</Button>
           ) : (
-            <CmsButton variant="outline" onClick={() => { patchMessage(m.id, { status: 'resolved' }); toast('Marked as resolved') }}><CheckCircle2 className="size-4" />Mark resolved</CmsButton>
+            <Button isAdmin variant="outline" onClick={() => { patchMessage(m.id, { status: 'resolved' }); toast('Marked as resolved') }}><CheckCircle2 className="size-4" />Mark resolved</Button>
           )}
-          <CmsButton variant="destructive" onClick={() => setConfirm(true)}><Trash2 className="size-4" />Delete</CmsButton>
+          <Button isAdmin variant="destructive" onClick={() => setConfirm(true)}><Trash2 className="size-4" />Delete</Button>
         </div>
       </div>
       <div className="flex-1 space-y-3 overflow-y-auto bg-muted/30 p-4">
@@ -61,9 +62,9 @@ export default function ConversationPane({ message: m, onDeleted }: { message: M
       </div>
       <form onSubmit={send} noValidate className="space-y-2 border-t border-border p-4">
         <FormField form={form} id="message-reply" name="text" isAdmin isTextArea label="Reply" placeholder="Type your reply" />
-        <CmsButton type="submit" variant="default">Send reply</CmsButton>
+        <Button isAdmin type="submit" variant="default">Send reply</Button>
       </form>
-      <AlertDialogText mode="normal" open={confirm} onOpenChange={setConfirm} title="Delete message?" description="This conversation and its replies will be permanently removed." actionType="delete" onConfirm={() => { deleteMessage(m.id); toast('Message deleted'); onDeleted() }} />
+      <AlertDialogText isAdmin open={confirm} onOpenChange={setConfirm} title="Delete message?" description="This conversation and its replies will be permanently removed." actionType="delete" onConfirm={() => { deleteMessage(m.id); toast('Message deleted'); onDeleted() }} />
     </div>
   )
 }

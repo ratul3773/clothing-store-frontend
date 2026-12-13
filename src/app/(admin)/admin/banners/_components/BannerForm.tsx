@@ -1,5 +1,5 @@
 "use client";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useWatch } from "react-hook-form";
 
 import { FormField } from "@/components/common/form-field";
@@ -8,7 +8,7 @@ import { useForm } from "react-hook-form";
 import { bannerFormSchema } from "../_schemas/banner.schema";
 
 import ImageField from "@/components/cms/ImageField";
-import Modal from "@/components/cms/Modal";
+import Dialog from "@/components/ui/dialog";
 
 import { useStore } from "@/components/providers/StoreProvider";
 import { saveBanner, uid } from "@/data/cms";
@@ -55,17 +55,17 @@ function Inner({ onOpenChange, banner }: Omit<Props, "open">) {
   });
 
   return (
-    <Modal
+    <Dialog isAdmin
       open
       onOpenChange={onOpenChange}
       size="lg"
       title={banner ? "Edit banner" : "New banner"}
       footer={
         <>
-          <CmsButton variant="outline" onClick={() => onOpenChange(false)}>Cancel</CmsButton>
-          <CmsButton variant="default" type="submit" form="banner-form">
+          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button isAdmin variant="default" type="submit" form="banner-form">
             Save
-          </CmsButton>
+          </Button>
         </>
       }
     >
@@ -174,6 +174,6 @@ function Inner({ onOpenChange, banner }: Omit<Props, "open">) {
           label="Active"
         />
       </form>
-    </Modal>
+    </Dialog>
   );
 }

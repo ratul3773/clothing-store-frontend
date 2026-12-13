@@ -1,12 +1,13 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useStockAdjustDialog, { type Props } from "../_hooks/useStockAdjustDialog";
 
 import { Boxes, History } from "lucide-react";
 
-import Modal from "@/components/cms/Modal";
-import { Badge, Empty } from "@/components/cms/ui";
+import Dialog from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import Empty from "@/components/cms/empty";
 import { cn } from "@/lib/utils";
 
 import { Swirling } from "@/components/animation/swirling";
@@ -34,7 +35,7 @@ function StockAdjustDialogContent({
   });
 
   return (
-    <Modal
+    <Dialog isAdmin
       open={open}
       onOpenChange={onOpenChange}
       title={`Stock · ${variantName(variant)}`}
@@ -43,18 +44,18 @@ function StockAdjustDialogContent({
       footer={
         tab === "adjust" ? (
           <>
-            <CmsButton variant="outline" onClick={() => onOpenChange(false)}>Cancel</CmsButton>
-            <CmsButton
+            <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button isAdmin
               type="submit"
               form="stock-adjust-form"
               variant="default"
               disabled={adjustState.isLoading}
             >
               {adjustState.isLoading ? <><FadeArc className="size-3.5" /> Saving…</> : "Apply adjustment"}
-            </CmsButton>
+            </Button>
           </>
         ) : (
-          <CmsButton variant="outline" onClick={() => onOpenChange(false)}>Close</CmsButton>
+          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
         )
       }
     >
@@ -186,7 +187,7 @@ function StockAdjustDialogContent({
                 Page {history.meta.page} of {history.meta.totalPage}
               </span>
               <div className="flex gap-1">
-                <CmsButton variant="outline"
+                <Button isAdmin variant="outline"
                   size="sm"
                   disabled={history.meta.page <= 1}
                   onClick={() =>
@@ -194,20 +195,20 @@ function StockAdjustDialogContent({
                   }
                 >
                   Previous
-                </CmsButton>
-                <CmsButton variant="outline"
+                </Button>
+                <Button isAdmin variant="outline"
                   size="sm"
                   disabled={history.meta.page >= history.meta.totalPage}
                   onClick={() => setHistoryPage((page) => page + 1)}
                 >
                   Next
-                </CmsButton>
+                </Button>
               </div>
             </div>
           )}
         </div>
       )}
-    </Modal>
+    </Dialog>
   );
 }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useState } from 'react'
 import { Copy, Pencil, Plus, Trash2 } from 'lucide-react'
 import { flashSales, type FlashSale } from '@/data/site'
@@ -9,10 +9,15 @@ import { useCms } from '@/lib/useCms'
 import useNow from '@/lib/useNow'
 import { useStore } from '@/components/providers/StoreProvider'
 import DataTable from '@/components/cms/DataTable'
-import { Badge, Card, Empty, PageHeader, StatCard, Switch } from '@/components/cms/ui';
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
+import Empty from "@/components/cms/empty";
+import PageHeader from "@/components/cms/page-header";
+import StatCard from "@/components/cms/stat-card";
+import { Switch } from "@/components/ui/switch";
 import { countdown, flashStatus, fmtDate, statusTone } from '../_utils/flash.utils'
 import FlashForm from './FlashForm'
-import AlertDialogText from '@/components/common/Alert-Dialogue'
+import AlertDialogText from "@/components/ui/confirm-dialog";
 
 export default function FlashSalesView() {
   useCms()
@@ -44,7 +49,7 @@ export default function FlashSalesView() {
 
   return (
     <>
-      <PageHeader title="Flash sales" description="Time-limited discounts applied to selected products." crumbs={['Admin', 'Flash sales']} actions={<CmsButton variant="default" onClick={() => open(null)}><Plus className="size-4" />New campaign</CmsButton>} />
+      <PageHeader title="Flash sales" description="Time-limited discounts applied to selected products." crumbs={['Admin', 'Flash sales']} actions={<Button isAdmin variant="default" onClick={() => open(null)}><Plus className="size-4" />New campaign</Button>} />
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <StatCard label="Live now" value={live.length} />
         <StatCard label="Scheduled" value={scheduled} />
@@ -55,7 +60,7 @@ export default function FlashSalesView() {
           rows={flashSales}
           rowKey={(f) => f.id}
           onRowClick={(f) => open(f)}
-          empty={<Empty title="No flash sales yet" description="Create a campaign to discount products for a limited time." action={<CmsButton variant="default" onClick={() => open(null)}>New campaign</CmsButton>} />}
+          empty={<Empty title="No flash sales yet" description="Create a campaign to discount products for a limited time." action={<Button isAdmin variant="default" onClick={() => open(null)}>New campaign</Button>} />}
           columns={[
             { key: 'title', header: 'Campaign', cell: (f) => <div><p className="font-medium">{f.title}</p><p className="max-w-xs truncate text-xs text-muted-foreground">{f.subtitle}</p></div> },
             { key: 'status', header: 'Status', cell: (f) => { const s = flashStatus(f, now); return <Badge tone={statusTone[s]}>{s}</Badge> } },
@@ -64,14 +69,14 @@ export default function FlashSalesView() {
             { key: 'start', header: 'Start', cell: (f) => fmtDate(f.startsAt) },
             { key: 'end', header: 'End', cell: (f) => fmtDate(f.endsAt) },
             { key: 'cd', header: 'Countdown', cell: (f) => <span className="text-muted-foreground">{countdown(f, now)}</span> },
-            { key: 'on', header: 'Enabled', cell: (f) => <span onClick={(e) => e.stopPropagation()}><Switch checked={f.enabled} onChange={(v) => { saveFlash({ ...f, enabled: v }); toast(v ? 'Campaign enabled' : 'Campaign disabled') }} /></span> },
+            { key: 'on', header: 'Enabled', cell: (f) => <span onClick={(e) => e.stopPropagation()}><Switch isAdmin checked={f.enabled} onChange={(v) => { saveFlash({ ...f, enabled: v }); toast(v ? 'Campaign enabled' : 'Campaign disabled') }} /></span> },
             {
               key: 'act', header: '', align: 'right',
               cell: (f) => (
                 <span className="inline-flex gap-1" onClick={(e) => e.stopPropagation()}>
-                  <CmsButton size="icon" variant="ghost" aria-label="Edit" onClick={() => open(f)}><Pencil className="size-4" /></CmsButton>
-                  <CmsButton size="icon" variant="ghost" aria-label="Duplicate" onClick={() => duplicate(f)}><Copy className="size-4" /></CmsButton>
-                  <CmsButton size="icon" variant="ghost" aria-label="Delete" onClick={() => setDel(f)}><Trash2 className="size-4 text-red-600" /></CmsButton>
+                  <Button isAdmin size="icon" variant="ghost" aria-label="Edit" onClick={() => open(f)}><Pencil className="size-4" /></Button>
+                  <Button isAdmin size="icon" variant="ghost" aria-label="Duplicate" onClick={() => duplicate(f)}><Copy className="size-4" /></Button>
+                  <Button isAdmin size="icon" variant="ghost" aria-label="Delete" onClick={() => setDel(f)}><Trash2 className="size-4 text-red-600" /></Button>
                 </span>
               ),
             },
@@ -80,7 +85,7 @@ export default function FlashSalesView() {
       </Card>
       <FlashForm open={formOpen} onOpenChange={setFormOpen} sale={editing} now={formNow ?? now} />
       <AlertDialogText
-      mode="normal"
+      isAdmin
   open={!!del}
   onOpenChange={(open) => !open && setDel(null)}
   title="Delete flash sale"

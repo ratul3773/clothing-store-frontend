@@ -1,12 +1,15 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useOffersManager from "../_hooks/useOffersManager";
 
 import { Pencil, Plus, Power } from "lucide-react";
 
-import { Badge, Card, CardHeader, Empty } from "@/components/cms/ui";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
+import Empty from "@/components/cms/empty";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 import { bdt } from "@/lib/utils";
 import type {
   AdminProduct
@@ -34,9 +37,9 @@ export default function OffersManager({ product }: { product: AdminProduct }) {
         title="Offers"
         description="Offers must be lower than the regular price and cannot overlap other active offers."
         actions={
-          <CmsButton variant="outline" size="sm" onClick={() => setDialog({ open: true })}>
+          <Button isAdmin variant="outline" size="sm" onClick={() => setDialog({ open: true })}>
             <Plus className="size-3.5" /> Add offer
-          </CmsButton>
+          </Button>
         }
       />
       {offers.length === 0 ? (
@@ -78,27 +81,27 @@ export default function OffersManager({ product }: { product: AdminProduct }) {
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center justify-end gap-1">
-                      <CmsButton variant="outline"
+                      <Button isAdmin variant="outline"
                         size="sm"
                         disabled={updateState.isLoading}
                         onClick={() => void toggleActive(offer)}
                       >
                         <Power className="size-3.5" />
                         {offer.isActive ? "Pause" : "Activate"}
-                      </CmsButton>
-                      <CmsButton variant="outline"
+                      </Button>
+                      <Button isAdmin variant="outline"
                         size="sm"
                         onClick={() => setDialog({ open: true, offer })}
                       >
                         <Pencil className="size-3.5" /> Edit
-                      </CmsButton>
-                      <CmsButton
+                      </Button>
+                      <Button isAdmin
                         size="sm"
                         variant="destructive"
                         onClick={() => setTarget(offer)}
                       >
                         Deactivate
-                      </CmsButton>
+                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -116,7 +119,7 @@ export default function OffersManager({ product }: { product: AdminProduct }) {
         onOpenChange={(open) => setDialog((current) => ({ ...current, open }))}
       />
 
-      <AlertDialogText
+      <AlertDialogText isAdmin
         open={!!target}
         onOpenChange={(open) => {
           if (!open) setTarget(null);

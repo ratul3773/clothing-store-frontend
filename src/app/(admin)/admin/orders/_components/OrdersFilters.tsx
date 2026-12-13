@@ -14,7 +14,7 @@ import {
   orderLabel,
 } from "@/lib/order-rules";
 import type { OrderQuery } from "@/redux/apis/types/order.types";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 const date = z.union([z.literal(""), z.iso.date()]);
 
@@ -186,15 +186,15 @@ export default function OrdersFilters({
 
           {/* Actions */}
           <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-6 lg:justify-end">
-            <CmsButton type="button" variant="outline" onClick={handleClear}>
+            <Button isAdmin type="button" variant="outline" onClick={handleClear}>
               <RotateCcw className="size-3.5" />
               Reset
-            </CmsButton>
+            </Button>
 
-            <CmsButton type="submit">
+            <Button isAdmin type="submit">
               <Filter className="size-3.5" />
               Apply filters
-            </CmsButton>
+            </Button>
           </div>
         </div>
       </form>

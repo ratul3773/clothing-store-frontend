@@ -7,13 +7,14 @@ import { apiErrorMessage } from "@/redux/api.utils";
 import useCouponsTab from "../_hooks/useCouponsTab";
 import DataTable from "@/components/cms/DataTable";
 import TableSkeleton from "@/components/cms/TableSkeleton";
-import { Card, Empty } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import Empty from "@/components/cms/empty";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import Pagination from "@/components/common/Pagination";
 import CouponForm from "./CouponForm";
 import { Badge } from "@/components/ui/badge";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 import { Pen, Plus } from "lucide-react";
 
 export default function CouponsTab() {
@@ -49,7 +50,7 @@ function Coupons({ owner }: { owner: string }) {
           <span className="text-sm">
             {query.currentData?.meta?.total ?? 0} coupons
           </span>
-          <CmsButton
+          <Button isAdmin
             onClick={() => {
               setEditing(null);
               setOpen(true);
@@ -57,14 +58,14 @@ function Coupons({ owner }: { owner: string }) {
           >
             <Plus className="size-4" />
             New coupon
-          </CmsButton>
+          </Button>
         </div>
         {query.error ? (
           <div role="alert" className="p-4">
             <p>{apiErrorMessage(query.error)}</p>
-            <CmsButton onClick={() => void query.refetch()}>
+            <Button isAdmin onClick={() => void query.refetch()}>
               Retry coupons
-            </CmsButton>
+            </Button>
           </div>
         ) : (
           // <div aria-busy={query.isFetching}>
@@ -137,21 +138,21 @@ function Coupons({ owner }: { owner: string }) {
                       className="inline-flex gap-1"
                       onClick={(event) => event.stopPropagation()}
                     >
-                      <CmsButton
+                      <Button isAdmin
                         variant="ghost"
                         aria-label={`Edit ${coupon.code}`}
                         onClick={() => edit(coupon)}
                       >
                         <Pen className="h-4 w-4" />
                         Edit
-                      </CmsButton>
-                      <CmsButton
+                      </Button>
+                      <Button isAdmin
                         variant="destructive"
                         disabled={updating.isLoading || query.isFetching}
                         onClick={() => requestToggle(coupon)}
                       >
                         {coupon.isActive ? "Deactivate" : "Activate"}
-                      </CmsButton>
+                      </Button>
                     </span>
                   ),
                 },
@@ -162,7 +163,7 @@ function Coupons({ owner }: { owner: string }) {
         {query.currentData?.meta && (
           <div className="px-3">
             <Pagination
-              mode="normal"
+              isAdmin
               paginationInfo={query.currentData.meta}
               onPageChange={setPage}
               onItemsPerPageChange={(value) => {
@@ -181,7 +182,7 @@ function Coupons({ owner }: { owner: string }) {
         owner={owner}
       />
       <AlertDialogText
-        mode="normal"
+        isAdmin
         open={!!toggleTarget}
         onOpenChange={changeToggleOpen}
         title={toggleTarget?.isActive ? "Deactivate coupon" : "Activate coupon"}
@@ -200,3 +201,4 @@ function Coupons({ owner }: { owner: string }) {
     </>
   );
 }
+

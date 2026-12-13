@@ -1,11 +1,13 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useProductList from "../_hooks/useProductList";
 
 import { Plus } from "lucide-react";
 
-import { Card, Empty, PageHeader } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import Empty from "@/components/cms/empty";
+import PageHeader from "@/components/cms/page-header";
 import { apiErrorMessage } from "@/redux/api.utils";
 
 import Pagination from "@/components/common/Pagination";
@@ -40,9 +42,9 @@ export default function ProductList() {
         description="Create products, manage variants, images, offers, and stock."
         crumbs={["Catalog", "Products"]}
         actions={
-          <CmsButton variant="default" onClick={createProduct}>
+          <Button isAdmin variant="default" onClick={createProduct}>
             <Plus className="size-4" /> New product
-          </CmsButton>
+          </Button>
         }
       />
 
@@ -76,9 +78,9 @@ export default function ProductList() {
               "Check the API connection and try again.",
             )}
             action={
-              <CmsButton variant="default" onClick={() => void refetch()}>
+              <Button isAdmin variant="default" onClick={() => void refetch()}>
                 Try again
-              </CmsButton>
+              </Button>
             }
           />
         ) : tab === "products" ? (
@@ -100,7 +102,7 @@ export default function ProductList() {
       </Card>
       {meta && (
         <Pagination
-          mode="normal"
+          isAdmin
           paginationInfo={meta}
           onPageChange={setPage}
           onItemsPerPageChange={(value) => {
@@ -137,3 +139,4 @@ function TabButton({
     </button>
   );
 }
+

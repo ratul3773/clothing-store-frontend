@@ -1,10 +1,16 @@
 'use client'
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useMemo, useState } from 'react'
 import { Download, Search } from 'lucide-react'
 import { bdt } from '@/lib/utils'
-import { Badge, Card, Input, Select, StatCard, Toolbar, PageHeader, type Tone } from '@/components/cms/ui';
+import { Badge, type Tone } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
+import { Input } from "@/components/ui/input";
+import Select from "@/components/ui/select";
+import StatCard from "@/components/cms/stat-card";
+import Toolbar from "@/components/cms/toolbar";
+import PageHeader from "@/components/cms/page-header";
 import DataTable from '@/components/cms/DataTable'
 import useCustomers from '@/app/(admin)/admin/customers/_hooks/useCustomers'
 import { SEGMENTS, SORTS } from '@/app/(admin)/admin/customers/_constants/customers.constants'
@@ -38,7 +44,7 @@ export default function CustomersTable() {
         title="Customers"
         description="Derived from orders, grouped by phone number."
         crumbs={['Admin', 'Customers']}
-        actions={<CmsButton variant="outline" onClick={() => downloadCsv('customers.csv', customersCsv(rows))} disabled={!rows.length}><Download className="size-4" />Export CSV</CmsButton>}
+        actions={<Button isAdmin variant="outline" onClick={() => downloadCsv('customers.csv', customersCsv(rows))} disabled={!rows.length}><Download className="size-4" />Export CSV</Button>}
       />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Customers" value={all.length} />
@@ -50,20 +56,39 @@ export default function CustomersTable() {
         <Toolbar>
           <div className="relative min-w-52 flex-1">
             <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
-            <Input className="pl-8" placeholder="Search name, phone, email, tag" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input isAdmin className="pl-8" placeholder="Search name, phone, email, tag" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <Select className="w-36" value={seg} onChange={(e) => setSeg(e.target.value)} aria-label="Segment">
-            <option value="">All segments</option>
-            {SEGMENTS.map((s) => <option key={s}>{s}</option>)}
-          </Select>
-          <Select className="w-36" value={blocked} onChange={(e) => setBlocked(e.target.value)} aria-label="Blocked">
-            <option value="">Blocked: any</option>
-            <option value="yes">Blocked</option>
-            <option value="no">Not blocked</option>
-          </Select>
-          <Select className="w-40" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort">
-            {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </Select>
+          <Select
+            className="w-36"
+            value={seg}
+            onChange={setSeg}
+            label="Segment"
+            isAdmin
+            options={[
+              { value: "", label: "All segments" },
+              ...SEGMENTS.map((s) => ({ value: s, label: s })),
+            ]}
+          />
+          <Select
+            className="w-36"
+            value={blocked}
+            onChange={setBlocked}
+            label="Blocked"
+            isAdmin
+            options={[
+              { value: "", label: "Blocked: any" },
+              { value: "yes", label: "Blocked" },
+              { value: "no", label: "Not blocked" },
+            ]}
+          />
+          <Select
+            className="w-40"
+            value={sort}
+            onChange={(value) => setSort(value as SortKey)}
+            label="Sort"
+            isAdmin
+            options={SORTS.map((s) => ({ value: s.value, label: s.label }))}
+          />
         </Toolbar>
         <DataTable<Customer>
           rows={rows}

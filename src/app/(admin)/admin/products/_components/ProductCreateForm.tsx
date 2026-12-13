@@ -1,10 +1,12 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/common/form-field";
 import { Save } from "lucide-react";
 
-import { Card, CardHeader, PageHeader } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
+import PageHeader from "@/components/cms/page-header";
 import { useProduct } from "../_hooks/useCreateProduct";
 import BasicSection from "./BasicSection";
 import DetailsSection from "./DetailsSection";
@@ -38,10 +40,10 @@ export default function ProductCreateForm() {
         crumbs={["Catalog", "Products", "New"]}
         actions={
           <>
-            <CmsButton variant="outline" onClick={() => go("/admin/products")} disabled={submitting}>
+            <Button isAdmin variant="outline" onClick={() => go("/admin/products")} disabled={submitting}>
               Cancel
-            </CmsButton>
-            <CmsButton
+            </Button>
+            <Button isAdmin
               type="submit"
               form="product-create-form"
               variant="default"
@@ -49,7 +51,7 @@ export default function ProductCreateForm() {
             >
               
               {submitting ? <><FadeArc className="size-3.5" /> Creating…</> : <><Save className="size-4" /> Create draft</>}
-            </CmsButton>
+            </Button>
           </>
         }
       />

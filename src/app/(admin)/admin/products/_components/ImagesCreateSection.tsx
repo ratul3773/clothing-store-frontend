@@ -1,11 +1,12 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { useEffect, useMemo, useRef } from "react";
 import { ImagePlus, X } from "lucide-react";
 
-import { Card, CardHeader } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
 import { useStore } from "@/components/providers/StoreProvider";
 
 import { IMAGE_ACCEPT, MAX_IMAGES } from "../_constants/products.constants";
@@ -59,13 +60,13 @@ export default function ImagesCreateSection({ files, onChange, error }: Props) {
         title="Images"
         description={`Staged locally now and uploaded after the draft is created. Up to ${MAX_IMAGES} images, 5 MB each. The first image becomes the primary image.`}
         actions={
-          <CmsButton variant="outline"
+          <Button isAdmin variant="outline"
             size="sm"
             onClick={() => inputRef.current?.click()}
             disabled={files.length >= MAX_IMAGES}
           >
             <ImagePlus className="size-3.5" /> Add images
-          </CmsButton>
+          </Button>
         }
       />
       <input

@@ -1,4 +1,4 @@
-import { StatCard } from "@/components/cms/ui";
+import StatCard from "@/components/cms/stat-card";
 import type { AdminReview } from "@/redux/apis/types/review.types";
 
 export default function ReviewStats({

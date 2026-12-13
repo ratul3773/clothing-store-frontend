@@ -5,7 +5,9 @@ import { Search } from 'lucide-react'
 import { messages, patchMessage } from '@/data/cms'
 import { useCms } from '@/lib/useCms'
 import { cn } from '@/lib/utils'
-import { Card, Input, PageHeader } from '@/components/cms/ui'
+import Card from "@/components/cms/card";
+import { Input } from "@/components/ui/input";
+import PageHeader from "@/components/cms/page-header";
 import { TABS, type Tab } from '@/app/(admin)/admin/messages/_constants/messages.constants'
 import { filterMessages } from '@/app/(admin)/admin/messages/_utils/messages.utils'
 import MessageList from '@/app/(admin)/admin/messages/_components/MessageList'
@@ -40,7 +42,7 @@ export default function MessagesInbox() {
           </div>
           <div className="relative border-b border-border p-2">
             <Search className="pointer-events-none absolute left-4 top-4 size-4 text-muted-foreground" />
-            <Input className="pl-8" placeholder="Search messages" value={q} onChange={(e) => setQ(e.target.value)} />
+            <Input isAdmin className="pl-8" placeholder="Search messages" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <MessageList rows={rows} activeId={activeId} onSelect={select} resetKey={`${tab}|${q}`} />
         </div>

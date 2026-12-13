@@ -1,4 +1,4 @@
-import { Badge } from "@/components/cms/ui";
+import { Badge } from "@/components/ui/badge";
 
 import type { StockState } from "../_utils/products.utils";
 

@@ -2,7 +2,8 @@
 
 import { Controller, type FieldPath, type FieldValues, type UseFormReturn } from "react-hook-form";
 
-import { Badge, Field } from "@/components/cms/ui";
+import { Badge } from "@/components/ui/badge";
+import Field from "@/components/cms/field";
 import { cn } from "@/lib/utils";
 import type { Badge as BadgeValue } from "@/redux/apis/types/product.types";
 

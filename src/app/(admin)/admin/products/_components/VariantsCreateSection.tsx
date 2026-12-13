@@ -1,5 +1,5 @@
 "use client";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useWatch } from "react-hook-form";
 
 import { FormField } from "@/components/common/form-field";
@@ -7,7 +7,9 @@ import { Plus, Trash2 } from "lucide-react";
 import { useFieldArray, type UseFormReturn } from "react-hook-form";
 import type { ProductDraftFormValues } from "../_schemas/product.schema";
 
-import { Badge, Card, CardHeader } from "@/components/cms/ui";
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
 
 import { SIZE_PRESETS } from "../_constants/products.constants";
 import {
@@ -51,14 +53,14 @@ export default function VariantsCreateSection({ form }: Props) {
               <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Colours
               </h4>
-              <CmsButton variant="outline"
+              <Button isAdmin variant="outline"
                 size="sm"
                 onClick={() =>
                   append({ key: createKey(), name: "", hex: "" })
                 }
               >
                 <Plus className="size-3.5" /> Add colour
-              </CmsButton>
+              </Button>
             </div>
 
             {colors.length === 0 ? (
@@ -88,7 +90,7 @@ export default function VariantsCreateSection({ form }: Props) {
                       aria-label={`Choose colour ${index + 1}`}
                       className="mt-1 h-6 w-7 cursor-pointer rounded border border-border bg-card p-0"
                     />
-                    <CmsButton
+                    <Button isAdmin
                       size="icon"
                       variant="ghost"
                       aria-label={`Remove colour ${index + 1}`}
@@ -97,7 +99,7 @@ export default function VariantsCreateSection({ form }: Props) {
                       }
                     >
                       <Trash2 className="size-3.5" />
-                    </CmsButton>
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -118,9 +120,9 @@ export default function VariantsCreateSection({ form }: Props) {
                   addSize(sizeInput);
                 }
               }} />
-              <CmsButton variant="outline" onClick={() => addSize(sizeInput)}>
+              <Button isAdmin variant="outline" onClick={() => addSize(sizeInput)}>
                 <Plus className="size-3.5" /> Add
-              </CmsButton>
+              </Button>
             </div>
 
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -155,7 +157,7 @@ export default function VariantsCreateSection({ form }: Props) {
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {SIZE_PRESETS.map((preset) => (
-                  <CmsButton variant="outline"
+                  <Button isAdmin variant="outline"
                     key={preset.label}
                     size="sm"
                     onClick={() => {
@@ -174,7 +176,7 @@ export default function VariantsCreateSection({ form }: Props) {
                     }}
                   >
                     {preset.label}
-                  </CmsButton>
+                  </Button>
                 ))}
               </div>
             </div>

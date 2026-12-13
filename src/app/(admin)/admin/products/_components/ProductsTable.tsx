@@ -1,10 +1,11 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Pencil } from "lucide-react";
 
 import DataTable, { type Column } from "@/components/cms/DataTable";
-import { Badge, Empty } from "@/components/cms/ui";
+import { Badge } from "@/components/ui/badge";
+import Empty from "@/components/cms/empty";
 import { bdt } from "@/lib/utils";
 import type { AdminProduct } from "@/redux/apis/types/product.types";
 
@@ -125,9 +126,9 @@ export default function ProductsTable({
           className="flex flex-wrap items-center justify-end gap-1"
           onClick={(event) => event.stopPropagation()}
         >
-          <CmsButton variant="outline" size="sm" onClick={() => onEdit(product)} aria-label={`Edit ${product.name}`}>
+          <Button isAdmin variant="outline" size="sm" onClick={() => onEdit(product)} aria-label={`Edit ${product.name}`}>
             <Pencil className="size-3.5" /> Edit
-          </CmsButton>
+          </Button>
           <ProductStatusActions product={product} size="sm" />
         </div>
       ),
@@ -151,9 +152,9 @@ export default function ProductsTable({
             title="No products yet"
             description="Create a draft product, add colours, variants, and images, then publish it."
             action={
-              <CmsButton variant="default" onClick={onCreate}>
+              <Button isAdmin variant="default" onClick={onCreate}>
                 New product
-              </CmsButton>
+              </Button>
             }
           />
         }

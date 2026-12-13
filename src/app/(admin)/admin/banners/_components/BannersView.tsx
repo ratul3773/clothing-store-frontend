@@ -1,6 +1,6 @@
 'use client'
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import Image from 'next/image'
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react'
@@ -9,10 +9,14 @@ import { deleteBanner, saveBanner, uid } from '@/data/cms'
 import { useCms } from '@/lib/useCms'
 import { useStore } from '@/components/providers/StoreProvider'
 import DataTable from '@/components/cms/DataTable'
-import { Badge, Card, Empty, PageHeader, Switch } from '@/components/cms/ui';
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
+import Empty from "@/components/cms/empty";
+import PageHeader from "@/components/cms/page-header";
+import { Switch } from "@/components/ui/switch";
 import { sampleBanners, scheduleLabel } from '../_utils/banner.utils'
 import BannerForm from './BannerForm'
-import AlertDialogText from '@/components/common/Alert-Dialogue'
+import AlertDialogText from "@/components/ui/confirm-dialog";
 
 export default function BannersView() {
   useCms()
@@ -47,13 +51,13 @@ export default function BannersView() {
 
   return (
     <>
-      <PageHeader title="Banners" description="Hero slides and promo banners shown on the storefront." crumbs={['Admin', 'Banners']} actions={<CmsButton variant="default" onClick={() => open(null)}><Plus className="size-4" />New banner</CmsButton>} />
+      <PageHeader title="Banners" description="Hero slides and promo banners shown on the storefront." crumbs={['Admin', 'Banners']} actions={<Button isAdmin variant="default" onClick={() => open(null)}><Plus className="size-4" />New banner</Button>} />
       <Card>
         <DataTable
           rows={sorted}
           rowKey={(b) => b.id}
           onRowClick={open}
-          empty={<Empty title="No banners yet" description="The storefront hero falls back to its default until you add an active hero banner." action={<CmsButton variant="default" onClick={loadSamples}><Sparkles className="size-4" />Load sample banners</CmsButton>} />}
+          empty={<Empty title="No banners yet" description="The storefront hero falls back to its default until you add an active hero banner." action={<Button isAdmin variant="default" onClick={loadSamples}><Sparkles className="size-4" />Load sample banners</Button>} />}
           columns={[
             { key: 'img', header: 'Preview', cell: (b) => (
               <Image width={96} height={48} src={b.image} alt="" className="h-12 w-24 rounded border border-border object-cover" />
@@ -63,17 +67,17 @@ export default function BannersView() {
             { key: 'ord', header: 'Order', cell: (b) => (
               <span className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                 <span className="w-5 tabular-nums">{b.order}</span>
-                <CmsButton size="icon" variant="ghost" className="size-7" aria-label="Move up" onClick={() => move(b, -1)}><ArrowUp className="size-3.5" /></CmsButton>
-                <CmsButton size="icon" variant="ghost" className="size-7" aria-label="Move down" onClick={() => move(b, 1)}><ArrowDown className="size-3.5" /></CmsButton>
+                <Button isAdmin size="icon" variant="ghost" className="size-7" aria-label="Move up" onClick={() => move(b, -1)}><ArrowUp className="size-3.5" /></Button>
+                <Button isAdmin size="icon" variant="ghost" className="size-7" aria-label="Move down" onClick={() => move(b, 1)}><ArrowDown className="size-3.5" /></Button>
               </span>
             ) },
             { key: 'sch', header: 'Schedule', cell: (b) => <span className="text-muted-foreground">{scheduleLabel(b)}</span> },
             { key: 'cta', header: 'CTA', cell: (b) => b.ctaLabel ? <span>{b.ctaLabel} <span className="text-xs text-muted-foreground">{b.ctaLink}</span></span> : '-' },
-            { key: 'act', header: 'Active', cell: (b) => <span onClick={(e) => e.stopPropagation()}><Switch checked={b.active} onChange={(v) => { saveBanner({ ...b, active: v }); toast(v ? 'Banner activated' : 'Banner deactivated') }} /></span> },
+            { key: 'act', header: 'Active', cell: (b) => <span onClick={(e) => e.stopPropagation()}><Switch isAdmin checked={b.active} onChange={(v) => { saveBanner({ ...b, active: v }); toast(v ? 'Banner activated' : 'Banner deactivated') }} /></span> },
             { key: 'ops', header: '', align: 'right', cell: (b) => (
               <span className="inline-flex gap-1" onClick={(e) => e.stopPropagation()}>
-                <CmsButton size="icon" variant="ghost" aria-label="Edit" onClick={() => open(b)}><Pencil className="size-4" /></CmsButton>
-                <CmsButton size="icon" variant="ghost" aria-label="Delete" onClick={() => setDel(b)}><Trash2 className="size-4 text-red-600" /></CmsButton>
+                <Button isAdmin size="icon" variant="ghost" aria-label="Edit" onClick={() => open(b)}><Pencil className="size-4" /></Button>
+                <Button isAdmin size="icon" variant="ghost" aria-label="Delete" onClick={() => setDel(b)}><Trash2 className="size-4 text-red-600" /></Button>
               </span>
             ) },
           ]}
@@ -81,7 +85,7 @@ export default function BannersView() {
       </Card>
       <BannerForm open={formOpen} onOpenChange={setFormOpen} banner={editing} />
       <AlertDialogText
-        mode="normal"
+        isAdmin
         open={!!del}
         onOpenChange={(open) => !open && setDel(null)}
         title="Delete banner"

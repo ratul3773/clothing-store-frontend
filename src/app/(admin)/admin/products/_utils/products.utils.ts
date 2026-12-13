@@ -1,4 +1,4 @@
-import type { Tone } from "@/components/cms/ui";
+import type { Tone } from "@/components/ui/badge";
 import type {
   AdminProduct,
   AdminVariant,

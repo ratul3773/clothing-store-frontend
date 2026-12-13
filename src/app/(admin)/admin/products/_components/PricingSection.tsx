@@ -3,7 +3,8 @@ import { useWatch } from "react-hook-form";
 
 import type { UseFormReturn } from "react-hook-form";
 
-import { Card, CardHeader } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
 import { bdt } from "@/lib/utils";
 
 import { FormField } from "@/components/common/form-field";

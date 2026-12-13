@@ -2,7 +2,7 @@
 
 import { useSearchParams } from '@/lib/nav'
 import { useCms } from '@/lib/useCms'
-import { PageHeader } from '@/components/cms/ui'
+import PageHeader from "@/components/cms/page-header";
 import { cn } from '@/lib/utils'
 import CouponsTab from './CouponsTab'
 import CombosTab from './CombosTab'

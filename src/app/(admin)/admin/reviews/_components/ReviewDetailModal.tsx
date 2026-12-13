@@ -1,14 +1,14 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Pencil, Reply, Save, Trash2 } from "lucide-react";
 import Image from "next/image";
-import Modal from "@/components/cms/Modal";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import Dialog from "@/components/ui/dialog";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 import { FormField } from "@/components/common/form-field";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { storageUrl } from "@/lib/image";
 import { replySchema } from "../_schemas/reply.schema";
@@ -25,7 +25,7 @@ export default function ReviewDetailModal({ admin }: Props) {
   const review = admin.detail.data;
 
   return (
-    <Modal
+    <Dialog isAdmin
       open={open}
       onOpenChange={(next) => !next && admin.setSelectedId(null)}
       size="lg"
@@ -46,7 +46,7 @@ export default function ReviewDetailModal({ admin }: Props) {
       ) : (
         <p className="text-sm text-muted-foreground">Review not found.</p>
       )}
-    </Modal>
+    </Dialog>
   );
 }
 
@@ -86,12 +86,12 @@ function Detail({ admin }: Props) {
         <span className="text-base tracking-wide text-amber-500">
           {stars(review.rating)}
         </span>
-        <Badge variant={tone[review.status]}>{review.status}</Badge>
+        <Badge tone={tone[review.status]}>{review.status}</Badge>
         {review.purchasedSize && (
-          <Badge variant="outline">Size: {review.purchasedSize}</Badge>
+          <Badge tone="gray">Size: {review.purchasedSize}</Badge>
         )}
         {review.isVerifiedPurchase && (
-          <Badge variant="info">Verified purchase</Badge>
+          <Badge tone="blue">Verified purchase</Badge>
         )}
       </div>
 
@@ -137,7 +137,7 @@ function Detail({ admin }: Props) {
       )}
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-        <CmsButton
+        <Button isAdmin
           variant={review.status === "PUBLISHED" ? "outline" : "default"}
           disabled={admin.statusLoading}
           onClick={() => setConfirmStatus(nextStatus)}
@@ -153,7 +153,7 @@ function Detail({ admin }: Props) {
               Restore review
             </>
           )}
-        </CmsButton>
+        </Button>
       </div>
 
       <div className="border-t border-border pt-4">
@@ -165,15 +165,15 @@ function Detail({ admin }: Props) {
             </p>
             <p className="mt-1 whitespace-pre-wrap">{review.reply.body}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <CmsButton
+              <Button isAdmin
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={startEditReply}
               >
                 <Pencil className="size-4" /> Edit
-              </CmsButton>
-              <CmsButton
+              </Button>
+              <Button isAdmin
                 type="button"
                 variant="destructive"
                 size="sm"
@@ -189,7 +189,7 @@ function Detail({ admin }: Props) {
                     <Trash2 className="size-4" /> Delete reply
                   </>
                 )}
-              </CmsButton>
+              </Button>
             </div>
           </div>
         ) : (
@@ -206,7 +206,7 @@ function Detail({ admin }: Props) {
             />
             <div className="flex justify-end gap-2">
               {editingReply && (
-                <CmsButton
+                <Button isAdmin
                   type="button"
                   variant="outline"
                   onClick={() => {
@@ -215,9 +215,9 @@ function Detail({ admin }: Props) {
                   }}
                 >
                   Cancel
-                </CmsButton>
+                </Button>
               )}
-              <CmsButton
+              <Button isAdmin
                 type="submit"
                 variant="default"
                 disabled={admin.replyLoading || admin.updateReplyLoading}
@@ -241,14 +241,14 @@ function Detail({ admin }: Props) {
                     <Reply className="size-3.5" /> Post reply
                   </>
                 )}
-              </CmsButton>
+              </Button>
             </div>
           </form>
         )}
       </div>
 
       <AlertDialogText
-        mode="normal"
+        isAdmin
         open={!!confirmStatus}
         onOpenChange={(open) => !open && setConfirmStatus(null)}
         title={
@@ -269,7 +269,7 @@ function Detail({ admin }: Props) {
       />
 
       <AlertDialogText
-        mode="normal"
+        isAdmin
         open={confirmDeleteReply}
         onOpenChange={setConfirmDeleteReply}
         title="Delete this reply?"
@@ -285,3 +285,5 @@ function Detail({ admin }: Props) {
     </div>
   );
 }
+
+

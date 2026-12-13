@@ -1,9 +1,9 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useOfferDialog, { type Props } from "../_hooks/useOfferDialog";
 
-import Modal from "@/components/cms/Modal";
+import Dialog from "@/components/ui/dialog";
 
 import { bdt } from "@/lib/utils";
 
@@ -26,15 +26,15 @@ export default function OfferDialog({
   });
 
   return (
-    <Modal
+    <Dialog isAdmin
       open={open}
       onOpenChange={onOpenChange}
       title={offer ? "Edit offer" : "Add offer"}
       description={`Regular price is ${bdt(regularPrice)}. Offer price must be lower.`}
       footer={
         <>
-          <CmsButton variant="outline" onClick={() => onOpenChange(false)}>Cancel</CmsButton>
-          <CmsButton
+          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button isAdmin
             type="submit"
             form="offer-form"
             variant="default"
@@ -47,7 +47,7 @@ export default function OfferDialog({
             {createState.isLoading || updateState.isLoading
               ? <><FadeArc className="size-3.5" /> Saving…</>
               : "Save offer"}
-          </CmsButton>
+          </Button>
         </>
       }
     >
@@ -73,6 +73,6 @@ export default function OfferDialog({
           label="Active"
           description="Inactive offers stay on the product but do not affect the price." />
       </form>
-    </Modal>
+    </Dialog>
   );
 }

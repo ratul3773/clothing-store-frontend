@@ -1,12 +1,13 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useCombosTab from "../_hooks/useCombosTab";
 
 import DataTable from "@/components/cms/DataTable";
-import Modal from "@/components/cms/Modal";
+import Dialog from "@/components/ui/dialog";
 import TableSkeleton from "@/components/cms/TableSkeleton";
-import { Card, Empty } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import Empty from "@/components/cms/empty";
 import Pagination from "@/components/common/Pagination";
 import { comboDiscountLabel } from "@/lib/combo-pricing";
 import { bdt } from "@/lib/utils";
@@ -41,12 +42,12 @@ export default function CombosTab() {
       <Card>
         <div className="flex items-center justify-between gap-3 border-b border-border p-3">
           <span className="text-sm">{ComboData?.meta?.total ?? 0} combos</span>
-          <Modal
+          <Dialog isAdmin
             open={open}
             onOpenChange={changeOpen}
             size="xl"
             trigger={
-              <CmsButton
+              <Button isAdmin
                 variant="default"
                 onClick={() => {
                   setEditing(null);
@@ -54,7 +55,7 @@ export default function CombosTab() {
                 }}
               >
                 <Plus className="size-4" /> New combo
-              </CmsButton>
+              </Button>
             }
             title={
               replacement
@@ -71,7 +72,7 @@ export default function CombosTab() {
               onPendingChange={setSaving}
               onReplacement={() => setReplacement(true)}
             />
-          </Modal>
+          </Dialog>
         </div>
         <p className="p-3 text-xs text-muted-foreground">
           Schedules are shown in Asia/Dhaka. Active status alone does not
@@ -80,7 +81,7 @@ export default function CombosTab() {
         {error ? (
           <div role="alert" className="p-4">
             <p>{apiErrorMessage(error)}</p>
-            <CmsButton variant="outline" onClick={() => refetch()}>Retry combos</CmsButton>
+            <Button isAdmin variant="outline" onClick={() => refetch()}>Retry combos</Button>
           </div>
         ) : isFetching ? (
           <TableSkeleton columns={8} />
@@ -168,13 +169,13 @@ export default function CombosTab() {
                     className="flex gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <CmsButton variant="outline" onClick={() => edit(c)}>Edit</CmsButton>
-                    <CmsButton variant="outline"
+                    <Button isAdmin variant="outline" onClick={() => edit(c)}>Edit</Button>
+                    <Button isAdmin variant="outline"
                       disabled={updating.isLoading}
                       onClick={() => void toggle(c)}
                     >
                       {c.isActive ? "Deactivate" : "Activate"}
-                    </CmsButton>
+                    </Button>
                   </div>
                 ),
               },
@@ -184,7 +185,7 @@ export default function CombosTab() {
       </Card>
       {ComboData?.meta && (
         <Pagination
-          mode="normal"
+          isAdmin
           paginationInfo={ComboData.meta}
           onPageChange={setPage}
           onItemsPerPageChange={(value) => {
@@ -197,3 +198,4 @@ export default function CombosTab() {
     </>
   );
 }
+

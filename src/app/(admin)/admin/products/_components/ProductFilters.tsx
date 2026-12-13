@@ -1,11 +1,13 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useProductFilters, { type Props } from "../_hooks/useProductFilters";
 
 import { Search } from "lucide-react";
 
-import { Input, Select, Toolbar } from "@/components/cms/ui";
+import { Input } from "@/components/ui/input";
+import Select from "@/components/ui/select";
+import Toolbar from "@/components/cms/toolbar";
 
 import { SORT_OPTIONS, STATUS_OPTIONS } from "../_constants/products.constants";
 import {
@@ -20,7 +22,7 @@ export default function ProductFilters({ value, onChange }: Props) {
     <Toolbar>
       <div className="relative min-w-52 flex-1">
         <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
-        <Input
+        <Input isAdmin
           className="pl-8"
           placeholder="Search name, code, or slug"
           value={value.q}
@@ -32,66 +34,62 @@ export default function ProductFilters({ value, onChange }: Props) {
       <Select
         className="w-auto min-w-40"
         value={value.categoryId}
-        onChange={(event) => set({ categoryId: event.target.value })}
-        aria-label="Filter by category"
-      >
-        <option value="">All categories</option>
-        {rows.map((category) => (
-          <option key={category.id} value={category.id}>
-            {"— ".repeat(category.depth)}
-            {category.name}
-          </option>
-        ))}
-      </Select>
+        onChange={(categoryId) => set({ categoryId })}
+        label="Filter by category"
+        isAdmin
+        options={[
+          { value: "", label: "All categories" },
+          ...rows.map((category) => ({
+            value: category.id,
+            label: `${"— ".repeat(category.depth)}${category.name}`,
+          })),
+        ]}
+      />
 
       <Select
         className="w-auto"
         value={value.status}
-        onChange={(event) =>
-          set({ status: event.target.value as Filters["status"] })
-        }
-        aria-label="Filter by status"
-      >
-        <option value="">All statuses</option>
-        {STATUS_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
+        onChange={(status) => set({ status: status as Filters["status"] })}
+        label="Filter by status"
+        isAdmin
+        options={[
+          { value: "", label: "All statuses" },
+          ...STATUS_OPTIONS.map((option) => ({
+            value: option.value,
+            label: option.label,
+          })),
+        ]}
+      />
 
       <Select
         className="w-auto"
         value={value.inStock}
-        onChange={(event) =>
-          set({ inStock: event.target.value as Filters["inStock"] })
-        }
-        aria-label="Filter by stock"
-      >
-        <option value="">Any stock</option>
-        <option value="true">In stock</option>
-        <option value="false">Out of stock</option>
-      </Select>
+        onChange={(inStock) => set({ inStock: inStock as Filters["inStock"] })}
+        label="Filter by stock"
+        isAdmin
+        options={[
+          { value: "", label: "Any stock" },
+          { value: "true", label: "In stock" },
+          { value: "false", label: "Out of stock" },
+        ]}
+      />
 
       <Select
         className="w-auto"
         value={value.sort}
-        onChange={(event) =>
-          set({ sort: event.target.value as Filters["sort"] })
-        }
-        aria-label="Sort products"
-      >
-        {SORT_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </Select>
+        onChange={(sort) => set({ sort: sort as Filters["sort"] })}
+        label="Sort products"
+        isAdmin
+        options={SORT_OPTIONS.map((option) => ({
+          value: option.value,
+          label: option.label,
+        }))}
+      />
 
       {dirty && (
-        <CmsButton variant="ghost" onClick={() => onChange(defaultProductFilters)}>
+        <Button isAdmin variant="ghost" onClick={() => onChange(defaultProductFilters)}>
           Reset
-        </CmsButton>
+        </Button>
       )}
     </Toolbar>
   );

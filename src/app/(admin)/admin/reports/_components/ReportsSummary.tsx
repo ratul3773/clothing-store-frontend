@@ -1,4 +1,4 @@
-import { StatCard } from '@/components/cms/ui'
+import StatCard from "@/components/cms/stat-card";
 import { bdt } from '@/lib/utils'
 import type { Summary } from '@/app/(admin)/admin/reports/_types/reports.types'
 

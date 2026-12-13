@@ -16,7 +16,7 @@ import {
 import ComboConflictNotice from "./ComboConflictNotice";
 import ComboItemsList from "./ComboItemsList";
 import ComboPricingSummary from "./ComboPricingSummary";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { FadeArc } from "@/components/animation/fade-arc";
 
 export default function ComboEditor(props: ComboEditorProps) {
@@ -138,17 +138,17 @@ export default function ComboEditor(props: ComboEditorProps) {
         <ComboItemsList form={form} busy={busy} />
       </fieldset>
       <div className="sticky -bottom-4 -mx-5 -mb-4 mt-4 flex justify-end gap-2 border-t border-border bg-card px-5 py-3">
-        <CmsButton disabled={busy} onClick={() => props.onOpenChange(false)}>
+        <Button isAdmin disabled={busy} onClick={() => props.onOpenChange(false)}>
           Cancel
-        </CmsButton>
-        <CmsButton
+        </Button>
+        <Button isAdmin
           type="submit"
           disabled={
             busy || (!!baseline && !replacement && !form.formState.isDirty)
           }
         >
           {busy ? <><FadeArc className="size-3.5"/>Saving...</> : replacement ? "Save replacement" : "Save combo"}
-        </CmsButton>
+        </Button>
       </div>
     </form>
   );

@@ -1,12 +1,12 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useProductStatusActions from "../_hooks/useProductStatusActions";
 
 import { Archive, RotateCcw, Send, Trash2, Undo2 } from "lucide-react";
 
 
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 import type { AdminProduct } from "@/redux/apis/types/product.types";
 import { FadeArc } from "@/components/animation/fade-arc";
 
@@ -41,7 +41,7 @@ export default function ProductStatusActions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {product.status === "DRAFT" && (
-        <CmsButton
+        <Button isAdmin
           size={size}
           variant="default"
           disabled={busy}
@@ -50,11 +50,11 @@ export default function ProductStatusActions({
           }
         >
           {isPublishing ? <><FadeArc className="size-3.5" /> Publishing…</> : <><Send className="size-3.5" /> Publish</>}
-        </CmsButton>
+        </Button>
       )}
 
       {product.status === "ACTIVE" && (
-        <CmsButton variant="outline"
+        <Button isAdmin variant="outline"
           size={size}
           disabled={busy}
           onClick={() =>
@@ -65,11 +65,11 @@ export default function ProductStatusActions({
           }
         >
           {isUnpublishing ? <><FadeArc className="size-3.5" /> Unpublishing…</> : <><Undo2 className="size-3.5" /> Unpublish</>}
-        </CmsButton>
+        </Button>
       )}
 
       {product.status === "ARCHIVED" ? (
-        <CmsButton variant="outline"
+        <Button isAdmin variant="outline"
           size={size}
           disabled={busy}
           onClick={() =>
@@ -80,9 +80,9 @@ export default function ProductStatusActions({
           }
         >
           {isRestoring ? <><FadeArc className="size-3.5" /> Restoring…</> : <><RotateCcw className="size-3.5" /> Restore</>}
-        </CmsButton>
+        </Button>
       ) : (
-        <CmsButton variant="outline"
+        <Button isAdmin variant="outline"
           size={size}
           disabled={busy}
           onClick={() =>
@@ -90,20 +90,20 @@ export default function ProductStatusActions({
           }
         >
           { isArchiving ? <><FadeArc className="size-3.5" /> Archiving…</> : <><Archive className="size-3.5" /> Archive</> }
-        </CmsButton>
+        </Button>
       )}
 
       {product.status === "DRAFT" && (
         <>
-          <CmsButton
+          <Button isAdmin
             size={size}
             variant="destructive"
             disabled={busy}
             onClick={() => setConfirmDelete(true)}
           >
             <Trash2 className="size-3.5" /> Delete
-          </CmsButton>
-          <AlertDialogText
+          </Button>
+          <AlertDialogText isAdmin
             open={confirmDelete}
             onOpenChange={setConfirmDelete}
             actionType="delete"

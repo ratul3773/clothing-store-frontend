@@ -1,9 +1,9 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useProductEditor from "../_hooks/useProductEditor";
 
-import { Empty } from "@/components/cms/ui";
+import Empty from "@/components/cms/empty";
 import { apiErrorMessage } from "@/redux/api.utils";
 
 import ProductCreateForm from "./ProductCreateForm";
@@ -32,10 +32,10 @@ function ProductEditor({ productId }: { productId: string }) {
         )}
         action={
           <div className="flex gap-2">
-            <CmsButton variant="outline" onClick={() => go("/admin/products")}>Back to products</CmsButton>
-            <CmsButton variant="default" onClick={() => void refetch()}>
+            <Button isAdmin variant="outline" onClick={() => go("/admin/products")}>Back to products</Button>
+            <Button isAdmin variant="default" onClick={() => void refetch()}>
               Try again
-            </CmsButton>
+            </Button>
           </div>
         }
       />

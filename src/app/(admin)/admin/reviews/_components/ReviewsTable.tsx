@@ -2,8 +2,10 @@
 
 import { Search } from "lucide-react";
 import DataTable from "@/components/cms/DataTable";
-import { Card, PageHeader, Toolbar } from "@/components/cms/ui";
-import { Pick } from "@/components/ui/controls";
+import Card from "@/components/cms/card";
+import PageHeader from "@/components/cms/page-header";
+import Toolbar from "@/components/cms/toolbar";
+import Select from "@/components/ui/select";
 import Pagination from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
 import { apiErrorMessage } from "@/redux/api.utils";
@@ -37,19 +39,17 @@ export default function ReviewsTable() {
         <Toolbar>
           <div className="flex w-full items-center gap-2 max-w-md">
             <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
-            <Input
+            <Input isAdmin
               className="pl-8"
-              isAdmin
               placeholder="Search author, title, body"
               value={admin.filters.q}
               onChange={(e) => admin.setFilter("q", e.target.value)}
             />
           </div>
-          <Pick
+          <Select isAdmin
             value={admin.filters.rating}
             onChange={(value) => admin.setFilter("rating", value)}
             label="Rating"
-            isAdmin
             options={[
               { value: "", label: "Any rating" },
               ...[5, 4, 3, 2, 1].map((n) => ({
@@ -58,13 +58,12 @@ export default function ReviewsTable() {
               })),
             ]}
           />
-          <Pick
+          <Select isAdmin
             value={admin.filters.status}
             onChange={(value) =>
               admin.setFilter("status", value as typeof admin.filters.status)
             }
             label="Status"
-            isAdmin
             options={[
               { value: "", label: "Any status" },
               { value: "PUBLISHED", label: "Published" },
@@ -81,6 +80,7 @@ export default function ReviewsTable() {
               {apiErrorMessage(admin.query.error)}
             </p>
             <Button
+              isAdmin
               variant="outline"
               size="sm"
               onClick={() => void admin.query.refetch()}
@@ -119,7 +119,7 @@ export default function ReviewsTable() {
               {
                 key: "status",
                 header: "Status",
-                cell: (r) => <Badge variant={tone[r.status]}>{r.status}</Badge>,
+                cell: (r) => <Badge tone={tone[r.status]}>{r.status}</Badge>,
               },
               {
                 key: "reply",
@@ -139,7 +139,7 @@ export default function ReviewsTable() {
 
       {admin.query.currentData?.meta && (
         <Pagination
-          mode="normal"
+          isAdmin
           paginationInfo={admin.query.currentData.meta}
           onPageChange={admin.setPage}
           onItemsPerPageChange={admin.setLimit}
@@ -151,3 +151,6 @@ export default function ReviewsTable() {
     </>
   );
 }
+
+
+

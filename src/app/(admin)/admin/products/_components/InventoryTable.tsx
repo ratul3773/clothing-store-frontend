@@ -1,12 +1,13 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import Image from 'next/image'
 import { useState } from "react";
 import { Plus } from "lucide-react";
 
 import DataTable, { type Column } from "@/components/cms/DataTable";
-import { Badge, Empty } from "@/components/cms/ui";
+import { Badge } from "@/components/ui/badge";
+import Empty from "@/components/cms/empty";
 import type { PageMeta } from "@/redux/api.utils";
 import type { AdminProduct, AdminVariant } from "@/redux/apis/types/product.types";
 
@@ -123,9 +124,9 @@ export default function InventoryTable({
       header: "",
       align: "right",
       cell: (row) => (
-        <CmsButton variant="outline" size="sm" onClick={() => setSelected(row)}>
+        <Button isAdmin variant="outline" size="sm" onClick={() => setSelected(row)}>
           <Plus className="size-3.5" /> Adjust
-        </CmsButton>
+        </Button>
       ),
     },
   ];

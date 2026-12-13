@@ -4,7 +4,8 @@ import useBasicSection from "../_hooks/useBasicSection";
 
 import type { UseFormReturn } from "react-hook-form";
 
-import { Card, CardHeader } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
 
 import { FormField } from "@/components/common/form-field";
 import type { ProductCoreFormValues } from "../_schemas/product.schema";

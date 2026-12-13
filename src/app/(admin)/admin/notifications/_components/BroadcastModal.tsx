@@ -6,9 +6,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { FadeArc } from "@/components/animation/fade-arc";
-import Modal from "@/components/cms/Modal";
+import Dialog from "@/components/ui/dialog";
 import { FormField } from "@/components/common/form-field";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { apiErrorMessage } from "@/redux/api.utils";
 import { useSendNotificationBroadcastMutation } from "@/redux/apis/notification.api";
 import { Send } from "lucide-react";
@@ -73,7 +73,7 @@ export default function BroadcastModal({ open, onOpenChange }: Props) {
   });
 
   return (
-    <Modal
+    <Dialog isAdmin
       open={open}
       onOpenChange={handleOpenChange}
       title="Send customer notification"
@@ -82,14 +82,14 @@ export default function BroadcastModal({ open, onOpenChange }: Props) {
       setErrorMsg={setErrorMsg}
       footer={
         <>
-          <CmsButton
+          <Button isAdmin
             type="button"
             variant="outline"
             onClick={() => handleOpenChange(false)}
           >
             Cancel
-          </CmsButton>
-          <CmsButton
+          </Button>
+          <Button isAdmin
             type="submit"
             form="notification-broadcast-form"
             variant="default"
@@ -102,7 +102,7 @@ export default function BroadcastModal({ open, onOpenChange }: Props) {
             ) : (
               <><Send className="size-3.5" /> Send notification</>
             )}
-          </CmsButton>
+          </Button>
         </>
       }
     >
@@ -151,6 +151,6 @@ export default function BroadcastModal({ open, onOpenChange }: Props) {
           placeholder="/shop or /account?tab=coupons"
         />
       </form>
-    </Modal>
+    </Dialog>
   );
 }
