@@ -13,7 +13,7 @@ import { settings } from "@/data/site";
 import { useCms } from "@/lib/useCms";
 import { useGetCategoriesQuery } from "@/redux/apis/category.api";
 import BrandName from "@/components/common/BrandName";
-import { Tip } from "@/components/ui/controls";
+import Tooltip from "@/components/ui/tooltip";
 import { Button } from "../ui/button";
 import CartButton from "./CartButton";
 import NotificationPanel from "@/components/common/NotificationPanel";
@@ -138,7 +138,7 @@ export default function Header({
               </Button>
             </form>
             <ThemeToggle />
-            <Tip label="Wishlist">
+            <Tooltip label="Wishlist">
               <Link href="/wishlist" aria-label="Wishlist">
                 <Button
                   aria-label="Wishlist"
@@ -154,7 +154,7 @@ export default function Header({
                   )}
                 </Button>
               </Link>
-            </Tip>
+            </Tooltip>
 
             <CartButton />
             {notifications.authenticated && (

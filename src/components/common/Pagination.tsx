@@ -1,6 +1,6 @@
 "use client";
 
-import { Pick } from "../ui/controls";
+import Select from "../ui/select";
 import type { PageMeta } from "@/redux/api.utils";
 import {
   Pagination,
@@ -11,9 +11,10 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "../ui/pagination";
-import { Select } from "../cms/ui";
 
 interface PaginationProps {
+  isAdmin?: boolean;
+  /** @deprecated use isAdmin */
   mode?: "animated" | "normal";
   paginationInfo: PageMeta;
   onPageChange: (page: number) => void;
@@ -78,6 +79,7 @@ function generatePageNumbers(
 }
 
 export default function PaginationComponent({
+  isAdmin: isAdminProp,
   mode = "animated",
   paginationInfo,
   onPageChange,
@@ -91,7 +93,7 @@ export default function PaginationComponent({
   firstLabel = "First",
   lastLabel = "Last",
 }: PaginationProps) {
-  const isAdmin = mode === "normal";
+  const isAdmin = isAdminProp ?? mode === "normal";
   const displayPageNumbers = showPageNumbers ?? !isAdmin;
   const {
     page: currentPage,
@@ -130,7 +132,7 @@ export default function PaginationComponent({
         (onItemsPerPageChange ? (
           <div className="flex w-full flex-wrap px-2 items-center justify-start gap-2 text-sm text-gray-700">
             <span>Showing</span>
-              <Pick
+              <Select
                 value={itemsPerPage.toString()}
                 onChange={(value) => handleItemsPerPageChange(Number(value))}
                 options={itemsPerPageOptions.map((option) => ({
@@ -138,7 +140,7 @@ export default function PaginationComponent({
                   label: option.toString(),
                 }))}
                 label="Items per page"
-                isAdmin
+                isAdmin={isAdmin}
               />
             <span className="break-words">
               {showingStart && showingEnd
@@ -160,7 +162,7 @@ export default function PaginationComponent({
             {showFirstLast && (
               <PaginationItem>
                 <PaginationLink
-                  mode={mode}
+                  isAdmin={isAdmin}
                   href="#"
                   onClick={(event) => {
                     event.preventDefault();
@@ -182,7 +184,7 @@ export default function PaginationComponent({
 
             <PaginationItem>
               <PaginationPrevious
-                mode={mode}
+                isAdmin={isAdmin}
                 href="#"
                 onClick={(event) => {
                   event.preventDefault();
@@ -208,7 +210,7 @@ export default function PaginationComponent({
                 ) : (
                   <PaginationItem key={page}>
                     <PaginationLink
-                      mode={mode}
+                      isAdmin={isAdmin}
                       href="#"
                       isActive={page === currentPage}
                       onClick={(event) => {
@@ -235,7 +237,7 @@ export default function PaginationComponent({
 
             <PaginationItem>
               <PaginationNext
-                mode={mode}
+                isAdmin={isAdmin}
                 href="#"
                 onClick={(event) => {
                   event.preventDefault();
@@ -255,7 +257,7 @@ export default function PaginationComponent({
             {showFirstLast && (
               <PaginationItem>
                 <PaginationLink
-                  mode={mode}
+                  isAdmin={isAdmin}
                   href="#"
                   onClick={(event) => {
                     event.preventDefault();
