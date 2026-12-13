@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Bell, BellOff, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { notificationHref } from "@/redux/apis/notification.api";
-import type { useNotifications } from "@/lib/useNotifications";
+import type { useNotifications } from "@/hooks/useNotifications";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { AdminTabsList, Tabs, TabsContent, TabsList } from "../ui/tabs";
@@ -18,6 +18,8 @@ import {
   notificationKind,
 } from "@/lib/notification";
 import { Row } from "./NotificationsList";
+import { Badge } from "../ui/badge";
+import { FadeArc } from "../animation/fade-arc";
 
 type NotificationsApi = ReturnType<typeof useNotifications>;
 type Tab = "all" | "unread";
@@ -41,6 +43,7 @@ export default function NotificationPanel({
     markRead,
     markAllRead,
     isLoading,
+    isMarkingAll,
     error,
     refetch,
   } = api;
@@ -153,23 +156,27 @@ export default function NotificationPanel({
             <p className="text-sm font-semibold tracking-tight">
               Notifications
             </p>
-            {unread > 0 && (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
-                {unread} new
-              </span>
-            )}
+            {unread > 0 && <Badge>{unread} new</Badge>}
           </div>
           <Button
-            isAdmin={variant === "admin"}                                                                      
+            isAdmin={variant === "admin"}
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => void markAllRead()}
-            disabled={!unread}
-            className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+            disabled={!unread || isMarkingAll}
+            className="h-7 gap-1 px-2 text-xs text-foreground disabled:text-muted-foreground"
           >
-            <Check className="size-3.5" aria-hidden="true" />
-            Mark all read
+            {isMarkingAll ? (
+              <>
+                <FadeArc className="size-3.5" /> Marking...
+              </>
+            ) : (
+              <>
+                <Check className="size-3.5" aria-hidden="true" />
+                Mark all read
+              </>
+            )}
           </Button>
         </div>
 
@@ -267,7 +274,7 @@ export default function NotificationPanel({
               <Link
                 href={viewAllHref}
                 onClick={() => setOpen(false)}
-                className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline"
               >
                 View all
               </Link>

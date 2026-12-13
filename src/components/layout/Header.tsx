@@ -17,7 +17,7 @@ import Tooltip from "@/components/ui/tooltip";
 import { Button } from "../ui/button";
 import CartButton from "./CartButton";
 import NotificationPanel from "@/components/common/NotificationPanel";
-import { useNotifications } from "@/lib/useNotifications";
+import { useNotifications } from "@/hooks/useNotifications";
 
 export default function Header({
   profileButton,

@@ -2,19 +2,15 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  BellOff,
-} from "lucide-react";
+import { BellOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { apiErrorMessage } from "@/redux/api.utils";
-import { useNotifications } from "@/lib/useNotifications";
+import { useNotifications } from "@/hooks/useNotifications";
 import Pagination from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { groupOf, KIND_META, Notification, timeAgo } from "@/lib/notification";
-
-
 
 export function NotificationRowsSkeleton({ count = 5 }: { count?: number }) {
   return (
@@ -193,47 +189,5 @@ export function Row({
         />
       )}
     </motion.li>
-  );
-}
-
-export function NotificationsFeed({ limit = 10 }: { limit?: number }) {
-  const [page, setPage] = useState(1);
-  const api = useNotifications(page, limit);
-  if (api.isLoading)
-    return (
-      <div className="space-y-3">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-20 w-full" />
-        ))}
-      </div>
-    );
-  if (api.error)
-    return (
-      <div role="alert" className="space-y-3 rounded-lg border p-5 text-sm">
-        <p>{apiErrorMessage(api.error)}</p>
-        <Button variant="outline" onClick={() => void api.refetch()}>
-          Retry notifications
-        </Button>
-      </div>
-    );
-
-  return (
-    <div>
-      <NotificationList
-        items={api.items}
-        density="comfortable"
-        onOpen={(n) => {
-          if (!n.read) void api.markRead(n.id);
-        }}
-      />
-      {api.meta && api.meta.totalPage > 1 && (
-        <Pagination
-        
-          paginationInfo={api.meta}
-          onPageChange={setPage}
-          itemsLabel="notifications"
-        />
-      )}
-    </div>
   );
 }

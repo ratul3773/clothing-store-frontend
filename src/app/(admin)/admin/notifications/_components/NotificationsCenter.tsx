@@ -12,9 +12,7 @@ import {
   NotificationList,
   NotificationRowsSkeleton,
 } from "@/components/common/NotificationsList";
-import {
-  useNotifications,
-} from "@/lib/useNotifications";
+import { useNotifications } from "@/hooks/useNotifications";
 import { Button } from "@/components/ui/button";
 import { apiErrorMessage } from "@/redux/api.utils";
 import Pagination from "@/components/common/Pagination";
@@ -38,6 +36,7 @@ export default function NotificationsCenter() {
     meta,
     markRead,
     markAllRead,
+    isMarkingAll,
     isLoading,
     error,
     refetch,
@@ -57,18 +56,24 @@ export default function NotificationsCenter() {
         crumbs={["admin", "Notifications"]}
         actions={
           <>
-            <Button isAdmin
+            <Button
+              isAdmin
               variant="outline"
               onClick={() => void markAllRead()}
-              disabled={!unread || isLoading}
+              disabled={!unread || isLoading || isMarkingAll}
             >
-              {isLoading ? (
-                <><FadeArc className="size-3.5" /> Marking...</>
+              {isMarkingAll ? (
+                <>
+                  <FadeArc className="size-3.5" /> Marking...
+                </>
               ) : (
-                <><Check className="size-3.5" /> Mark all read</>
+                <>
+                  <Check className="size-3.5" /> Mark all read
+                </>
               )}
             </Button>
-            <Button isAdmin
+            <Button
+              isAdmin
               variant="default"
               onClick={() => setBroadcastOpen(true)}
             >
@@ -83,7 +88,8 @@ export default function NotificationsCenter() {
             <Toolbar className="justify-between">
               <div className="flex gap-1">
                 {(["all", "unread", "read"] as const).map((s) => (
-                  <Button isAdmin
+                  <Button
+                    isAdmin
                     key={s}
                     type="button"
                     onClick={() => {
@@ -99,7 +105,8 @@ export default function NotificationsCenter() {
               </div>
               <div className="relative w-full sm:w-60">
                 <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
-                <Input isAdmin
+                <Input
+                  isAdmin
                   className="pl-8"
                   placeholder="Search notifications"
                   maxLength={200}
@@ -117,7 +124,11 @@ export default function NotificationsCenter() {
               ) : error ? (
                 <div role="alert" className="space-y-3 p-4 text-sm">
                   <p>{apiErrorMessage(error)}</p>
-                  <Button isAdmin variant="outline" onClick={() => void refetch()}>
+                  <Button
+                    isAdmin
+                    variant="outline"
+                    onClick={() => void refetch()}
+                  >
                     Retry
                   </Button>
                 </div>
@@ -169,7 +180,8 @@ export default function NotificationsCenter() {
               const count =
                 k === "all" ? (metaCounts?.all ?? 0) : (metaCounts?.[k] ?? 0);
               return (
-                <Button isAdmin
+                <Button
+                  isAdmin
                   key={k}
                   type="button"
                   onClick={() => {
@@ -202,4 +214,3 @@ export default function NotificationsCenter() {
     </>
   );
 }
-

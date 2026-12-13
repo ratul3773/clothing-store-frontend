@@ -92,7 +92,7 @@ const adminButtonVariants = cva(
         sm: 'h-7 gap-1 rounded-md px-2.5 text-[0.8rem]',
         md: 'h-8 gap-1.5 px-2.5',
         lg: 'h-9 gap-1.5 px-2.5',
-        icon: 'size-8',
+        icon: 'size-9',
         'icon-xs': 'size-6 rounded-md',
         'icon-sm': 'size-7 rounded-md',
         'icon-lg': 'size-9',

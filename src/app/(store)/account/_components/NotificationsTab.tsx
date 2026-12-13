@@ -7,7 +7,7 @@ import {
   NotificationList,
   NotificationRowsSkeleton,
 } from "@/components/common/NotificationsList";
-import { useNotifications } from "@/lib/useNotifications";
+import { useNotifications } from "@/hooks/useNotifications";
 import Pagination from "@/components/common/Pagination";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,7 +42,9 @@ export default function NotificationsTab() {
       <div className="max-w-3xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex gap-2">
-            {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-9 w-20 rounded-full" />)}
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-9 w-20 rounded-full" />
+            ))}
           </div>
           <Skeleton className="h-9 w-32" />
         </div>
@@ -84,7 +86,12 @@ export default function NotificationsTab() {
               variant={filter === f.value ? "solid" : "ghost"}
             >
               {f.label}
-              <span className={cn("ml-1.5 tabular-nums", filter === f.value ? "text-current" : "text-muted-foreground")}>
+              <span
+                className={cn(
+                  "ml-1.5 tabular-nums",
+                  filter === f.value ? "text-current" : "text-muted-foreground",
+                )}
+              >
                 {countFor(f.value)}
               </span>
             </Button>

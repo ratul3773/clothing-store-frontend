@@ -7,7 +7,7 @@ import { ExternalLink, LogOut, Menu } from "lucide-react";
 import { NAV } from "../_constants/nav.constants";
 import { usePathname } from "next/navigation";
 import NotificationPanel from "@/components/common/NotificationPanel";
-import { useNotifications } from "@/lib/useNotifications";
+import { useNotifications } from "@/hooks/useNotifications";
 import Link from "next/link";
 
 export default function SiteHeader() {
@@ -52,7 +52,8 @@ export default function SiteHeader() {
           <span className="hidden sm:inline">View store</span>
         </Link>
 
-        <Button isAdmin
+        <Button
+          isAdmin
           variant="outline"
           onClick={handleSignOut}
           disabled={isSigningOut}
