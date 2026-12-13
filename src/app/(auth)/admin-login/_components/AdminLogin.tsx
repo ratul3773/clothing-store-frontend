@@ -3,14 +3,14 @@
 import { useState } from 'react'
 import { ArrowRight, Eye, EyeClosed, LockKeyhole, Mail, Store } from 'lucide-react'
 import { settings } from '@/data/site'
-import { Card } from '@/components/cms/ui'
+import Card from "@/components/cms/card";
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { signInSchema, SignInValues } from "@/components/common/auth/auth.schemas";
 import { useLogin } from '@/hooks/useLogin'
 import AlertText from '@/components/common/Alert'
 import { FormField } from '@/components/common/form-field'
-import { CmsButton } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { FadeArc } from '@/components/animation/fade-arc'
 
@@ -72,7 +72,7 @@ export default function AdminLogin() {
                             startIcon={LockKeyhole}
                             isInput
                             endAction={
-                                <CmsButton
+                                <Button isAdmin
                                     type="button"
                                     variant="ghost"
                                     size="icon"
@@ -83,7 +83,7 @@ export default function AdminLogin() {
                                     className="absolute right-2 top-1 size-8"
                                 >
                                     {showPassword ? <EyeClosed /> : <Eye />}
-                                </CmsButton>
+                                </Button>
                             }
                             required
                         />
@@ -97,7 +97,7 @@ export default function AdminLogin() {
                             </Link>
                         </div>
                     </>
-                    <CmsButton
+                    <Button isAdmin
                         type="submit"
                         size="md"
                         className="w-full"
@@ -107,7 +107,7 @@ export default function AdminLogin() {
                             ? <><FadeArc className="size-3.5" /> Signing in...</>
                             : <>Sign in <ArrowRight className=" h-4 w-4" /></>
                         }
-                    </CmsButton>
+                    </Button>
                 </form>
                 <p className="mt-4 rounded bg-muted p-2 text-xs text-muted-foreground">Demo: {settings.admin.email} / {settings.admin.password}</p>
             </Card>
