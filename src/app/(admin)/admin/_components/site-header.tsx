@@ -61,7 +61,7 @@ export default function SiteHeader() {
           onClick={handleSignOut}
           disabled={isSigningOut}
         >
-          <LogOut size={14} />
+          <LogOut className="size-3.5" />
           <span className="hidden sm:inline">Sign out</span>
         </Button>
       </div>
