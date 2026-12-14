@@ -63,15 +63,15 @@ function Select({
         {...aria}
         aria-label={label}
         className={cn(
-          "flex w-fit items-center justify-between gap-1.5 whitespace-nowrap outline-none select-none",
+          "flex h-10 bg-card w-fit items-center justify-between gap-1.5 whitespace-nowrap outline-none select-none",
           "disabled:cursor-not-allowed disabled:opacity-50",
           "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
           "data-placeholder:text-muted-foreground",
           "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
           isAdmin
-            ? "h-8 rounded-md border border-border bg-background px-3 text-[13px] text-foreground shadow-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
-            : "rounded-[3px] border border-foreground/50 bg-card px-4 py-2 text-sm transition-colors hover:border-accent focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30",
+            ? "rounded-md border border-border px-3 text-[13px] text-foreground shadow-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/15"
+            : "rounded-[3px] border border-foreground/50 px-4 py-2 text-sm transition-colors hover:border-accent focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30",
           className,
         )}
       >

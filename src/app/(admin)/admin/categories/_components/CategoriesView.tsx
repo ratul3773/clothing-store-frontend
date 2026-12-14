@@ -50,8 +50,8 @@ export default function CategoriesView() {
 
       <Card>
         <Toolbar>
-          <div className="relative min-w-52 flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
+          <div className="relative w-full max-w-sm">
+            <Search className="pointer-events-none absolute left-2.5 top-3 size-4 text-muted-foreground" />
             <Input
               isAdmin
               className="pl-8"

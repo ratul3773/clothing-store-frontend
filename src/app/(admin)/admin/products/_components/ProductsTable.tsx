@@ -10,7 +10,11 @@ import { bdt } from "@/lib/utils";
 import type { AdminProduct } from "@/redux/apis/types/product.types";
 
 import { PAGE_SIZE, STATUS_TONES } from "../_constants/products.constants";
-import { formatDate, productStockState, statusLabel } from "../_utils/products.utils";
+import {
+  formatDate,
+  productStockState,
+  statusLabel,
+} from "../_utils/products.utils";
 import ProductStatusActions from "./ProductStatusActions";
 import StockBadge from "./StockBadge";
 import Image from "next/image";
@@ -78,7 +82,11 @@ export default function ProductsTable({
       align: "right",
       cell: (product) => (
         <div>
-          <p>{bdt(product.hasOffer ? product.effectivePrice : product.regularPrice)}</p>
+          <p>
+            {bdt(
+              product.hasOffer ? product.effectivePrice : product.regularPrice,
+            )}
+          </p>
           {product.hasOffer && (
             <p className="text-xs text-muted-foreground line-through">
               {bdt(product.regularPrice)}
@@ -97,9 +105,7 @@ export default function ProductsTable({
         ).length;
         return (
           <div className="flex flex-col items-end gap-1">
-            <span className="tabular-nums">
-              {product.totalOnHand} on hand
-            </span>
+            <span className="tabular-nums">{product.totalOnHand} on hand</span>
             <div className="flex items-center gap-1">
               <StockBadge state={productStockState(product)} showOk />
               {low > 0 && <span className="text-[11px]">{low} low</span>}
@@ -126,7 +132,13 @@ export default function ProductsTable({
           className="flex flex-wrap items-center justify-end gap-1"
           onClick={(event) => event.stopPropagation()}
         >
-          <Button isAdmin variant="outline" size="sm" onClick={() => onEdit(product)} aria-label={`Edit ${product.name}`}>
+          <Button
+            isAdmin
+            variant="outline"
+            size="sm"
+            onClick={() => onEdit(product)}
+            aria-label={`Edit ${product.name}`}
+          >
             <Pencil className="size-3.5" /> Edit
           </Button>
           <ProductStatusActions product={product} size="sm" />

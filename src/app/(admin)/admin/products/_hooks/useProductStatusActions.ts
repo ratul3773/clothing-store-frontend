@@ -14,6 +14,10 @@ import { useState } from "react";
 export default function useProductStatusActions() {
   const { toast, toastError } = useStore();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [confirmRestore, setConfirmRestore] = useState(false);
+  const [confirmUnpublish, setConfirmUnpublish] = useState(false);
+  const [confirmPublish, setConfirmPublish] = useState(false);
   const [publish, publishState] = usePublishProductMutation();
   const [unpublish, unpublishState] = useUnpublishProductMutation();
   const [archive, archiveState] = useArchiveProductMutation();
@@ -40,7 +44,15 @@ export default function useProductStatusActions() {
   };
   return {
     confirmDelete,
+    confirmArchive,
+    confirmRestore,
+    confirmUnpublish,
+    confirmPublish,
     setConfirmDelete,
+    setConfirmArchive,
+    setConfirmRestore,
+    setConfirmUnpublish,
+    setConfirmPublish,
     publish,
     unpublish,
     archive,

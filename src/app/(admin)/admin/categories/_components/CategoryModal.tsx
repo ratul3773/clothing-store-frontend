@@ -5,7 +5,7 @@ import useCategoryModalForm, {
   type Props,
 } from "../_hooks/useCategoryModalForm";
 
-import { ImagePlus, Trash2 } from "lucide-react";
+import { ImagePlus, Save, Trash2 } from "lucide-react";
 
 import Dialog from "@/components/ui/dialog";
 
@@ -74,7 +74,7 @@ function CategoryModalContent({ onOpenChange, categories, editing }: Props) {
                 <FadeArc className="size-3.5" /> Saving…
               </>
             ) : (
-              "Save category"
+              <><Save className="size-3.5" />Save category</>
             )}
           </Button>
         </>

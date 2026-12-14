@@ -104,7 +104,7 @@ export default function NotificationsCenter() {
                 ))}
               </div>
               <div className="relative w-full sm:w-60">
-                <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-2.5 top-3 size-4 text-muted-foreground" />
                 <Input
                   isAdmin
                   className="pl-8"

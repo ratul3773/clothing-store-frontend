@@ -45,11 +45,14 @@ export default function SiteHeader() {
         <Link
           href="/"
           target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[13px] hover:bg-muted"
         >
-          <ExternalLink className="size-3.5" />
-          <span className="hidden sm:inline">View store</span>
+          <Button
+            isAdmin
+            variant="outline"
+          >
+            <ExternalLink className="size-3.5" />
+            <span className="hidden sm:inline">View store</span>
+          </Button>
         </Link>
 
         <Button

@@ -19,7 +19,6 @@ import TableSkeleton from "@/components/cms/TableSkeleton";
 import { Badge } from "@/components/ui/badge";
 import { tone } from "../_types/review.types";
 
-
 export default function ReviewsTable() {
   const admin = useAdminReviews();
   const rows = admin.query.currentData?.items ?? [];
@@ -37,16 +36,18 @@ export default function ReviewsTable() {
       />
       <Card>
         <Toolbar>
-          <div className="flex w-full items-center gap-2 max-w-md">
-            <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
-            <Input isAdmin
+          <div className="relative w-full items-center gap-2 max-w-md">
+            <Search className="pointer-events-none absolute left-2.5 top-3 size-4 text-muted-foreground" />
+            <Input
+              isAdmin
               className="pl-8"
               placeholder="Search author, title, body"
               value={admin.filters.q}
               onChange={(e) => admin.setFilter("q", e.target.value)}
             />
           </div>
-          <Select isAdmin
+          <Select
+            isAdmin
             value={admin.filters.rating}
             onChange={(value) => admin.setFilter("rating", value)}
             label="Rating"
@@ -58,7 +59,8 @@ export default function ReviewsTable() {
               })),
             ]}
           />
-          <Select isAdmin
+          <Select
+            isAdmin
             value={admin.filters.status}
             onChange={(value) =>
               admin.setFilter("status", value as typeof admin.filters.status)
@@ -151,6 +153,3 @@ export default function ReviewsTable() {
     </>
   );
 }
-
-
-

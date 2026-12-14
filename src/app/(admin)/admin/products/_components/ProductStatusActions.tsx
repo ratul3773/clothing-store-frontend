@@ -24,9 +24,17 @@ export default function ProductStatusActions({
     confirmDelete,
     setConfirmDelete,
     publish,
+    confirmPublish,
+    setConfirmPublish,
     unpublish,
+    confirmUnpublish,
+    setConfirmUnpublish,
     archive,
+    confirmArchive,
+    setConfirmArchive,
     restore,
+    confirmRestore,
+    setConfirmRestore,
     remove,
     removeState,
     busy,
@@ -38,6 +46,7 @@ export default function ProductStatusActions({
   } = useProductStatusActions();
 
   return (
+    <>
     <div className="flex flex-wrap items-center gap-2">
       {product.status === "DRAFT" && (
         <Button
@@ -46,7 +55,7 @@ export default function ProductStatusActions({
           variant="default"
           disabled={busy}
           onClick={() =>
-            void run(() => publish(product.id).unwrap(), "Product published.")
+            setConfirmPublish(true)
           }
         >
           {isPublishing ? (
@@ -68,10 +77,7 @@ export default function ProductStatusActions({
           size={size}
           disabled={busy}
           onClick={() =>
-            void run(
-              () => unpublish(product.id).unwrap(),
-              "Product moved back to draft.",
-            )
+            setConfirmUnpublish(true)
           }
         >
           {isUnpublishing ? (
@@ -93,10 +99,7 @@ export default function ProductStatusActions({
           size={size}
           disabled={busy}
           onClick={() =>
-            void run(
-              () => restore(product.id).unwrap(),
-              "Product restored as a draft.",
-            )
+            setConfirmRestore(true)
           }
         >
           {isRestoring ? (
@@ -116,7 +119,7 @@ export default function ProductStatusActions({
           size={size}
           disabled={busy}
           onClick={() =>
-            void run(() => archive(product.id).unwrap(), "Product archived.")
+            setConfirmArchive(true)
           }
         >
           {isArchiving ? (
@@ -149,7 +152,7 @@ export default function ProductStatusActions({
             actionType="delete"
             title="Delete this product?"
             description={`"${product.name}" will be permanently deleted. Only drafts without stock history or reservations can be deleted; otherwise archive it instead.`}
-            confirmButtonText="Delete product"
+            confirmButtonText="Delete"
             disabled={removeState.isLoading}
             onConfirm={async () => {
               const ok = await run(
@@ -165,5 +168,82 @@ export default function ProductStatusActions({
         </>
       )}
     </div>
+    <AlertDialogText
+      isAdmin
+      open={confirmPublish}
+      onOpenChange={setConfirmPublish}
+      actionType="confirm"
+      title="Publish this product?"
+      description={`"${product.name}" will be published and made available to customers.`}
+      confirmButtonText="Publish"
+      disabled={isPublishing}
+      onConfirm={async () => {
+        const ok = await run(
+          () => publish(product.id).unwrap(),
+          "Product published.",
+        );
+        if (ok) {
+          setConfirmPublish(false);
+        }
+      }}
+    />
+    <AlertDialogText
+      isAdmin
+      open={confirmUnpublish}
+      onOpenChange={setConfirmUnpublish}
+      actionType="warning"
+      title="Unpublish this product?"
+      description={`"${product.name}" will be moved back to a draft and will not be available to customers.`}
+      confirmButtonText="Unpublish"
+      disabled={isUnpublishing}
+      onConfirm={async () => {
+        const ok = await run(
+          () => unpublish(product.id).unwrap(),
+          "Product moved back to draft.",
+        );
+        if (ok) {
+          setConfirmUnpublish(false);
+        }
+      }}
+    />
+    <AlertDialogText
+      isAdmin
+      open={confirmArchive}
+      onOpenChange={setConfirmArchive}
+      actionType="warning"
+      title="Archive this product?"
+      description={`"${product.name}" will be archived and will not be available to customers.`}
+      confirmButtonText="Archive product"
+      disabled={isArchiving}
+      onConfirm={async () => {
+        const ok = await run(
+          () => archive(product.id).unwrap(),
+          "Product archived.",
+        );
+        if (ok) {
+          setConfirmArchive(false);
+        }
+      }}
+    />
+    <AlertDialogText
+      isAdmin
+      open={confirmRestore}
+      onOpenChange={setConfirmRestore}
+      actionType="confirm"
+      title="Restore this product?"
+      description={`"${product.name}" will be restored and made available to customers.`}
+      confirmButtonText="Restore"
+      disabled={isRestoring}
+      onConfirm={async () => {
+        const ok = await run(
+          () => restore(product.id).unwrap(),
+          "Product restored.",
+        );
+        if (ok) {
+          setConfirmRestore(false);
+        }
+      }}
+    />
+    </>
   );
 }

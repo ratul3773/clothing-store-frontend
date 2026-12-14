@@ -15,6 +15,7 @@ import {
 } from "@/lib/order-rules";
 import type { OrderQuery } from "@/redux/apis/types/order.types";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 const date = z.union([z.literal(""), z.iso.date()]);
 
@@ -96,10 +97,7 @@ export default function OrdersFilters({
         </div>
 
         {activeFilterCount > 0 && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
-            <span className="size-1.5 rounded-full bg-primary" />
-            {activeFilterCount} selected
-          </span>
+          <Badge variant="outline">{activeFilterCount} selected</Badge>
         )}
       </div>
 
@@ -115,6 +113,7 @@ export default function OrdersFilters({
               form={form}
               id="orders-search"
               name="q"
+              startIcon={Search}
               label="Search orders"
               placeholder="Order number, customer or phone"
               isInput
@@ -186,12 +185,21 @@ export default function OrdersFilters({
 
           {/* Actions */}
           <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-6 lg:justify-end">
-            <Button isAdmin type="button" variant="outline" onClick={handleClear}>
+            <Button
+              isAdmin
+              type="button"
+              variant="outline"
+              onClick={handleClear}
+            >
               <RotateCcw className="size-3.5" />
               Reset
             </Button>
 
-            <Button isAdmin type="submit">
+            <Button
+              isAdmin
+              type="submit"
+              disabled={form.formState.isSubmitting}
+            >
               <Filter className="size-3.5" />
               Apply filters
             </Button>

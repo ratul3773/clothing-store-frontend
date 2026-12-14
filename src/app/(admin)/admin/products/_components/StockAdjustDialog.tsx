@@ -5,7 +5,7 @@ import useStockAdjustDialog, {
   type Props,
 } from "../_hooks/useStockAdjustDialog";
 
-import { Boxes, History } from "lucide-react";
+import { Ad, Boxes, History } from "lucide-react";
 
 import Dialog from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -18,12 +18,28 @@ import { FormField } from "@/components/common/form-field";
 import { STOCK_TYPE_OPTIONS } from "../_constants/products.constants";
 import { formatDate, variantName } from "../_utils/products.utils";
 import { FadeArc } from "@/components/animation/fade-arc";
+import { AdminTabsList, Tabs, TabsContent } from "@/components/ui/tabs";
 
 export default function StockAdjustDialog(props: Props) {
   return props.open ? (
     <StockAdjustDialogContent key={props.variant.id} {...props} />
   ) : null;
 }
+
+const tabs = [
+  {
+    value: "adjust",
+    label: "Adjust",
+    icon: <Boxes className="size-3.5" />,
+  },
+  {
+    value: "history",
+    label: "History",
+    icon: <History className="size-3.5" />,
+  },
+];
+
+type Tab = "adjust" | "history";
 
 function StockAdjustDialogContent({
   productId,
@@ -96,25 +112,16 @@ function StockAdjustDialogContent({
         <Stat label="Low at" value={variant.lowStockThreshold} />
       </div>
 
-      <div className="mb-4 flex gap-1 rounded-md border border-border p-1">
-        <TabButton
-          active={tab === "adjust"}
-          onClick={() => setTab("adjust")}
-          icon={<Boxes className="size-3.5" />}
-        >
-          Adjust
-        </TabButton>
-        <TabButton
-          active={tab === "history"}
-          onClick={() => setTab("history")}
-          icon={<History className="size-3.5" />}
-        >
-          History
-        </TabButton>
-      </div>
-
-      {tab === "adjust" ? (
-        <form id="stock-adjust-form" onSubmit={onSubmit} className="space-y-4">
+      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
+        <AdminTabsList
+          items={tabs}
+          value={tab}
+          layoutId="products-tabs"
+          className="mb-4 h-auto w-auto justify-start gap-0 border-b border-border p-0"
+          triggerClassName="py-1"
+        />
+        <TabsContent value="adjust" className="flex flex-col gap-4">
+          <form id="stock-adjust-form" onSubmit={onSubmit} className="space-y-4">
           <FormField
             isAdmin
             isSelect
@@ -168,8 +175,8 @@ function StockAdjustDialogContent({
             placeholder="Optional reason or reference"
           />
         </form>
-      ) : (
-        <div>
+        </TabsContent>
+        <TabsContent value="history" className="flex flex-col gap-4">
           {historyLoading && !history ? (
             <div className="py-5 text-center">
               <Swirling className="size-12 text-primary mx-auto mb-1" />
@@ -260,8 +267,8 @@ function StockAdjustDialogContent({
               </div>
             </div>
           )}
-        </div>
-      )}
+        </TabsContent>
+      </Tabs>
     </Dialog>
   );
 }
