@@ -1,10 +1,13 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { AlertTriangle, Pencil, Save } from "lucide-react";
 import { useState } from "react";
 
-import { Badge, Card, CardHeader, PageHeader } from "@/components/cms/ui";
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
+import PageHeader from "@/components/cms/page-header";
 import type { AdminProduct } from "@/redux/apis/types/product.types";
 
 import { STATUS_TONES } from "../_constants/products.constants";
@@ -55,14 +58,14 @@ export default function ProductEditForm({ product, reload }: Props) {
         crumbs={["Catalog", "Products", product.name]}
         actions={
           <>
-            <CmsButton variant="outline" onClick={() => go("/admin/products")}>Back</CmsButton>
+            <Button isAdmin variant="outline" onClick={() => go("/admin/products")}>Back</Button>
             {!editable ? (
-              <CmsButton variant="default" onClick={() => setEditable(true)}>
+              <Button isAdmin variant="default" onClick={() => setEditable(true)}>
                 <Pencil className="size-4" /> Edit
-              </CmsButton>
+              </Button>
             ) : (
               <>
-                <CmsButton variant="outline"
+                <Button isAdmin variant="outline"
                   onClick={() => {
                     form.reset(toCoreFormValues(product));
                     setEditable(false);
@@ -70,15 +73,15 @@ export default function ProductEditForm({ product, reload }: Props) {
                   disabled={isSubmitting}
                 >
                   Cancel
-                </CmsButton>
-                <CmsButton
+                </Button>
+                <Button isAdmin
                   type="submit"
                   form="product-edit-form"
                   variant="default"
                   disabled={isSubmitting || !form.formState.isDirty}
                 >
                   {isSubmitting ?<> <FadeArc className="size-4"/>Saving…</>  : <><Save className="size-4" /> Save changes</>}
-                </CmsButton>
+                </Button>
               </>
             )}
             <ProductStatusActions
@@ -103,7 +106,7 @@ export default function ProductEditForm({ product, reload }: Props) {
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
           <AlertTriangle className="size-4 shrink-0" />
           <span className="flex-1">{conflict}</span>
-          <CmsButton variant="outline"
+          <Button isAdmin variant="outline"
             size="sm"
             onClick={async () => {
               try {
@@ -117,10 +120,10 @@ export default function ProductEditForm({ product, reload }: Props) {
             }}
           >
             Reload latest
-          </CmsButton>
-          <CmsButton size="sm" variant="ghost" onClick={() => setConflict(null)}>
+          </Button>
+          <Button isAdmin size="sm" variant="ghost" onClick={() => setConflict(null)}>
             Dismiss
-          </CmsButton>
+          </Button>
         </div>
       )}
 

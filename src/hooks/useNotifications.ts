@@ -10,7 +10,7 @@ import {
 } from "@/redux/apis/notification.api";
 import { notificationHref } from "@/redux/apis/notification.api";
 import type { NotificationListQuery } from "@/redux/apis/notification.api";
-import { notificationKind, Notification } from "./notification";
+import { notificationKind, Notification } from "../lib/notification";
 
 export function useNotifications(
   page = 1,
@@ -26,7 +26,7 @@ export function useNotifications(
     },
   );
   const [markOne] = useMarkNotificationReadMutation();
-  const [markAll] = useMarkAllNotificationsReadMutation();
+  const [markAll,{isLoading: isMarkingAll}] = useMarkAllNotificationsReadMutation();
 
   const markRead = async (id: string) => {
     try {
@@ -61,6 +61,7 @@ export function useNotifications(
       session.isPending ||
       query.isLoading ||
       (query.isFetching && !query.currentData),
+    isMarkingAll,
     error: query.error || session.error,
     refetch: query.refetch,
   };

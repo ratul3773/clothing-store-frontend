@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Menu, MenuItem } from "../ui/controls";
+import Menu from "../ui/dropdown-menu";
 import { ChevronDown, Heart, LayoutDashboard, Settings, ShoppingBag, User } from "lucide-react";
 import { getServerSession } from "@/lib/auth-session";
 import { Button } from "../ui/button";

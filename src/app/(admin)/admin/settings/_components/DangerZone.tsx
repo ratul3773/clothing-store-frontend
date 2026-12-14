@@ -1,4 +1,5 @@
-import { Card, CardHeader } from '@/components/cms/ui'
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
 
 export default function DangerZone() {
   return (

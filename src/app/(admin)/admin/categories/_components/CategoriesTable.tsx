@@ -1,6 +1,6 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useCategoriesTable from "../_hooks/useCategoriesTable";
 
 import { Pencil, Trash2 } from "lucide-react";
@@ -8,8 +8,9 @@ import Image from "next/image";
 
 import DataTable, { type Column } from "@/components/cms/DataTable";
 import TableSkeleton from "@/components/cms/TableSkeleton";
-import { Badge, Empty } from "@/components/cms/ui";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import { Badge } from "@/components/ui/badge";
+import Empty from "@/components/cms/empty";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import type { CategoryRow } from "@/redux/apis/types/category.types";
 
@@ -29,7 +30,8 @@ export default function CategoriesTable({
   onEdit,
   isLoading,
 }: Props) {
-  const { deleteState, target, setTarget, confirmDelete } = useCategoriesTable();
+  const { deleteState, target, setTarget, confirmDelete } =
+    useCategoriesTable();
 
   const columns: Column<CategoryRow>[] = [
     {
@@ -109,10 +111,16 @@ export default function CategoriesTable({
       align: "right",
       cell: (category) => (
         <div className="flex items-center justify-end gap-1">
-          <CmsButton variant="outline" size="sm" onClick={() => onEdit(category)}>
+          <Button
+            isAdmin
+            variant="outline"
+            size="sm"
+            onClick={() => onEdit(category)}
+          >
             <Pencil className="size-3.5" /> Edit
-          </CmsButton>
-          <CmsButton
+          </Button>
+          <Button
+            isAdmin
             size="icon"
             variant="ghost"
             className="size-7 text-red-600"
@@ -120,7 +128,7 @@ export default function CategoriesTable({
             aria-label={`Delete ${category.name}`}
           >
             <Trash2 className="size-3.5" />
-          </CmsButton>
+          </Button>
         </div>
       ),
     },
@@ -140,17 +148,17 @@ export default function CategoriesTable({
             title="No categories yet"
             description="Categories organise products. Create a parent category first, then add children."
             action={
-              <CmsButton variant="default" onClick={onCreate}>
+              <Button isAdmin variant="default" onClick={onCreate}>
                 New category
-              </CmsButton>
+              </Button>
             }
           />
         }
       />
 
       <AlertDialogText
+        isAdmin
         open={!!target}
-        mode="normal"
         onOpenChange={(open) => {
           if (!open) setTarget(null);
         }}

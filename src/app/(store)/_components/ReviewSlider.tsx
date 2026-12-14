@@ -1,9 +1,10 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import { BadgeCheck, CornerDownRight } from "lucide-react";
 import Reveal from "@/components/common/Reveal";
 import StarRating from "@/components/common/StarRating";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useGetFeaturedReviewsQuery } from "@/redux/apis/review.api";
 import { storageUrl } from "@/lib/image";
 
@@ -65,10 +66,41 @@ function ReviewSlide({
   );
 }
 
+function ReviewSliderSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading featured reviews"
+      className="mt-10 overflow-hidden px-5 lg:px-10"
+    >
+      <span className="sr-only">Loading featured reviews…</span>
+      <div className="mx-auto flex max-w-[88rem] gap-4 overflow-hidden">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div
+            key={i}
+            className="flex h-60 w-[22rem] shrink-0 flex-col rounded-[3px] border border-border bg-card/70 p-6"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <Skeleton className="h-4 w-24 rounded-sm" />
+              <Skeleton className="h-3.5 w-16 rounded-sm" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-full rounded-sm" />
+              <Skeleton className="h-4 w-5/6 rounded-sm" />
+              <Skeleton className="h-4 w-2/3 rounded-sm" />
+            </div>
+            <Skeleton className="mt-auto h-3 w-36 rounded-sm" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ReviewSlider() {
-  const { data } = useGetFeaturedReviewsQuery({ limit: 12 });
+  const { data, isLoading } = useGetFeaturedReviewsQuery({ limit: 12 });
   const list = (data ?? []).filter((r) => r.rating >= 4 && (r.body || r.title));
-  if (list.length === 0) return null;
+  const showSkeleton = isLoading || list.length === 0;
   const animate = list.length > 1;
   const track = animate ? [...list, ...list] : list;
 
@@ -81,16 +113,20 @@ export default function ReviewSlider() {
           </h2>
         </Reveal>
       </div>
-      <div className={animate ? "marquee-pause mt-10 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]" : "mt-10 overflow-hidden px-5 lg:px-10"}>
-        <div
-          className={animate ? "marquee-rtl flex w-max gap-4 px-2" : "mx-auto flex max-w-[88rem] flex-wrap gap-4"}
-          style={animate ? { animationDuration: `${Math.max(16, list.length * 3)}s` } : undefined}
-        >
-          {track.map((r, i) => (
-            <ReviewSlide key={`${r.id}-${i}`} review={r} hidden={animate && i >= list.length} />
-          ))}
+      {showSkeleton ? (
+        <ReviewSliderSkeleton />
+      ) : (
+        <div className={animate ? "marquee-pause mt-10 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]" : "mt-10 overflow-hidden px-5 lg:px-10"}>
+          <div
+            className={animate ? "marquee-rtl flex w-max gap-4 px-2" : "mx-auto flex max-w-[88rem] flex-wrap gap-4"}
+            style={animate ? { animationDuration: `${Math.max(16, list.length * 3)}s` } : undefined}
+          >
+            {track.map((r, i) => (
+              <ReviewSlide key={`${r.id}-${i}`} review={r} hidden={animate && i >= list.length} />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

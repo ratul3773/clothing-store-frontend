@@ -1,4 +1,3 @@
-
 Next.js (App Router) + React 19 + Tailwind CSS v4 frontend. Also follow the workspace `../AGENTS.md` when available. Current `next.config.ts` enables `cacheComponents` and `partialPrefetching`; it does not configure static export. Read current configuration and scripts instead of assuming a Figma or static-export deployment.
 
 ## Development Server
@@ -13,7 +12,8 @@ Feature-colocated App Router layout. Route groups: `(store)` (customer pages) an
 - `src/app/globals.css` - Tailwind v4 import, design tokens (`:root` + `@theme inline`), keyframes
 - `src/app/(store)/` - `/` (page.tsx), `shop/`, `p/[slug]/`, `checkout/`, `order/` (`?id=`), `account/`; `src/app/(admin)/admin/` - owner panel
 - Each route folder keeps a thin `page.tsx` plus private folders, created only when they have real content: `_components/`, `_hooks/`, `_utils/`, `_types/`, `_constants/`, and `_schemas/`. Server API access belongs in the existing RTK Query layer, not a parallel route-local fetch layer.
-- `src/components/ui/` - Radix/shadcn-style primitives (button, sheet, tabs, accordion, controls, badge)
+- `src/components/ui/` - One primitive per file: `button.tsx`, `input.tsx`, `textarea.tsx`, `select.tsx`, `checkbox.tsx`, `radio-group.tsx`, `slider.tsx`, `switch.tsx`, `tooltip.tsx`, `dropdown-menu.tsx`, `dialog.tsx`, `sheet.tsx`, `confirm-dialog.tsx`, `badge.tsx`, etc.
+- `src/components/cms/` - Admin-only composites: `card.tsx`, `card-header.tsx`, `page-header.tsx`, `stat-card.tsx`, `toolbar.tsx`, `empty.tsx`, `field.tsx`, `DataTable.tsx`
 - `src/components/common/` - Globally reusable pieces (ProductCard, CartSheet, AuthSheet, FormField, Reveal)
 - `src/components/layout/` - AppShell, Header, NavMenu, Footer, Background, PageTransition (frozen-router curtain wipe)
 - `src/redux/` - Redux store, typed hooks, shared API utilities, and `baseApi`; endpoints live in `apis/`, with feature types in `apis/types/`
@@ -23,6 +23,16 @@ Feature-colocated App Router layout. Route groups: `(store)` (customer pages) an
 - `next.config.ts`, `postcss.config.mjs` - Next.js configuration and Tailwind PostCSS plugin
 
 UI shared by two or more routes goes into `src/components/common`; shared hooks, utilities, and API code belong in their existing shared directories. Do not create a `src/pages` folder (Next would treat it as the Pages Router).
+
+## UI primitives
+
+- Every primitive lives in its own `src/components/ui/<name>.tsx`, exports one function named after the file (`Pick` became `select.tsx` → `Select`), and is a default export.
+- The function takes the data it renders plus `isAdmin`. Storefront is the default; `isAdmin` swaps in flat admin styling. Do not create separate admin/customer components or pass `mode`.
+- Store variants keep their motion (transitions, hover/enter/exit animation). Admin variants must not animate decoration — no transitions, hover motion, or enter/exit animation; loading spinners and skeletons may still animate.
+- Wrap Radix directly from the unified `radix-ui` package. Feature code imports the house primitive, never raw Radix subcomponents.
+- Compound primitives may keep a small named subcomponent set for low-level internals (dialog/sheet/sidebar parts, tabs, accordion). Use the high-level default for normal cases.
+- Admin-only composites belong in individual files under `src/components/cms/`; there is no `cms/ui.tsx` barrel and no `form-controls.tsx`.
+- `Button` also accepts the deprecated `mode="normal"` alias and `CmsButton`; write `<Button isAdmin>` in new code.
 
 # Ponytail, lazy senior dev mode
 
@@ -63,9 +73,9 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 
 - Use React Hook Form for every form, including modal forms. Keep field values, validation errors, dirty state, and submission state in React Hook Form rather than parallel custom state. Use the existing Zod resolver pattern for validation and use `FormField` from `src/components/common/form-field.tsx` for every form, admin or storefront, with the appropriate `isInput`, `isTextArea`, `isSelect`, or `isSwitch` flag and `isAdmin` for admin forms. Do not use `form-controls.tsx`. Do not build form fields from raw inputs when these controls fit. Use `useFieldArray` for dynamic field collections and preserve existing API caching and mutation behavior when refactoring forms.
 - Search `src/components/common`, `src/components/ui`, `src/hooks`, `src/lib`, and `src/redux/api.utils.ts` before implementing shared behavior. Read the component/helper and a compatible caller before using or changing it.
-- Reuse shared `Button`, `Input`, dialogs, `Skeleton`, controls, and pagination instead of creating feature-local equivalents. Use design tokens from `globals.css` and existing formatting helpers such as `bdt` and `cn`.
+- Reuse shared `Button`, `Input`, `Select`, dialogs, `Skeleton`, and pagination instead of creating feature-local equivalents. Use design tokens from `globals.css` and existing formatting helpers such as `bdt` and `cn`.
 - Keep components as default exports and feature code colocated. Do not add duplicate types, wrapper hooks, utilities, or folders when the existing abstraction already supports the requirement.
-- Inspect the actual `Button` API (`mode`, `variant`, `size`, `asChild`) rather than assuming upstream shadcn defaults. Animated buttons use a hover background layer; `asChild` content must preserve the foreground stacking layer. Verify active/hover/focus/disabled states, narrow layouts, and applicable themes after UI changes.
+- Inspect the actual `Button` API (`isAdmin`, `variant`, `size`, `asChild`) rather than assuming upstream shadcn defaults. Animated buttons use a hover background layer; `asChild` content must preserve the foreground stacking layer. Verify active/hover/focus/disabled states, narrow layouts, and applicable themes after UI changes.
 
 ## API data and pagination
 
@@ -94,7 +104,6 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 
 - Use double quotes for strings containing apostrophes, or escape them.
 - Export components as default exports.
-
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Pick } from "@/components/ui/controls";
+import Select from "@/components/ui/select";
 import type { PublicProduct } from "@/redux/apis/types/product.types";
 
 type Combo = Extract<PublicProduct, { type: "COMBO" }>;
@@ -23,7 +23,7 @@ export default function WishlistComboPicker({
           <span>
             {item.product.name} / {item.color.name}
           </span>
-          <Pick
+          <Select
             label={`Size for ${item.product.name} ${item.color.name}`}
             value={selections[item.id] ?? ""}
             disabled={disabled || item.variants.length === 0}

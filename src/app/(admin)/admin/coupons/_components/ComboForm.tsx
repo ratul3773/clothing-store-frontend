@@ -1,6 +1,6 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useComboForm from "../_hooks/useComboForm";
 
 
@@ -18,7 +18,7 @@ export default function ComboForm({ comboId, ...editorProps }: Props) {
     return (
       <div role="alert">
         <p>{apiErrorMessage(error)}</p>
-        <CmsButton variant="outline" onClick={() => void refetch()}>Retry combo</CmsButton>
+        <Button isAdmin variant="outline" onClick={() => void refetch()}>Retry combo</Button>
       </div>
     );
   return <ComboEditor original={data ?? null} {...editorProps} />;

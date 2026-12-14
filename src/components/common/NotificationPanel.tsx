@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Bell, BellOff, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { notificationHref } from "@/redux/apis/notification.api";
-import type { useNotifications } from "@/lib/useNotifications";
+import type { useNotifications } from "@/hooks/useNotifications";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { AdminTabsList, Tabs, TabsContent, TabsList } from "../ui/tabs";
@@ -17,7 +17,9 @@ import {
   Notification,
   notificationKind,
 } from "@/lib/notification";
-import { Row } from "./NotificationsList";
+import { NotificationRowsSkeleton, Row } from "./NotificationsList";
+import { Badge } from "../ui/badge";
+import { FadeArc } from "../animation/fade-arc";
 
 type NotificationsApi = ReturnType<typeof useNotifications>;
 type Tab = "all" | "unread";
@@ -41,6 +43,7 @@ export default function NotificationPanel({
     markRead,
     markAllRead,
     isLoading,
+    isMarkingAll,
     error,
     refetch,
   } = api;
@@ -105,10 +108,10 @@ export default function NotificationPanel({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          isAdmin={variant === "admin"}
           type="button"
           aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
           size="icon"
-          mode={variant === "store" ? "animated" : "normal"}
           variant={variant === "store" ? "outline" : "ghost"}
           className="relative rounded-full border-none"
         >
@@ -153,23 +156,27 @@ export default function NotificationPanel({
             <p className="text-sm font-semibold tracking-tight">
               Notifications
             </p>
-            {unread > 0 && (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
-                {unread} new
-              </span>
-            )}
+            {unread > 0 && <Badge>{unread} new</Badge>}
           </div>
           <Button
-            mode={variant === "store" ? "animated" : "normal"}                                                                           
+            isAdmin={variant === "admin"}
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => void markAllRead()}
-            disabled={!unread}
-            className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
+            disabled={!unread || isMarkingAll}
+            className="h-7 gap-1 px-2 text-xs text-foreground disabled:text-muted-foreground"
           >
-            <Check className="size-3.5" aria-hidden="true" />
-            Mark all read
+            {isMarkingAll ? (
+              <>
+                <FadeArc className="size-3.5" /> Marking...
+              </>
+            ) : (
+              <>
+                <Check className="size-3.5" aria-hidden="true" />
+                Mark all read
+              </>
+            )}
           </Button>
         </div>
 
@@ -192,12 +199,9 @@ export default function NotificationPanel({
             className="mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 data-[state=active]:animate-none"
           >
             {isLoading ? (
-              <p
-                role="status"
-                className="px-4 py-8 text-center text-xs text-muted-foreground"
-              >
-                Loading notifications…
-              </p>
+              <div className="py-1">
+                <NotificationRowsSkeleton count={4} />
+              </div>
             ) : error ? (
               <div
                 role="alert"
@@ -267,7 +271,7 @@ export default function NotificationPanel({
               <Link
                 href={viewAllHref}
                 onClick={() => setOpen(false)}
-                className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="rounded-sm font-medium text-foreground underline-offset-4 hover:underline"
               >
                 View all
               </Link>

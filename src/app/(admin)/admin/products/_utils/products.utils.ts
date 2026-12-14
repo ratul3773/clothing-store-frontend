@@ -1,4 +1,4 @@
-import type { Tone } from "@/components/cms/ui";
+import type { Tone } from "@/components/ui/badge";
 import type {
   AdminProduct,
   AdminVariant,
@@ -82,7 +82,7 @@ export function toCoreFormValues(product: AdminProduct): ProductCoreFormValues {
   return {
     name: product.name,
     code: product.code ?? "",
-    parentCategoryId: product.category.parentId ?? "",
+    parentCategoryId: product.category.parentId ?? product.category.id,
     categoryId: product.category.id,
     regularPrice: String(product.regularPrice),
     description: product.description ?? "",

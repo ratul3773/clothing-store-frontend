@@ -1,11 +1,11 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useImageMetaDialog from "../_hooks/useImageMetaDialog";
 
 import Image from 'next/image';
 
-import Modal from "@/components/cms/Modal";
+import Dialog from "@/components/ui/dialog";
 
 import type {
   ProductColor,
@@ -37,7 +37,7 @@ export default function ImageMetaDialog({
   });
 
   return (
-    <Modal
+    <Dialog isAdmin
       open={open}
       onOpenChange={onOpenChange}
       title="Image details"
@@ -45,15 +45,15 @@ export default function ImageMetaDialog({
       size="md"
       footer={
         <>
-          <CmsButton variant="outline" onClick={() => onOpenChange(false)}>Cancel</CmsButton>
-          <CmsButton
+          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button isAdmin
             type="submit"
             form="image-meta-form"
             variant="default"
             disabled={updateState.isLoading || !form.formState.isDirty}
           >
             {updateState.isLoading ? "Saving…" : "Save details"}
-          </CmsButton>
+          </Button>
         </>
       }
     >
@@ -78,6 +78,6 @@ export default function ImageMetaDialog({
           }))}
           placeholder="No colour" />
       </form>
-    </Modal>
+    </Dialog>
   );
 }

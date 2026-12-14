@@ -8,7 +8,7 @@ export default function ThemeToggle({ admin }: { admin?: boolean }) {
   const { theme, toggle } = useTheme()
   return (
     <Button
-      mode={admin ? 'normal' : 'animated'}
+      isAdmin={admin}
       type="button"
       size="icon"
       variant={admin ? 'ghost' : 'outline'}

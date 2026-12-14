@@ -1,6 +1,6 @@
 "use client";
 
-import { Sheet } from "@/components/ui/sheeet";
+import Sheet from "@/components/ui/sheet";
 import CartContents from "../../app/(store)/cart/_components/CartContents";
 
 export default function CartSheet({ open, count, onOpenChange }: { open: boolean; count: number; onOpenChange: (value: boolean) => void }) {

@@ -5,7 +5,7 @@ import useCheckout from "../_hooks/useCheckout";
 import CheckoutForm from "./CheckoutForm";
 import OrderSummary from "./OrderSummary";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import CheckoutSkeleton from "./CheckoutSkeleton";
 import { useStore } from "@/components/providers/StoreProvider";
 import { FadeArc } from "@/components/animation/fade-arc";
 import CouponBox from "./CouponBox";
@@ -17,7 +17,7 @@ export default function CheckoutView() {
     cart.loading ||
     (!cart.ready && !cart.error && ["guest", "account"].includes(cart.mode))
   )
-    return <Skeleton className="my-12 h-96 w-full" />;
+    return <CheckoutSkeleton />;
   if (!cart.ready)
     return (
       <div className="space-y-4 py-12" role="alert">
@@ -42,7 +42,7 @@ function CheckoutContent({
   const locked =
     checkout.attempt.pending || !!checkout.attempt.attempt || cart.busy;
   if (cart.refreshing && !checkout.attempt.attempt && !checkout.completed)
-    return <Skeleton className="my-12 h-96 w-full" />;
+    return <CheckoutSkeleton />;
   if (checkout.completed)
     return (
       <div className="py-12">

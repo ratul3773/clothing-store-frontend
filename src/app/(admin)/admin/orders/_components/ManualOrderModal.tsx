@@ -2,15 +2,12 @@
 
 import useManualOrderModal from "../_hooks/useManualOrderModal";
 
-import Modal from "@/components/cms/Modal";
+import Dialog from "@/components/ui/dialog";
 import { FormField } from "@/components/common/form-field";
 import OrderReceipt from "@/components/common/OrderReceipt";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  addressFieldLabels,
-  zoneOptions
-} from "@/lib/order-form";
+import { addressFieldLabels, zoneOptions } from "@/lib/order-form";
 import { orderLabel } from "@/lib/order-rules";
 import { apiErrorMessage } from "@/redux/api.utils";
 import ManualOrderLines from "./ManualOrderLines";
@@ -47,7 +44,8 @@ export default function ManualOrderModal({
     onOpenChange,
   });
   return (
-    <Modal
+    <Dialog
+      isAdmin
       open={open}
       onOpenChange={(value) => {
         if (!attempt.pending) onOpenChange(value);
@@ -63,30 +61,36 @@ export default function ManualOrderModal({
       }
       footer={
         <>
-          <CmsButton
+          <Button
+            isAdmin
             variant="outline"
             disabled={attempt.pending}
             onClick={() => onOpenChange(false)}
           >
             Close
-          </CmsButton>
+          </Button>
           {attempt.attempt ? (
-            <CmsButton
+            <Button
+              isAdmin
               disabled={attempt.pending}
               onClick={() => void attempt.submit()}
             >
               {attempt.pending ? "Confirming…" : "Retry original order"}
-            </CmsButton>
+            </Button>
           ) : (
             <>
               {(attempt.conflict || policy.error) && (
-                <CmsButton
+                <Button
+                  isAdmin
                   variant="outline"
-                  disabled={locked} onClick={() => void refreshPrices()}>
+                  disabled={locked}
+                  onClick={() => void refreshPrices()}
+                >
                   Refresh prices and availability
-                </CmsButton>
+                </Button>
               )}
-              <CmsButton
+              <Button
+                isAdmin
                 disabled={
                   locked ||
                   attempt.conflict ||
@@ -96,8 +100,14 @@ export default function ManualOrderModal({
                 }
                 onClick={() => void create()}
               >
-                {attempt.pending ? <><FadeArc className="size-3.5" /> Creating…</> : "Create order"}
-              </CmsButton>
+                {attempt.pending ? (
+                  <>
+                    <FadeArc className="size-3.5" /> Creating…
+                  </>
+                ) : (
+                  "Create order"
+                )}
+              </Button>
             </>
           )}
         </>
@@ -112,6 +122,7 @@ export default function ManualOrderModal({
         <form onSubmit={create} noValidate className="space-y-6">
           <fieldset disabled={locked} className="space-y-5">
             <FormField
+              isAdmin
               form={form}
               id="manual-customer-search"
               name="customerSearch"
@@ -121,12 +132,16 @@ export default function ManualOrderModal({
               disabled={locked}
             />
             {customerQuery.isFetching && (
-              <p role="status">Finding customers…</p>
+              <div role="status" aria-label="Finding customers" className="space-y-1.5">
+                <span className="sr-only">Finding customers…</span>
+                <Skeleton className="h-9 w-full rounded-md" />
+              </div>
             )}
             {customerQuery.error && (
               <p role="alert">{apiErrorMessage(customerQuery.error)}</p>
             )}
             <FormField
+              isAdmin
               form={form}
               id="manual-customer"
               name="customerId"
@@ -215,13 +230,21 @@ export default function ManualOrderModal({
               placeholder="Search catalog — at least 2 characters"
               disabled={locked}
             />
-            {catalogQuery.isFetching && <Skeleton className="h-20" />}
+            {catalogQuery.isFetching && (
+              <div role="status" aria-label="Loading catalog items" className="flex flex-wrap gap-2">
+                <span className="sr-only">Loading catalog items…</span>
+                {Array.from({ length: 4 }, (_, i) => (
+                  <Skeleton key={i} className="h-9 w-36 rounded-md" />
+                ))}
+              </div>
+            )}
             {catalogQuery.error && (
               <p role="alert">{apiErrorMessage(catalogQuery.error)}</p>
             )}
             <div className="flex flex-wrap gap-2">
               {catalogQuery.currentData?.items.map((product) => (
-                <CmsButton
+                <Button
+                  isAdmin
                   key={product.id}
                   disabled={locked || array.fields.length >= 50}
                   onClick={() => {
@@ -238,16 +261,16 @@ export default function ManualOrderModal({
                       selections:
                         product.type === "COMBO"
                           ? product.items.map((item) => ({
-                            comboItemId: item.id,
-                            variantId: "",
-                          }))
+                              comboItemId: item.id,
+                              variantId: "",
+                            }))
                           : [],
                     });
                   }}
                 >
                   Add {product.name}
                   {product.type === "COMBO" ? " (combo)" : ""}
-                </CmsButton>
+                </Button>
               ))}
             </div>
             <ManualOrderLines
@@ -311,6 +334,6 @@ export default function ManualOrderModal({
           )}
         </form>
       )}
-    </Modal>
+    </Dialog>
   );
 }

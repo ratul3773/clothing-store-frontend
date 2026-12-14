@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { useMemo, useState } from 'react'
 import { products } from '@/data/catalog'
 import { bdt } from '@/lib/utils'
-import { Input } from '@/components/cms/ui'
+import { Input } from "@/components/ui/input";
 
 type Props = { selected: string[]; onChange: (ids: string[]) => void; pct: number; conflicts: Record<string, string[]> }
 
@@ -19,7 +19,7 @@ export default function ProductPicker({ selected, onChange, pct, conflicts }: Pr
   return (
     <div className="rounded-md border border-border">
       <div className="flex items-center gap-2 border-b border-border p-2">
-        <Input placeholder="Search products…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input isAdmin placeholder="Search products…" value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="shrink-0 text-xs text-muted-foreground">{selected.length} selected</span>
       </div>
       <ul className="max-h-60 divide-y divide-border overflow-y-auto">

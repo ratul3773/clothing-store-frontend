@@ -7,13 +7,14 @@ import { apiErrorMessage } from "@/redux/api.utils";
 import useCouponsTab from "../_hooks/useCouponsTab";
 import DataTable from "@/components/cms/DataTable";
 import TableSkeleton from "@/components/cms/TableSkeleton";
-import { Card, Empty } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import Empty from "@/components/cms/empty";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import Pagination from "@/components/common/Pagination";
 import CouponForm from "./CouponForm";
 import { Badge } from "@/components/ui/badge";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 import { Pen, Plus } from "lucide-react";
 
 export default function CouponsTab() {
@@ -49,7 +50,8 @@ function Coupons({ owner }: { owner: string }) {
           <span className="text-sm">
             {query.currentData?.meta?.total ?? 0} coupons
           </span>
-          <CmsButton
+          <Button
+            isAdmin
             onClick={() => {
               setEditing(null);
               setOpen(true);
@@ -57,123 +59,123 @@ function Coupons({ owner }: { owner: string }) {
           >
             <Plus className="size-4" />
             New coupon
-          </CmsButton>
+          </Button>
         </div>
         {query.error ? (
           <div role="alert" className="p-4">
             <p>{apiErrorMessage(query.error)}</p>
-            <CmsButton onClick={() => void query.refetch()}>
+            <Button isAdmin onClick={() => void query.refetch()}>
               Retry coupons
-            </CmsButton>
+            </Button>
           </div>
         ) : (
           // <div aria-busy={query.isFetching}>
-            <DataTable
-              rows={coupons}
-              rowKey={(coupon) => coupon.id}
-              onRowClick={edit}
-              isLoading={query.isFetching || query.isLoading}
-              empty={
-                <Empty
-                  title="No coupons"
-                  description="Create a discount code for your customers."
-                />
-              }
-              columns={[
-                {
-                  key: "code",
-                  header: "Code",
-                  cell: (coupon) => <strong>{coupon.code}</strong>,
-                },
-                { key: "discount", header: "Discount", cell: couponLabel },
-                {
-                  key: "minimum",
-                  header: "Minimum spend",
-                  cell: (coupon) => bdt(coupon.minimumSpend),
-                },
-                {
-                  key: "audience",
-                  header: "Audience",
-                  cell: (coupon) =>
-                    coupon.audience === "ALL_CUSTOMERS"
-                      ? "All customers"
-                      : "Selected customers",
-                },
-                {
-                  key: "expiry",
-                  header: "Expires (Dhaka)",
-                  cell: (coupon) => couponDate(coupon.expiresAt),
-                },
-                {
-                  key: "status",
-                  header: "Status",
-                  cell: (coupon) => (
-                    <Badge
-                      variant={
-                        !coupon.isActive ||
-                        Date.parse(coupon.expiresAt) <= Date.now() ||
-                        (coupon.startsAt &&
-                          Date.parse(coupon.startsAt) > Date.now())
-                          ? "destructive"
-                          : "default"
-                      }
+          <DataTable
+            rows={coupons}
+            rowKey={(coupon) => coupon.id}
+            onRowClick={edit}
+            isLoading={query.isFetching || query.isLoading}
+            empty={
+              <Empty
+                title="No coupons"
+                description="Create a discount code for your customers."
+              />
+            }
+            columns={[
+              {
+                key: "code",
+                header: "Code",
+                cell: (coupon) => <strong>{coupon.code}</strong>,
+              },
+              { key: "discount", header: "Discount", cell: couponLabel },
+              {
+                key: "minimum",
+                header: "Minimum spend",
+                cell: (coupon) => bdt(coupon.minimumSpend),
+              },
+              {
+                key: "audience",
+                header: "Audience",
+                cell: (coupon) =>
+                  coupon.audience === "ALL_CUSTOMERS"
+                    ? "All customers"
+                    : "Selected customers",
+              },
+              {
+                key: "expiry",
+                header: "Expires (Dhaka)",
+                cell: (coupon) => couponDate(coupon.expiresAt),
+              },
+              {
+                key: "status",
+                header: "Status",
+                cell: (coupon) => (
+                  <Badge
+                    variant={
+                      !coupon.isActive ||
+                      Date.parse(coupon.expiresAt) <= Date.now() ||
+                      (coupon.startsAt &&
+                        Date.parse(coupon.startsAt) > Date.now())
+                        ? "destructive"
+                        : "default"
+                    }
+                  >
+                    {!coupon.isActive
+                      ? "Inactive"
+                      : Date.parse(coupon.expiresAt) <= Date.now()
+                        ? "Expired"
+                        : coupon.startsAt &&
+                            Date.parse(coupon.startsAt) > Date.now()
+                          ? "Scheduled"
+                          : "Active"}
+                  </Badge>
+                ),
+              },
+              {
+                key: "actions",
+                header: "Actions",
+                cell: (coupon) => (
+                  <span
+                    className="inline-flex gap-1"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <Button
+                      isAdmin
+                      variant="ghost"
+                      aria-label={`Edit ${coupon.code}`}
+                      onClick={() => edit(coupon)}
                     >
-                      {!coupon.isActive
-                        ? "Inactive"
-                        : Date.parse(coupon.expiresAt) <= Date.now()
-                          ? "Expired"
-                          : coupon.startsAt &&
-                              Date.parse(coupon.startsAt) > Date.now()
-                            ? "Scheduled"
-                            : "Active"}
-                    </Badge>
-                  ),
-                },
-                {
-                  key: "actions",
-                  header: "Actions",
-                  cell: (coupon) => (
-                    <span
-                      className="inline-flex gap-1"
-                      onClick={(event) => event.stopPropagation()}
+                      <Pen className="h-4 w-4" />
+                      Edit
+                    </Button>
+                    <Button
+                      isAdmin
+                      variant={coupon.isActive ? "destructive" : "default"}
+                      disabled={updating.isLoading || query.isFetching}
+                      onClick={() => requestToggle(coupon)}
                     >
-                      <CmsButton
-                        variant="ghost"
-                        aria-label={`Edit ${coupon.code}`}
-                        onClick={() => edit(coupon)}
-                      >
-                        <Pen className="h-4 w-4" />
-                        Edit
-                      </CmsButton>
-                      <CmsButton
-                        variant="destructive"
-                        disabled={updating.isLoading || query.isFetching}
-                        onClick={() => requestToggle(coupon)}
-                      >
-                        {coupon.isActive ? "Deactivate" : "Activate"}
-                      </CmsButton>
-                    </span>
-                  ),
-                },
-              ]}
-            />
+                      {coupon.isActive ? "Deactivate" : "Activate"}
+                    </Button>
+                  </span>
+                ),
+              },
+            ]}
+          />
           // </div>
         )}
-        {query.currentData?.meta && (
-          <div className="px-3">
-            <Pagination
-              mode="normal"
-              paginationInfo={query.currentData.meta}
-              onPageChange={setPage}
-              onItemsPerPageChange={(value) => {
-                setLimit(value);
-                setPage(1);
-              }}
-              itemsLabel="coupons"
-            />
-          </div>
-        )}
       </Card>
+      {query.currentData?.meta && (
+        <Pagination
+          isAdmin
+          paginationInfo={query.currentData.meta}
+          onPageChange={setPage}
+          onItemsPerPageChange={(value) => {
+            setLimit(value);
+            setPage(1);
+          }}
+          itemsLabel="coupons"
+        />
+      )}
       <CouponForm
         open={open}
         onOpenChange={setOpen}
@@ -181,7 +183,7 @@ function Coupons({ owner }: { owner: string }) {
         owner={owner}
       />
       <AlertDialogText
-        mode="normal"
+        isAdmin
         open={!!toggleTarget}
         onOpenChange={changeToggleOpen}
         title={toggleTarget?.isActive ? "Deactivate coupon" : "Activate coupon"}

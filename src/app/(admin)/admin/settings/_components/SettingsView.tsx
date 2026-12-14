@@ -2,7 +2,7 @@
 
 import { useSearchParams } from '@/lib/nav'
 import { cn } from '@/lib/utils'
-import { PageHeader } from '@/components/cms/ui'
+import PageHeader from "@/components/cms/page-header";
 import { SETTINGS_TABS, type SettingsTab } from '../_constants/settings.constants'
 import AccountSection from './AccountSection'
 import AnnouncementSection from './AnnouncementSection'

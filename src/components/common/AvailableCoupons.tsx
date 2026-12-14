@@ -7,7 +7,7 @@ import { apiErrorMessage } from "@/redux/api.utils";
 import { couponDate, couponDiscount, couponLabel } from "@/lib/coupon";
 import { bdt } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import CouponsGridSkeleton from "./CouponsGridSkeleton";
 import Pagination from "./Pagination";
 
 export default function AvailableCoupons({
@@ -47,14 +47,7 @@ export default function AvailableCoupons({
         </Button>
       </div>
     );
-  if (!query.currentData)
-    return (
-      <div className="grid sm:grid-cols-3 gap-3">
-        <Skeleton className="h-20 w-full rounded" />
-        <Skeleton className="h-20 w-full rounded" />
-        <Skeleton className="h-20 w-full rounded" />
-      </div>
-    );
+  if (!query.currentData) return <CouponsGridSkeleton />;
   return (
     <div className="flex flex-col gap-3" aria-busy={query.isFetching}>
       {!query.currentData.items.length && (
@@ -111,7 +104,7 @@ export default function AvailableCoupons({
       </div>
       {query.currentData.meta && (
         <Pagination
-          mode="normal"
+          isAdmin
           paginationInfo={query.currentData.meta}
           onPageChange={(value) => {
             if (!disabled) setPage(value);

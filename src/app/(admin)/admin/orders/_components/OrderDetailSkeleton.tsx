@@ -1,4 +1,5 @@
-import { Card, CardHeader } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function OrderDetailSkeleton() {

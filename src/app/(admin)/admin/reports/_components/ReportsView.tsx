@@ -1,9 +1,9 @@
 'use client'
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
-import { PageHeader } from '@/components/cms/ui';
+import PageHeader from "@/components/cms/page-header";
 import { useStore } from '@/components/providers/StoreProvider'
 import { useCms } from '@/lib/useCms'
 import useNow from '@/lib/useNow'
@@ -53,12 +53,12 @@ export default function ReportsView() {
           <>
             <div className="inline-flex overflow-hidden rounded-md border border-border bg-card">
               {RANGES.map((r) => (
-                <button key={r.key} onClick={() => setRange(r.key)} className={`h-8 px-3 text-[13px] ${range === r.key ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
+                <button type="button" key={r.key} onClick={() => setRange(r.key)} className={`h-8 px-3 text-[13px] ${range === r.key ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>
                   {r.key === 'all' ? 'All' : r.key}
                 </button>
               ))}
             </div>
-            <CmsButton variant="outline" onClick={exportCsv} disabled={!list.length}><Download className="size-4" /> Export CSV</CmsButton>
+            <Button isAdmin variant="outline" onClick={exportCsv} disabled={!list.length}><Download className="size-4" /> Export CSV</Button>
           </>
         }
       />

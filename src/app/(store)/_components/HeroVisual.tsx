@@ -160,7 +160,7 @@ export default function HeroNeural() {
                 animate={{ x: 0, y: 0, scale: 1, opacity: 1 }}
                 transition={{ duration: reduce ? 0 : 1.5, delay: delayOf(n.id), ease: OUT }}>
                 <MotionButton
-                  mode="normal"
+                  isAdmin
                   variant="ghost"
                   size="xs"
                   type="button"

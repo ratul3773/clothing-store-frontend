@@ -92,7 +92,7 @@ const adminButtonVariants = cva(
         sm: 'h-7 gap-1 rounded-md px-2.5 text-[0.8rem]',
         md: 'h-8 gap-1.5 px-2.5',
         lg: 'h-9 gap-1.5 px-2.5',
-        icon: 'size-8',
+        icon: 'size-9',
         'icon-xs': 'size-6 rounded-md',
         'icon-sm': 'size-7 rounded-md',
         'icon-lg': 'size-9',
@@ -119,7 +119,8 @@ type ButtonProps = Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   'size'
 > & {
-  mode?: 'animated' | 'normal'
+  /** Use the flat admin variant. */
+  isAdmin?: boolean
   variant?: CustomerVariant | AdminVariant
   size?: ButtonSize
   shape?: ButtonShape
@@ -130,7 +131,7 @@ type ButtonProps = Omit<
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
-      mode = 'animated',
+      isAdmin: isAdminProp,
       variant,
       size,
       shape,
@@ -140,11 +141,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       children,
       disabled,
       onClick,
+      type,
       ...props
     },
     ref,
   ) => {
-    const isAdmin = mode === 'normal'
+    const isAdmin = isAdminProp
 
     const cls = cn(
       isAdmin
@@ -205,6 +207,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cls}
         disabled={disabled}
         onClick={onClick}
+        type={type ?? (asChild ? undefined : 'button')}
         {...props}
       >
         {content}
@@ -214,13 +217,6 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 )
 
 Button.displayName = 'Button'
-
-export const CmsButton = React.forwardRef<
-  HTMLButtonElement,
-  Omit<ButtonProps, 'mode'>
->((props, ref) => <Button type="button" {...props} ref={ref} mode="normal" />)
-
-CmsButton.displayName = 'CmsButton'
 
 // Backward-compatible name for the animated variant configuration.
 export const buttonVariants = customerButtonVariants

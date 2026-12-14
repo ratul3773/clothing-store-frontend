@@ -1,5 +1,5 @@
 'use client'
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useWatch } from "react-hook-form";
 
 import { FormField } from '@/components/common/form-field'
@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { flashFormSchema } from '../_schemas/flash.schema'
 
-import Modal from '@/components/cms/Modal'
+import Dialog from "@/components/ui/dialog";
 
 import { useStore } from '@/components/providers/StoreProvider'
 import { byId } from '@/data/catalog'
@@ -60,13 +60,13 @@ function Inner({ onOpenChange, sale, now }: Props) {
   })
 
   return (
-    <Modal
+    <Dialog isAdmin
       open
       onOpenChange={onOpenChange}
       size="lg"
       title={sale ? 'Edit flash sale' : 'New flash sale'}
       description="Discount applies on top of the current offer price while the campaign is live."
-      footer={<><CmsButton variant="outline" onClick={() => onOpenChange(false)}>Cancel</CmsButton><CmsButton variant="default" type="submit" form="flash-form">{sale ? 'Save changes' : 'Create campaign'}</CmsButton></>}
+      footer={<><Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button><Button isAdmin variant="default" type="submit" form="flash-form">{sale ? 'Save changes' : 'Create campaign'}</Button></>}
     >
       <form id="flash-form" onSubmit={submit} noValidate className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
@@ -108,6 +108,6 @@ function Inner({ onOpenChange, sale, now }: Props) {
           </div>
         )}
       </form>
-    </Modal>
+    </Dialog>
   )
 }

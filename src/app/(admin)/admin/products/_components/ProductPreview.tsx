@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { Badge, Card, CardHeader } from "@/components/cms/ui";
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
 import { bdt } from "@/lib/utils";
 import type {
   Badge as BadgeValue,

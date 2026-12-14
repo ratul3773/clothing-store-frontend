@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Empty } from "@/components/cms/ui";
-import { Skeleton } from "@/components/ui/skeleton";
+import Empty from "@/components/cms/empty";
+import TableSkeleton from "@/components/cms/TableSkeleton";
 
 export type Column<T> = {
   key: string;
@@ -41,6 +41,14 @@ export default function DataTable<T>({
   hidePagination,
   isLoading,
 }: Props<T>) {
+  if (isLoading) {
+    return (
+      <TableSkeleton
+        columns={columns.length + (onSelect ? 1 : 0)}
+        rows={Math.min(pageSize, 6)}
+      />
+    );
+  }
   const total = rows.length;
   const keys = rows.map(rowKey);
   const allOn =
@@ -82,75 +90,51 @@ export default function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {isLoading
-              ? Array.from({ length: Math.min(pageSize, 6) }, (_, index) => (
-                  <tr
-                    key={`skeleton-${index}`}
-                    className="border-b border-border last:border-0"
-                  >
-                    {onSelect && (
-                      <td className="px-3 py-4">
-                        <Skeleton className="size-4 rounded" />
-                      </td>
-                    )}
-                    {columns.map((column) => (
-                      <td key={column.key} className="px-3 py-4">
-                        <Skeleton
-                          className={
-                            column === columns[0]
-                              ? "h-9 w-4/5 rounded-sm"
-                              : "h-4 w-3/5 rounded-sm"
-                          }
-                        />
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              : rows.map((r) => {
-                  const k = rowKey(r);
-                  return (
-                    <tr
-                      key={k}
-                      onClick={onRowClick ? () => onRowClick(r) : undefined}
+            {rows.map((r) => {
+              const k = rowKey(r);
+              return (
+                <tr
+                  key={k}
+                  onClick={onRowClick ? () => onRowClick(r) : undefined}
+                  className={cn(
+                    "border-b border-border last:border-0 hover:bg-muted/40",
+                    onRowClick && "cursor-pointer",
+                  )}
+                >
+                  {onSelect && (
+                    <td
+                      className="px-3 py-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label="Select row"
+                        checked={selected?.includes(k) ?? false}
+                        onChange={() =>
+                          onSelect(
+                            selected?.includes(k)
+                              ? selected.filter((x) => x !== k)
+                              : [...(selected ?? []), k],
+                          )
+                        }
+                      />
+                    </td>
+                  )}
+                  {columns.map((c) => (
+                    <td
+                      key={c.key}
                       className={cn(
-                        "border-b border-border last:border-0 hover:bg-muted/40",
-                        onRowClick && "cursor-pointer",
+                        "px-3 py-2 align-middle",
+                        c.align === "right" && "text-right tabular-nums",
+                        c.className,
                       )}
                     >
-                      {onSelect && (
-                        <td
-                          className="px-3 py-2"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <input
-                            type="checkbox"
-                            aria-label="Select row"
-                            checked={selected?.includes(k) ?? false}
-                            onChange={() =>
-                              onSelect(
-                                selected?.includes(k)
-                                  ? selected.filter((x) => x !== k)
-                                  : [...(selected ?? []), k],
-                              )
-                            }
-                          />
-                        </td>
-                      )}
-                      {columns.map((c) => (
-                        <td
-                          key={c.key}
-                          className={cn(
-                            "px-3 py-2 align-middle",
-                            c.align === "right" && "text-right tabular-nums",
-                            c.className,
-                          )}
-                        >
-                          {c.cell(r)}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
+                      {c.cell(r)}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

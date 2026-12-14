@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { useWatch } from "react-hook-form";
 
 import { useGetAdminCategoriesQuery } from "@/redux/apis/category.api";
@@ -29,28 +30,60 @@ export default function useBasicSection({
       label: category.name,
       disabled: !category.isActive,
     }));
+  const hasActiveSubcategories = subcategoryOptions.some(
+    (category) => !category.disabled,
+  );
+
+  useEffect(() => {
+    if (!categories || !parentCategoryId) return;
+
+    const categoryId = hasActiveSubcategories ? "" : parentCategoryId;
+    if (form.getValues("categoryId") !== categoryId) {
+      form.setValue("categoryId", categoryId, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+  }, [categories, form, hasActiveSubcategories, parentCategoryId]);
+
   const categoryHint = parentCategoryId
-    ? "Choose the subcategory where this product belongs."
+    ? hasActiveSubcategories
+      ? "Choose the active subcategory where this product belongs."
+      : "This category has no active subcategories; the product will be assigned directly to it."
     : "Choose a category first.";
   const parentChange = (value: string) => {
-    form.setValue("parentCategoryId", value, { shouldValidate: true });
-    form.setValue("categoryId", "", { shouldValidate: true });
+    form.setValue("parentCategoryId", value, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    const hasActiveChildren = rows.some(
+      (category) => category.parentId === value && category.isActive,
+    );
+    form.setValue("categoryId", hasActiveChildren ? "" : value, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   };
-  const subcategoryOptionsWithPlaceholder = subcategoryOptions.length
+  const subcategoryOptionsWithPlaceholder = hasActiveSubcategories
     ? subcategoryOptions
-    : [
-      {
-        value: "__empty__",
-        label: "No subcategories available",
-        disabled: true,
-      },
-    ];
+    : parentCategoryId
+      ? [
+          {
+            value: parentCategoryId,
+            label:
+              rows.find((category) => category.id === parentCategoryId)?.name ??
+              "Selected category",
+            disabled: true,
+          },
+        ]
+      : [{ value: "__empty__", label: "Select a category first", disabled: true }];
   return {
     isLoading,
     name,
     parentCategoryId,
     parentOptions,
     subcategoryOptions,
+    hasActiveSubcategories,
     categoryHint,
     parentChange,
     subcategoryOptionsWithPlaceholder,

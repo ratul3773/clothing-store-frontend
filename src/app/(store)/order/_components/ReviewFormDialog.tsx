@@ -7,7 +7,7 @@ import ReviewImagePicker from "@/components/common/ReviewImagePicker";
 import StarRating from "@/components/common/StarRating";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
+  DialogRoot,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -36,7 +36,7 @@ export default function ReviewFormDialog({ form }: Props) {
   const open = !!form.target;
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && form.close()}>
+    <DialogRoot open={open} onOpenChange={(next) => !next && form.close()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Write a review</DialogTitle>
@@ -138,6 +138,6 @@ export default function ReviewFormDialog({ form }: Props) {
           </form>
         )}
       </DialogContent>
-    </Dialog>
+    </DialogRoot>
   );
 }

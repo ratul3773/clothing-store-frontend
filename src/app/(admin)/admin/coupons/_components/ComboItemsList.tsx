@@ -1,7 +1,7 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
-import { Badge } from "@/components/cms/ui";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { FormField } from "@/components/common/form-field";
 import { bdt } from "@/lib/utils";
 import { Minus, Plus, Trash2 } from "lucide-react";
@@ -124,7 +124,8 @@ export default function ComboItemsList({
               </div>
               <div className="space-y-1">
                 <div className="flex items-end gap-1">
-                  <CmsButton
+                  <Button
+                    isAdmin
                     variant="outline"
                     size="icon"
                     disabled={
@@ -134,7 +135,7 @@ export default function ComboItemsList({
                     onClick={() => setQuantity(quantity - 1)}
                   >
                     <Minus className="size-3.5" />
-                  </CmsButton>
+                  </Button>
                   <FormField
                     form={form}
                     id={`combo-quantity-${item.id}`}
@@ -149,7 +150,8 @@ export default function ComboItemsList({
                     max={Math.max(1, maxQuantity)}
                     aria-label={`Quantity of ${item.product.name} ${item.color.name}`}
                   />
-                  <CmsButton
+                  <Button
+                    isAdmin
                     variant="outline"
                     size="icon"
                     disabled={
@@ -161,10 +163,11 @@ export default function ComboItemsList({
                     onClick={() => setQuantity(quantity + 1)}
                   >
                     <Plus className="size-3.5" />
-                  </CmsButton>
+                  </Button>
                 </div>
               </div>
-              <CmsButton
+              <Button
+                isAdmin
                 variant="ghost"
                 size="icon"
                 disabled={busy}
@@ -172,7 +175,7 @@ export default function ComboItemsList({
                 onClick={() => remove(index)}
               >
                 <Trash2 className="size-4 text-destructive" />
-              </CmsButton>
+              </Button>
               <Controller
                 control={form.control}
                 name={`items.${index}.variantIds`}
@@ -186,27 +189,30 @@ export default function ComboItemsList({
                     </legend>
                     <p className="text-xs font-medium">Allowed variants</p>
                     <div className="flex flex-wrap gap-2">
-                      <CmsButton
+                      <Button
+                        isAdmin
                         size="sm"
                         variant={field.value == null ? "default" : "outline"}
                         aria-pressed={field.value == null}
                         onClick={() => field.onChange(null)}
                       >
                         All variants
-                      </CmsButton>
-                      <CmsButton
+                      </Button>
+                      <Button
+                        isAdmin
                         variant="outline"
                         size="sm"
                         onClick={() => field.onChange([])}
                       >
                         Clear selection
-                      </CmsButton>
+                      </Button>
                       {item.variants.map((variant) => {
                         const selected =
                           field.value == null ||
                           field.value.includes(variant.id);
                         return (
-                          <CmsButton
+                          <Button
+                            isAdmin
                             key={variant.id}
                             size="sm"
                             variant={selected ? "default" : "outline"}
@@ -224,7 +230,7 @@ export default function ComboItemsList({
                             }}
                           >
                             {variant.size}
-                          </CmsButton>
+                          </Button>
                         );
                       })}
                     </div>

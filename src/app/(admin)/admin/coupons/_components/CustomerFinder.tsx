@@ -2,7 +2,7 @@
 
 import { FormField } from "@/components/common/form-field";
 import Pagination from "@/components/common/Pagination";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiErrorMessage } from "@/redux/api.utils";
 import useCustomerFinder, {
@@ -129,24 +129,38 @@ export default function CustomerFinder(props: CustomerFinderProps) {
         ))}
       </div>
       <div className="flex justify-end gap-2 px-2">
-        <CmsButton
+        <Button isAdmin
           type="button"
           variant="outline"
           onClick={() => void apply()}
           disabled={busy}
         >
           Apply filters
-        </CmsButton>
+        </Button>
       </div>
       {query.isFetching && (
-        <Skeleton className="h-24 px-2 w-full" aria-label="Loading customers" />
+        <div role="status" aria-label="Loading customers" className="space-y-2 px-2">
+          <span className="sr-only">Loading customers…</span>
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="flex items-center justify-between gap-3 rounded-md border border-border p-3">
+              <div className="flex items-center gap-3">
+                <Skeleton className="size-4 rounded-sm" />
+                <div className="space-y-1.5">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-44" />
+                </div>
+              </div>
+              <Skeleton className="h-4 w-20" />
+            </div>
+          ))}
+        </div>
       )}
       {query.error ? (
         <div role="alert">
           <p>{apiErrorMessage(query.error)}</p>
-          <CmsButton type="button" onClick={() => void query.refetch()}>
+          <Button isAdmin type="button" onClick={() => void query.refetch()}>
             Retry customers
-          </CmsButton>
+          </Button>
         </div>
       ) : (
         query.currentData && (
@@ -156,7 +170,7 @@ export default function CustomerFinder(props: CustomerFinderProps) {
                 {query.currentData.meta?.total ?? 0} matching customers
               </p>
               <div className="flex justify-start gap-2">
-              <CmsButton
+              <Button isAdmin
                 type="button"
                 variant="outline"
                 onClick={() => add(query.currentData!.items)}
@@ -165,7 +179,7 @@ export default function CustomerFinder(props: CustomerFinderProps) {
                 }
               >
                 Select this page
-              </CmsButton>
+              </Button>
               </div>
               {overflow && (
                 <p role="status" className="text-sm text-muted-foreground">
@@ -208,7 +222,7 @@ export default function CustomerFinder(props: CustomerFinderProps) {
                           : "None in this period"}
                       </p>
                     </div>
-                    <CmsButton
+                    <Button isAdmin
                       type="button"
                       variant="outline"
                       disabled={
@@ -221,14 +235,14 @@ export default function CustomerFinder(props: CustomerFinderProps) {
                       aria-label={`Select ${customer.name}`}
                     >
                       {selected ? "Selected" : "Select"}
-                    </CmsButton>
+                    </Button>
                   </div>
                 );
               })}
             </div>
             {query.currentData.meta && (
               <Pagination
-                mode="normal"
+                isAdmin
                 paginationInfo={query.currentData.meta}
                 onPageChange={setPage}
                 onItemsPerPageChange={changeLimit}
@@ -242,3 +256,4 @@ export default function CustomerFinder(props: CustomerFinderProps) {
     </fieldset>
   );
 }
+

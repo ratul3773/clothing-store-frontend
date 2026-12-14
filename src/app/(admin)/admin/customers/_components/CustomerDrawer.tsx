@@ -1,13 +1,14 @@
 'use client'
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import Link from 'next/link'
 import { Ban, CheckCircle2, Mail, Phone, Plus } from 'lucide-react'
 import { patchCustomer } from '@/data/cms'
 import { bdt } from '@/lib/utils'
 import { useStore } from '@/components/providers/StoreProvider'
-import Modal from '@/components/cms/Modal'
-import { Badge, Card } from '@/components/cms/ui';
+import Dialog from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
 import type { Customer } from '@/app/(admin)/admin/customers/_types/customer.types'
 import { fmtDate } from '@/app/(admin)/admin/customers/_utils/customers.utils'
 import CustomerOrders from '@/app/(admin)/admin/customers/_components/CustomerOrders'
@@ -25,7 +26,7 @@ export default function CustomerDrawer({ customer: c, onClose }: { customer: Cus
     toast(c.blocked ? 'Customer unblocked' : 'Customer blocked')
   }
   return (
-    <Modal
+    <Dialog isAdmin
       open
       onOpenChange={(o) => !o && onClose()}
       variant="drawer"
@@ -33,11 +34,11 @@ export default function CustomerDrawer({ customer: c, onClose }: { customer: Cus
       description={`${c.segment} customer since ${fmtDate(c.firstOrder)}`}
       footer={
         <>
-          <Link href={`/admin/orders/?new=1&phone=${encodeURIComponent(c.phone)}`}><CmsButton variant="outline"><Plus className="size-4" />Create manual order</CmsButton></Link>
-          <CmsButton variant={c.blocked ? 'outline' : 'destructive'} onClick={toggleBlock}>
+          <Link href={`/admin/orders/?new=1&phone=${encodeURIComponent(c.phone)}`}><Button isAdmin variant="outline"><Plus className="size-4" />Create manual order</Button></Link>
+          <Button isAdmin variant={c.blocked ? 'outline' : 'destructive'} onClick={toggleBlock}>
             {c.blocked ? <CheckCircle2 className="size-4" /> : <Ban className="size-4" />}
             {c.blocked ? 'Unblock' : 'Block customer'}
-          </CmsButton>
+          </Button>
         </>
       }
     >
@@ -60,6 +61,6 @@ export default function CustomerDrawer({ customer: c, onClose }: { customer: Cus
         <section><h4 className="mb-2 text-sm font-semibold">Order history</h4><CustomerOrders orders={c.orders} /></section>
         <section><CustomerNotes key={c.key} customer={c} /></section>
       </div>
-    </Modal>
+    </Dialog>
   )
 }

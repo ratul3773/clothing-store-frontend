@@ -1,6 +1,6 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import {
   ArrowDown,
@@ -11,14 +11,16 @@ import {
   Trash2,
 } from "lucide-react";
 
-import AlertDialogText from "@/components/common/Alert-Dialogue";
-import { Badge, Card, CardHeader } from "@/components/cms/ui";
+import AlertDialogText from "@/components/ui/confirm-dialog";
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
 
 import type { AdminProduct } from "@/redux/apis/types/product.types";
 
 import { IMAGE_ACCEPT, MAX_IMAGES } from "../_constants/products.constants";
 import ImageMetaDialog from "./ImageMetaDialog";
-import { Tip } from "@/components/ui/controls";
+import Tooltip from "@/components/ui/tooltip";
 import { useImage } from "../_hooks/useImage";
 
 export default function ImagesManager({ product }: { product: AdminProduct }) {
@@ -45,14 +47,17 @@ export default function ImagesManager({ product }: { product: AdminProduct }) {
         title="Images"
         description={`${product.images.length} of ${MAX_IMAGES} images · JPEG, PNG, WebP, or AVIF · max 5 MB each.`}
         actions={
-          <CmsButton variant="outline"
+          <Button
+            isAdmin
+            type="button"
+            variant="outline"
             size="sm"
             onClick={() => inputRef.current?.click()}
             disabled={busy || product.images.length >= MAX_IMAGES}
           >
             <ImagePlus className="size-3.5" />{" "}
             {uploadState.isLoading ? "Uploading…" : "Add image"}
-          </CmsButton>
+          </Button>
         }
       />
       <input
@@ -116,81 +121,76 @@ export default function ImagesManager({ product }: { product: AdminProduct }) {
                         {color ? color.name : "No colour"}
                       </span>
                       <div className="flex items-center gap-0.5">
-                        <Tip
-                          label="Move image to the top"
-                          children={
-                            <CmsButton
-                              size="icon"
-                              variant="ghost"
-                              className="size-6"
-                              disabled={busy || index === 0}
-                              onClick={() => void move(index, index - 1)}
-                              aria-label="Move image earlier"
-                            >
-                              <ArrowUp className="size-3.5" />
-                            </CmsButton>
-                          }
-                        />
-                        <Tip
-                          label="Move image to the bottom"
-                          children={
-                            <CmsButton
-                              size="icon"
-                              variant="ghost"
-                              className="size-6"
-                              disabled={busy || index === sorted.length - 1}
-                              onClick={() => void move(index, index + 1)}
-                              aria-label="Move image later"
-                            >
-                              <ArrowDown className="size-3.5" />
-                            </CmsButton>
-                          }
-                        />
-                        <Tip
-                          label="Set as primary image"
-                          children={
-                            <CmsButton
-                              size="icon"
-                              variant="ghost"
-                              className="size-6"
-                              disabled={busy || image.isPrimary}
-                              onClick={() => void makePrimary(image)}
-                              aria-label="Set as primary image"
-                            >
-                              <Star className="size-3.5" />
-                            </CmsButton>
-                          }
-                        />
-                        <Tip
-                          label="Edit"
-                          children={
-                            <CmsButton
-                              size="icon"
-                              variant="ghost"
-                              className="size-6"
-                              disabled={busy}
-                              onClick={() => setMetaImage(image)}
-                              aria-label="Edit image details"
-                            >
-                              <Pencil className="size-3.5" />
-                            </CmsButton>
-                          }
-                        />
-                        <Tip
-                          label="Delete"
-                          children={
-                            <CmsButton
-                              size="icon"
-                              variant="ghost"
-                              className="size-6 text-destructive"
-                              disabled={busy}
-                              onClick={() => setDeleteTarget(image)}
-                              aria-label="Delete image"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </CmsButton>
-                          }
-                        />
+                        <Tooltip isAdmin label="Move image to the top">
+                          <Button
+                            isAdmin
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-6"
+                            disabled={busy || index === 0}
+                            onClick={() => void move(index, index - 1)}
+                            aria-label="Move image earlier"
+                          >
+                            <ArrowUp className="size-3.5" />
+                          </Button>
+                        </Tooltip>
+                        <Tooltip isAdmin label="Move image to the bottom">
+                          <Button
+                            isAdmin
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-6"
+                            disabled={busy || index === sorted.length - 1}
+                            onClick={() => void move(index, index + 1)}
+                            aria-label="Move image later"
+                          >
+                            <ArrowDown className="size-3.5" />
+                          </Button>
+                        </Tooltip>
+                        <Tooltip isAdmin label="Set as primary image">
+                          <Button
+                            isAdmin
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-6"
+                            disabled={busy || image.isPrimary}
+                            onClick={() => void makePrimary(image)}
+                            aria-label="Set as primary image"
+                          >
+                            <Star className="size-3.5" />
+                          </Button>
+                        </Tooltip>
+                        <Tooltip isAdmin label="Edit">
+                          <Button
+                            isAdmin
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-6"
+                            disabled={busy}
+                            onClick={() => setMetaImage(image)}
+                            aria-label="Edit image details"
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                        </Tooltip>
+                        <Tooltip isAdmin label="Delete">
+                          <Button
+                            isAdmin
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="size-6 text-destructive"
+                            disabled={busy}
+                            onClick={() => setDeleteTarget(image)}
+                            aria-label="Delete image"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </Tooltip>
                       </div>
                     </div>
                   </div>
@@ -214,8 +214,8 @@ export default function ImagesManager({ product }: { product: AdminProduct }) {
       )}
 
       <AlertDialogText
+        isAdmin
         open={!!deleteTarget}
-        mode="normal"
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}

@@ -1,4 +1,5 @@
-import { Card, CardHeader } from '@/components/cms/ui'
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
 import DataTable from '@/components/cms/DataTable'
 import { bdt } from '@/lib/utils'
 import type { Row } from '@/app/(admin)/admin/reports/_types/reports.types'

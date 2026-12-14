@@ -1,8 +1,8 @@
 
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
-import Modal from "@/components/cms/Modal";
+import { Button } from "@/components/ui/button";
+import Dialog from "@/components/ui/dialog";
 
 
 import { FormField } from "@/components/common/form-field";
@@ -38,7 +38,7 @@ export default function ColorDialog({
   );
 
   return (
-    <Modal
+    <Dialog isAdmin
       open={open}
       onOpenChange={onOpenChange}
       errorMsg={errorMsg}
@@ -48,15 +48,15 @@ export default function ColorDialog({
       size="md"
       footer={
         <>
-          <CmsButton variant="outline" onClick={() => onOpenChange(false)}>Cancel</CmsButton>
-          <CmsButton
+          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button isAdmin
             type="submit"
             form="color-form"
             variant="default"
             disabled={isSaving || !form.formState.isDirty}
           >
             {isSaving ? <><FadeArc className="size-3.5" /> Saving…</> : "Save colour"}
-          </CmsButton>
+          </Button>
         </>
       }
     >
@@ -115,6 +115,6 @@ export default function ColorDialog({
           </div>
         </div>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

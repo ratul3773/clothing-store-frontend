@@ -1,10 +1,10 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useCreateVariantDialog, { type Props } from "../_hooks/useCreateVariantDialog";
 import useEditVariantDialog from "../_hooks/useEditVariantDialog";
 
-import Modal from "@/components/cms/Modal";
+import Dialog from "@/components/ui/dialog";
 
 import type {
   AdminVariant
@@ -25,22 +25,22 @@ function CreateVariantDialog({ productId, colors, open, onOpenChange }: Props) {
   const { createState, form, onSubmit } = useCreateVariantDialog({ productId, colors, open, onOpenChange });
 
   return (
-    <Modal
+    <Dialog isAdmin
       open={open}
       onOpenChange={onOpenChange}
       title="Add variant"
       description="Every colour / size pair is unique. The SKU is generated from the product code."
       footer={
         <>
-          <CmsButton variant="outline" onClick={() => onOpenChange(false)}>Cancel</CmsButton>
-          <CmsButton
+          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button isAdmin
             type="submit"
             form="variant-create-form"
             variant="default"
             disabled={createState.isLoading || !form.formState.isDirty}
           >
             {createState.isLoading ? <><FadeArc className="size-3.5" /> Saving…</>: "Add variant"}
-          </CmsButton>
+          </Button>
         </>
       }
     >
@@ -86,7 +86,7 @@ function CreateVariantDialog({ productId, colors, open, onOpenChange }: Props) {
           label="Active"
           description="Inactive variants are hidden from the storefront." />
       </form>
-    </Modal>
+    </Dialog>
   );
 }
 
@@ -104,22 +104,22 @@ function EditVariantDialog({
   });
 
   return (
-    <Modal
+    <Dialog isAdmin
       open={open}
       onOpenChange={onOpenChange}
       title={`Edit ${variant.colorName} / ${variant.size}`}
       description={variant.sku}
       footer={
         <>
-          <CmsButton variant="outline" onClick={() => onOpenChange(false)}>Cancel</CmsButton>
-          <CmsButton
+          <Button isAdmin variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button isAdmin
             type="submit"
             form="variant-edit-form"
             variant="default"
             disabled={updateState.isLoading || !form.formState.isDirty}
           >
             {updateState.isLoading ? <><FadeArc className="size-3.5" /> Saving…</> : "Save variant"}
-          </CmsButton>
+          </Button>
         </>
       }
     >
@@ -146,6 +146,6 @@ function EditVariantDialog({
           label="Active"
           description="Inactive variants are hidden from the storefront." />
       </form>
-    </Modal>
+    </Dialog>
   );
 }

@@ -1,13 +1,13 @@
 "use client";
 import ThemeToggle from "@/components/common/ThemeToggle";
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useLogout } from "@/hooks/useLogout";
 import { ExternalLink, LogOut, Menu } from "lucide-react";
 import { NAV } from "../_constants/nav.constants";
 import { usePathname } from "next/navigation";
 import NotificationPanel from "@/components/common/NotificationPanel";
-import { useNotifications } from "@/lib/useNotifications";
+import { useNotifications } from "@/hooks/useNotifications";
 import Link from "next/link";
 
 export default function SiteHeader() {
@@ -45,21 +45,25 @@ export default function SiteHeader() {
         <Link
           href="/"
           target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[13px] hover:bg-muted"
         >
-          <ExternalLink className="size-3.5" />
-          <span className="hidden sm:inline">View store</span>
+          <Button
+            isAdmin
+            variant="outline"
+          >
+            <ExternalLink className="size-3.5" />
+            <span className="hidden sm:inline">View store</span>
+          </Button>
         </Link>
 
-        <CmsButton
+        <Button
+          isAdmin
           variant="outline"
           onClick={handleSignOut}
           disabled={isSigningOut}
         >
-          <LogOut size={14} />
+          <LogOut className="size-3.5" />
           <span className="hidden sm:inline">Sign out</span>
-        </CmsButton>
+        </Button>
       </div>
     </header>
   );

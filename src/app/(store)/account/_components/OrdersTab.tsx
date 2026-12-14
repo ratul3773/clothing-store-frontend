@@ -46,13 +46,14 @@ export default function OrdersTab() {
   const data = query.currentData;
   return (
     <div className="space-y-4" aria-busy={query.isFetching}>
-      {!data?.items.length && (
-        <p className="text-muted-foreground">
-          {query.isFetching
-            ? "Loading orders…"
-            : "You have no orders on this page."}
-        </p>
-      )}
+      {!data?.items.length &&
+        (query.isFetching ? (
+          <OrdersSkeleton count={limit} />
+        ) : (
+          <p className="text-muted-foreground">
+            You have no orders on this page.
+          </p>
+        ))}
       {data?.items.map((order) => (
         <article
           key={order.id}

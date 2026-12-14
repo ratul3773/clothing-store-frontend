@@ -1,4 +1,5 @@
 import type { PaginationQuery } from "../../api.utils";
+import { ComboComponent } from "./combo.types";
 /**
  * Types mirroring the backend product module (`product.mapper.ts`,
  * `product.validation.ts`). All prices and stock values are integer taka /
@@ -154,7 +155,7 @@ export type PublicCombo = Omit<OrdinaryProduct, "type" | "category" | "isExchang
   category: null;
   isExchangeEligible: null;
   maxQuantity: number;
-  items: import("./combo.types").ComboComponent[];
+  items: ComboComponent[];
 };
 export type PublicProduct = OrdinaryProduct | PublicCombo;
 

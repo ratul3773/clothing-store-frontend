@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { Pick } from "../ui/controls";
+import Select from "../ui/select";
 import { Textarea } from "../ui/textarea";
 
 type FormFieldProps<T extends FieldValues> = Omit<
@@ -74,7 +74,7 @@ export function FormField<T extends FieldValues>({
               <StartIcon className={`pointer-events-none absolute left-3 ${isTextArea ? "top-4/14" : "top-1/2"} size-4 -translate-y-1/2 text-muted-foreground`} />
             )}
             {isSelect && options && (
-              <Pick
+              <Select
                 value={field.value ?? ""}
                 onChange={(v) => { field.onChange(v); onValueChange?.(v); }}
                 id={id}
@@ -150,5 +150,9 @@ export function FormField<T extends FieldValues>({
     />
   );
 }
+
+/** Storefront input styling for plain (non-RHF) inputs. */
+export const inputCls =
+  "h-12 w-full rounded-[3px] border border-foreground/40 bg-card px-4 text-sm outline-none transition placeholder:text-foreground/40 hover:border-foreground focus:border-accent focus:ring-2 focus:ring-accent/30";
 
 export { Field, FieldDescription, FieldLabel };

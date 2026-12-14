@@ -4,15 +4,16 @@ import { useState } from "react";
 import { Check, Search, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BroadcastModal from "./BroadcastModal";
-import { Card, Input, PageHeader, Toolbar } from "@/components/cms/ui";
+import Card from "@/components/cms/card";
+import { Input } from "@/components/ui/input";
+import PageHeader from "@/components/cms/page-header";
+import Toolbar from "@/components/cms/toolbar";
 import {
   NotificationList,
   NotificationRowsSkeleton,
 } from "@/components/common/NotificationsList";
-import {
-  useNotifications,
-} from "@/lib/useNotifications";
-import { Button, CmsButton } from "@/components/ui/button";
+import { useNotifications } from "@/hooks/useNotifications";
+import { Button } from "@/components/ui/button";
 import { apiErrorMessage } from "@/redux/api.utils";
 import Pagination from "@/components/common/Pagination";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
@@ -35,6 +36,7 @@ export default function NotificationsCenter() {
     meta,
     markRead,
     markAllRead,
+    isMarkingAll,
     isLoading,
     error,
     refetch,
@@ -54,23 +56,29 @@ export default function NotificationsCenter() {
         crumbs={["admin", "Notifications"]}
         actions={
           <>
-            <CmsButton
+            <Button
+              isAdmin
               variant="outline"
               onClick={() => void markAllRead()}
-              disabled={!unread || isLoading}
+              disabled={!unread || isLoading || isMarkingAll}
             >
-              {isLoading ? (
-                <><FadeArc className="size-3.5" /> Marking...</>
+              {isMarkingAll ? (
+                <>
+                  <FadeArc className="size-3.5" /> Marking...
+                </>
               ) : (
-                <><Check className="size-3.5" /> Mark all read</>
+                <>
+                  <Check className="size-3.5" /> Mark all read
+                </>
               )}
-            </CmsButton>
-            <CmsButton
+            </Button>
+            <Button
+              isAdmin
               variant="default"
               onClick={() => setBroadcastOpen(true)}
             >
               <Send className="size-3.5" /> Send notification
-            </CmsButton>
+            </Button>
           </>
         }
       />
@@ -80,7 +88,8 @@ export default function NotificationsCenter() {
             <Toolbar className="justify-between">
               <div className="flex gap-1">
                 {(["all", "unread", "read"] as const).map((s) => (
-                  <CmsButton
+                  <Button
+                    isAdmin
                     key={s}
                     type="button"
                     onClick={() => {
@@ -91,12 +100,13 @@ export default function NotificationsCenter() {
                   >
                     {s}
                     {s === "unread" && unread > 0 && ` (${unread})`}
-                  </CmsButton>
+                  </Button>
                 ))}
               </div>
               <div className="relative w-full sm:w-60">
-                <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-2.5 top-3 size-4 text-muted-foreground" />
                 <Input
+                  isAdmin
                   className="pl-8"
                   placeholder="Search notifications"
                   maxLength={200}
@@ -114,7 +124,11 @@ export default function NotificationsCenter() {
               ) : error ? (
                 <div role="alert" className="space-y-3 p-4 text-sm">
                   <p>{apiErrorMessage(error)}</p>
-                  <Button variant="outline" onClick={() => void refetch()}>
+                  <Button
+                    isAdmin
+                    variant="outline"
+                    onClick={() => void refetch()}
+                  >
                     Retry
                   </Button>
                 </div>
@@ -141,7 +155,7 @@ export default function NotificationsCenter() {
           </Card>
           {meta && meta.totalPage >= 1 && (
             <Pagination
-              mode="normal"
+              isAdmin
               paginationInfo={meta}
               onPageChange={setPage}
               itemsLabel="notifications"
@@ -166,7 +180,8 @@ export default function NotificationsCenter() {
               const count =
                 k === "all" ? (metaCounts?.all ?? 0) : (metaCounts?.[k] ?? 0);
               return (
-                <CmsButton
+                <Button
+                  isAdmin
                   key={k}
                   type="button"
                   onClick={() => {
@@ -189,7 +204,7 @@ export default function NotificationsCenter() {
                   <span className="text-[11px] tabular-nums text-current">
                     {count}
                   </span>
-                </CmsButton>
+                </Button>
               );
             })}
           </Card>

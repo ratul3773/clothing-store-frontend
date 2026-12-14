@@ -19,11 +19,20 @@ export default function CategoryTiles() {
       </Reveal>
     <div className="grid gap-4 lg:grid-cols-3">
       {isLoading && (
-        <>
-        <Skeleton className="h-50 w-full rounded-[3px]" />
-        <Skeleton className="h-50 w-full rounded-[3px]" />
-        <Skeleton className="h-50 w-full rounded-[3px]" />
-        </>
+        <div role="status" aria-label="Loading categories" className="col-span-full grid gap-4 lg:grid-cols-3">
+          <span className="sr-only">Loading categories…</span>
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="relative aspect-[16/10] overflow-hidden rounded-[3px] border border-border bg-card/60 p-6">
+              <div className="flex h-full items-end justify-between">
+                <div className="space-y-2">
+                  <Skeleton className="h-8 w-36 rounded-sm" />
+                  <Skeleton className="h-3 w-24 rounded-sm" />
+                </div>
+                <Skeleton className="size-14 rounded-full" />
+              </div>
+            </div>
+          ))}
+        </div>
       )}
       {isError && (
         <div className="col-span-full text-center text-sm text-destructive">Failed to load categories</div>

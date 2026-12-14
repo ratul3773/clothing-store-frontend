@@ -1,15 +1,16 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import useVariantsManager from "../_hooks/useVariantsManager";
 
 import { Pencil, Plus, Trash2, Warehouse } from "lucide-react";
 
-import { Badge, Card, CardHeader, Empty } from "@/components/cms/ui";
-import AlertDialogText from "@/components/common/Alert-Dialogue";
-import type {
-  AdminProduct
-} from "@/redux/apis/types/product.types";
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
+import CardHeader from "@/components/cms/card-header";
+import Empty from "@/components/cms/empty";
+import AlertDialogText from "@/components/ui/confirm-dialog";
+import type { AdminProduct } from "@/redux/apis/types/product.types";
 
 import { variantStockState } from "../_utils/products.utils";
 import ColorDialog from "./ColorDialog";
@@ -49,9 +50,14 @@ export default function VariantsManager({
           title="Colours"
           description="Colours group variants and can be attached to images."
           actions={
-            <CmsButton variant="outline" size="sm" onClick={() => setColorDialog({ open: true })}>
+            <Button
+              isAdmin
+              variant="outline"
+              size="sm"
+              onClick={() => setColorDialog({ open: true })}
+            >
               <Plus className="size-3.5" /> Add colour
-            </CmsButton>
+            </Button>
           }
         />
         <div className="p-4">
@@ -76,7 +82,8 @@ export default function VariantsManager({
                       {color.hex}
                     </span>
                   )}
-                  <CmsButton
+                  <Button
+                    isAdmin
                     size="icon"
                     variant="ghost"
                     className="size-6"
@@ -84,8 +91,9 @@ export default function VariantsManager({
                     aria-label={`Edit ${color.name}`}
                   >
                     <Pencil className="size-3.5" />
-                  </CmsButton>
-                  <CmsButton
+                  </Button>
+                  <Button
+                    isAdmin
                     size="icon"
                     variant="ghost"
                     className="size-6 text-destructive"
@@ -93,7 +101,7 @@ export default function VariantsManager({
                     aria-label={`Delete ${color.name}`}
                   >
                     <Trash2 className="size-3.5" />
-                  </CmsButton>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -106,13 +114,15 @@ export default function VariantsManager({
           title="Variants"
           description={`${product.variants.length} variant${product.variants.length === 1 ? "" : "s"} · SKUs are generated from the product code.`}
           actions={
-            <CmsButton variant="outline"
+            <Button
+              isAdmin
+              variant="outline"
               size="sm"
               onClick={() => setVariantDialog({ open: true })}
               disabled={product.colors.length === 0}
             >
               <Plus className="size-3.5" /> Add variant
-            </CmsButton>
+            </Button>
           }
         />
         {variants.length === 0 ? (
@@ -174,18 +184,26 @@ export default function VariantsManager({
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center justify-end gap-1">
-                        <CmsButton variant="outline" size="sm" onClick={() => setStockVariant(variant)}>
+                        <Button
+                          isAdmin
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setStockVariant(variant)}
+                        >
                           <Warehouse className="size-3.5" /> Stock
-                        </CmsButton>
-                        <CmsButton variant="outline"
+                        </Button>
+                        <Button
+                          isAdmin
+                          variant="outline"
                           size="sm"
                           onClick={() =>
                             setVariantDialog({ open: true, variant })
                           }
                         >
                           <Pencil className="size-3.5" /> Edit
-                        </CmsButton>
-                        <CmsButton
+                        </Button>
+                        <Button
+                          isAdmin
                           size="icon"
                           variant="ghost"
                           className="size-7 text-red-600"
@@ -193,7 +211,7 @@ export default function VariantsManager({
                           aria-label={`Delete ${variant.colorName} ${variant.size}`}
                         >
                           <Trash2 className="size-3.5" />
-                        </CmsButton>
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -236,7 +254,7 @@ export default function VariantsManager({
       )}
 
       <AlertDialogText
-        mode="normal"
+        isAdmin
         open={!!colorTarget}
         onOpenChange={(open) => {
           if (!open) setColorTarget(null);
@@ -250,7 +268,7 @@ export default function VariantsManager({
       />
 
       <AlertDialogText
-        mode="normal"
+        isAdmin
         open={!!variantTarget}
         onOpenChange={(open) => {
           if (!open) setVariantTarget(null);

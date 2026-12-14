@@ -1,6 +1,6 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   useFieldArray,
   useWatch,
@@ -80,9 +80,9 @@ function LineFields({
             </p>
           )}
         </div>
-        <CmsButton variant="outline" disabled={disabled} onClick={onRemove}>
+        <Button isAdmin variant="outline" disabled={disabled} onClick={onRemove}>
           Remove
-        </CmsButton>
+        </Button>
       </div>
       {product?.type === "PRODUCT" && (
         <FormField

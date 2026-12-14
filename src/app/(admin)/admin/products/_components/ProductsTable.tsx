@@ -1,15 +1,20 @@
 "use client";
 
-import { CmsButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Pencil } from "lucide-react";
 
 import DataTable, { type Column } from "@/components/cms/DataTable";
-import { Badge, Empty } from "@/components/cms/ui";
+import { Badge } from "@/components/ui/badge";
+import Empty from "@/components/cms/empty";
 import { bdt } from "@/lib/utils";
 import type { AdminProduct } from "@/redux/apis/types/product.types";
 
 import { PAGE_SIZE, STATUS_TONES } from "../_constants/products.constants";
-import { formatDate, productStockState, statusLabel } from "../_utils/products.utils";
+import {
+  formatDate,
+  productStockState,
+  statusLabel,
+} from "../_utils/products.utils";
 import ProductStatusActions from "./ProductStatusActions";
 import StockBadge from "./StockBadge";
 import Image from "next/image";
@@ -77,7 +82,11 @@ export default function ProductsTable({
       align: "right",
       cell: (product) => (
         <div>
-          <p>{bdt(product.hasOffer ? product.effectivePrice : product.regularPrice)}</p>
+          <p>
+            {bdt(
+              product.hasOffer ? product.effectivePrice : product.regularPrice,
+            )}
+          </p>
           {product.hasOffer && (
             <p className="text-xs text-muted-foreground line-through">
               {bdt(product.regularPrice)}
@@ -96,9 +105,7 @@ export default function ProductsTable({
         ).length;
         return (
           <div className="flex flex-col items-end gap-1">
-            <span className="tabular-nums">
-              {product.totalOnHand} on hand
-            </span>
+            <span className="tabular-nums">{product.totalOnHand} on hand</span>
             <div className="flex items-center gap-1">
               <StockBadge state={productStockState(product)} showOk />
               {low > 0 && <span className="text-[11px]">{low} low</span>}
@@ -125,9 +132,15 @@ export default function ProductsTable({
           className="flex flex-wrap items-center justify-end gap-1"
           onClick={(event) => event.stopPropagation()}
         >
-          <CmsButton variant="outline" size="sm" onClick={() => onEdit(product)} aria-label={`Edit ${product.name}`}>
+          <Button
+            isAdmin
+            variant="outline"
+            size="sm"
+            onClick={() => onEdit(product)}
+            aria-label={`Edit ${product.name}`}
+          >
             <Pencil className="size-3.5" /> Edit
-          </CmsButton>
+          </Button>
           <ProductStatusActions product={product} size="sm" />
         </div>
       ),
@@ -151,9 +164,9 @@ export default function ProductsTable({
             title="No products yet"
             description="Create a draft product, add colours, variants, and images, then publish it."
             action={
-              <CmsButton variant="default" onClick={onCreate}>
+              <Button isAdmin variant="default" onClick={onCreate}>
                 New product
-              </CmsButton>
+              </Button>
             }
           />
         }

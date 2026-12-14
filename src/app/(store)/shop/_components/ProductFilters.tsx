@@ -2,7 +2,8 @@
 
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Check1, Range } from '@/components/ui/controls'
+import Checkbox from '@/components/ui/checkbox'
+import Slider from '@/components/ui/slider'
 import { bdt, cn } from '@/lib/utils'
 import { useCms } from '@/lib/useCms'
 import type useProductFilters from '@/app/(store)/shop/_hooks/useProductFilters'
@@ -65,11 +66,11 @@ export default function ProductFilters({ f }: { f: Filters }) {
       <div>
         <p className="label-mono mb-1 text-muted-foreground">Price</p>
         <p className="mb-3 text-sm">{bdt(price[0])} – {bdt(price[1])}</p>
-        <Range value={price} onChange={f.setPrice} min={price[0]} max={price[1]} />
+        <Slider value={price} onChange={f.setPrice} min={price[0]} max={price[1]} />
       </div>
       <div>
-        <Check1 checked={f.offersOnly} onChange={f.setOffersOnly} label="On offer" />
-        <Check1 checked={f.inStock} onChange={f.setInStock} label="In stock only" />
+        <Checkbox checked={f.offersOnly} onChange={f.setOffersOnly} label="On offer" />
+        <Checkbox checked={f.inStock} onChange={f.setInStock} label="In stock only" />
       </div>
       <Button variant="ghost" size="sm" onClick={f.reset}><X size={14} /> Reset</Button>
     </div>

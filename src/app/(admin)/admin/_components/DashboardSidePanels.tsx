@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { Mail, Zap } from 'lucide-react'
-import { Badge, Card } from '@/components/cms/ui'
+import { Badge } from "@/components/ui/badge";
+import Card from "@/components/cms/card";
 import { messages } from '@/data/cms'
 import { flashSales, isFlashLive } from '@/data/site'
 import { products } from '@/data/catalog'
