@@ -2,12 +2,12 @@
 
 import AvailableCoupons from "@/components/common/AvailableCoupons";
 import { authClient } from "@/lib/auth-client";
-import { Skeleton } from "@/components/ui/skeleton";
+import CouponsGridSkeleton from "@/components/common/CouponsGridSkeleton";
 
 export default function CouponsTab() {
   const session = authClient.useSession();
   const user = session.data?.user;
-  if (session.isPending) return <Skeleton className="h-32 w-full" />;
+  if (session.isPending) return <CouponsGridSkeleton />;
   if (session.error)
     return (
       <p role="alert">Could not verify your session. Please sign in again.</p>

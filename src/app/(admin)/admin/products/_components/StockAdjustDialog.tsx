@@ -12,8 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import Empty from "@/components/cms/empty";
 import { cn } from "@/lib/utils";
 
-import { Swirling } from "@/components/animation/swirling";
-import { TextShimmerWave } from "@/components/animation/text-shimmer";
+import TableSkeleton from "@/components/cms/TableSkeleton";
 import { FormField } from "@/components/common/form-field";
 import { STOCK_TYPE_OPTIONS } from "../_constants/products.constants";
 import { formatDate, variantName } from "../_utils/products.utils";
@@ -178,11 +177,8 @@ function StockAdjustDialogContent({
         </TabsContent>
         <TabsContent value="history" className="flex flex-col gap-4">
           {historyLoading && !history ? (
-            <div className="py-5 text-center">
-              <Swirling className="size-12 text-primary mx-auto mb-1" />
-              <TextShimmerWave className="text-primary label-mono">
-                Loading stock movements...
-              </TextShimmerWave>
+            <div className="overflow-x-auto rounded border border-border">
+              <TableSkeleton columns={5} rows={4} />
             </div>
           ) : !history || history.items.length === 0 ? (
             <Empty

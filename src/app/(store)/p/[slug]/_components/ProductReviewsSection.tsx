@@ -60,10 +60,30 @@ export default function ProductReviewsSection({
       </div>
 
       {query.isLoading && !data ? (
-        <div className="mt-6 space-y-4">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-32 w-full" />
-          <Skeleton className="h-32 w-full" />
+        <div role="status" aria-label="Loading product reviews" className="mt-6 space-y-4">
+          <span className="sr-only">Loading product reviews…</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[3px] border border-border bg-card/60 p-5">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-9 w-16 rounded-sm" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-4 w-24 rounded-sm" />
+                <Skeleton className="h-3 w-32 rounded-sm" />
+              </div>
+            </div>
+            <Skeleton className="h-4 w-48 rounded-sm" />
+          </div>
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="space-y-3 rounded-[3px] border border-border bg-card/60 p-5">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-24 rounded-sm" />
+                <Skeleton className="h-3 w-20 rounded-sm" />
+              </div>
+              <Skeleton className="h-4 w-1/3 rounded-sm" />
+              <Skeleton className="h-3.5 w-full rounded-sm" />
+              <Skeleton className="h-3.5 w-4/5 rounded-sm" />
+              <Skeleton className="h-3 w-28 rounded-sm" />
+            </div>
+          ))}
         </div>
       ) : query.error ? (
         <div className="mt-6 rounded-[3px] border border-border p-5">

@@ -184,8 +184,19 @@ export default function ComboColorPicker({
       )}
       {productId &&
         (detail.isLoading || (!product && detail.isFetching) ? (
-          <div role="status" aria-label="Loading product colors">
-            <Skeleton className="h-32 animate-none" />
+          <div role="status" aria-label="Loading product colors" className="space-y-3 rounded-lg border border-border p-4">
+            <span className="sr-only">Loading product colors…</span>
+            <Skeleton className="h-4 w-32" />
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: 4 }, (_, i) => (
+                <Skeleton key={i} className="h-9 w-24 rounded-md" />
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: 5 }, (_, i) => (
+                <Skeleton key={i} className="h-8 w-14 rounded-md" />
+              ))}
+            </div>
           </div>
         ) : detail.isError ? (
           <div role="alert">

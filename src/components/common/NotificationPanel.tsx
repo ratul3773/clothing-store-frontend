@@ -17,7 +17,7 @@ import {
   Notification,
   notificationKind,
 } from "@/lib/notification";
-import { Row } from "./NotificationsList";
+import { NotificationRowsSkeleton, Row } from "./NotificationsList";
 import { Badge } from "../ui/badge";
 import { FadeArc } from "../animation/fade-arc";
 
@@ -199,12 +199,9 @@ export default function NotificationPanel({
             className="mt-0 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 data-[state=active]:animate-none"
           >
             {isLoading ? (
-              <p
-                role="status"
-                className="px-4 py-8 text-center text-xs text-muted-foreground"
-              >
-                Loading notifications…
-              </p>
+              <div className="py-1">
+                <NotificationRowsSkeleton count={4} />
+              </div>
             ) : error ? (
               <div
                 role="alert"

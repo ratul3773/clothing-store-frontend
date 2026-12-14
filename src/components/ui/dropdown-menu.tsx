@@ -37,8 +37,8 @@ function Menu({ trigger, options, isAdmin = false }: MenuProps) {
           sideOffset={8}
           collisionPadding={12}
           className={cn(
-            "z-[120] min-w-[var(--radix-dropdown-menu-trigger-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto border bg-popover p-1 text-popover-foreground shadow-xl",
-            isAdmin ? "rounded-md border-border" : "rounded-[3px] border-foreground animate-[fadein_.2s_ease]",
+            "z-[120] min-w-[var(--radix-dropdown-menu-trigger-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto bg-popover p-1 text-popover-foreground shadow-xl",
+            isAdmin ? "rounded-md" : "rounded-[3px] animate-[fadein_.2s_ease]",
           )}
         >
           {options.map((option) => (

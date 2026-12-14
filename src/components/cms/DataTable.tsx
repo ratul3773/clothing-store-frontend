@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import Empty from "@/components/cms/empty";
-import { Skeleton } from "@/components/ui/skeleton";
+import TableSkeleton from "@/components/cms/TableSkeleton";
 
 export type Column<T> = {
   key: string;
@@ -41,6 +41,14 @@ export default function DataTable<T>({
   hidePagination,
   isLoading,
 }: Props<T>) {
+  if (isLoading) {
+    return (
+      <TableSkeleton
+        columns={columns.length + (onSelect ? 1 : 0)}
+        rows={Math.min(pageSize, 6)}
+      />
+    );
+  }
   const total = rows.length;
   const keys = rows.map(rowKey);
   const allOn =

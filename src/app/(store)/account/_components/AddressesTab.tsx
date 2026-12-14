@@ -13,9 +13,25 @@ export default function AddressesTab() {
 
   if (book.isLoading) {
     return (
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div role="status" aria-label="Loading saved addresses" className="grid gap-4 sm:grid-cols-3">
+        <span className="sr-only">Loading saved addresses…</span>
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-52" />
+          <div key={i} className="flex h-52 flex-col justify-between rounded-[3px] border border-border bg-card/60 p-5">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-4 w-20 rounded-sm" />
+              </div>
+              <Skeleton className="h-4 w-32 rounded-sm" />
+              <Skeleton className="h-3.5 w-28 rounded-sm" />
+              <Skeleton className="h-3.5 w-full rounded-sm" />
+              <Skeleton className="h-3.5 w-3/4 rounded-sm" />
+            </div>
+            <div className="flex gap-2 pt-2">
+              <Skeleton className="h-8 w-16 rounded-sm" />
+              <Skeleton className="h-8 w-16 rounded-sm" />
+            </div>
+          </div>
         ))}
       </div>
     );

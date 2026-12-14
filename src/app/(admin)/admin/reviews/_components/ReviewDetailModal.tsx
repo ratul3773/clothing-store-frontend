@@ -38,9 +38,28 @@ export default function ReviewDetailModal({ admin }: Props) {
       }
     >
       {admin.detail.isLoading && !review ? (
-        <div className="space-y-3">
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-24 w-full" />
+        <div role="status" aria-label="Loading review details" className="space-y-4">
+          <span className="sr-only">Loading review details…</span>
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-1.5">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-3.5 w-28" />
+            </div>
+            <Skeleton className="h-6 w-20 rounded-full" />
+          </div>
+          <div className="space-y-2 rounded-md border border-border p-3">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-5/6" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="size-16 rounded-md" />
+            <Skeleton className="size-16 rounded-md" />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Skeleton className="h-8 w-24 rounded-md" />
+            <Skeleton className="h-8 w-24 rounded-md" />
+          </div>
         </div>
       ) : review ? (
         <Detail key={review.id} admin={admin} />

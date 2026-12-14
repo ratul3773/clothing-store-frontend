@@ -139,7 +139,21 @@ export default function CustomerFinder(props: CustomerFinderProps) {
         </Button>
       </div>
       {query.isFetching && (
-        <Skeleton className="h-24 px-2 w-full" aria-label="Loading customers" />
+        <div role="status" aria-label="Loading customers" className="space-y-2 px-2">
+          <span className="sr-only">Loading customers…</span>
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="flex items-center justify-between gap-3 rounded-md border border-border p-3">
+              <div className="flex items-center gap-3">
+                <Skeleton className="size-4 rounded-sm" />
+                <div className="space-y-1.5">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-44" />
+                </div>
+              </div>
+              <Skeleton className="h-4 w-20" />
+            </div>
+          ))}
+        </div>
       )}
       {query.error ? (
         <div role="alert">

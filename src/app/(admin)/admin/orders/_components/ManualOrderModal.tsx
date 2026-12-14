@@ -132,7 +132,10 @@ export default function ManualOrderModal({
               disabled={locked}
             />
             {customerQuery.isFetching && (
-              <p role="status">Finding customers…</p>
+              <div role="status" aria-label="Finding customers" className="space-y-1.5">
+                <span className="sr-only">Finding customers…</span>
+                <Skeleton className="h-9 w-full rounded-md" />
+              </div>
             )}
             {customerQuery.error && (
               <p role="alert">{apiErrorMessage(customerQuery.error)}</p>
@@ -227,7 +230,14 @@ export default function ManualOrderModal({
               placeholder="Search catalog — at least 2 characters"
               disabled={locked}
             />
-            {catalogQuery.isFetching && <Skeleton className="h-20" />}
+            {catalogQuery.isFetching && (
+              <div role="status" aria-label="Loading catalog items" className="flex flex-wrap gap-2">
+                <span className="sr-only">Loading catalog items…</span>
+                {Array.from({ length: 4 }, (_, i) => (
+                  <Skeleton key={i} className="h-9 w-36 rounded-md" />
+                ))}
+              </div>
+            )}
             {catalogQuery.error && (
               <p role="alert">{apiErrorMessage(catalogQuery.error)}</p>
             )}
