@@ -16,6 +16,7 @@ import { Plus } from "lucide-react";
 import Image from "next/image";
 import { formatComboDate } from "../_utils/combo.utils";
 import ComboForm from "./ComboForm";
+import AlertDialogText from "@/components/ui/confirm-dialog";
 
 export default function CombosTab() {
   const {
@@ -35,6 +36,9 @@ export default function CombosTab() {
     updating,
     edit,
     changeOpen,
+    toggleTarget,
+    requestToggle,
+    changeToggleOpen,
     toggle,
   } = useCombosTab();
   return (
@@ -42,12 +46,14 @@ export default function CombosTab() {
       <Card>
         <div className="flex items-center justify-between gap-3 border-b border-border p-3">
           <span className="text-sm">{ComboData?.meta?.total ?? 0} combos</span>
-          <Dialog isAdmin
+          <Dialog
+            isAdmin
             open={open}
             onOpenChange={changeOpen}
             size="xl"
             trigger={
-              <Button isAdmin
+              <Button
+                isAdmin
                 variant="default"
                 onClick={() => {
                   setEditing(null);
@@ -81,7 +87,9 @@ export default function CombosTab() {
         {error ? (
           <div role="alert" className="p-4">
             <p>{apiErrorMessage(error)}</p>
-            <Button isAdmin variant="outline" onClick={() => refetch()}>Retry combos</Button>
+            <Button isAdmin variant="outline" onClick={() => refetch()}>
+              Retry combos
+            </Button>
           </div>
         ) : isFetching ? (
           <TableSkeleton columns={8} />
@@ -169,10 +177,14 @@ export default function CombosTab() {
                     className="flex gap-2"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Button isAdmin variant="outline" onClick={() => edit(c)}>Edit</Button>
-                    <Button isAdmin variant="outline"
+                    <Button isAdmin variant="outline" onClick={() => edit(c)}>
+                      Edit
+                    </Button>
+                    <Button
+                      isAdmin
+                      variant={c.isActive ? "destructive" : "default"}
                       disabled={updating.isLoading}
-                      onClick={() => void toggle(c)}
+                      onClick={() => requestToggle(c)}
                     >
                       {c.isActive ? "Deactivate" : "Activate"}
                     </Button>
@@ -195,7 +207,23 @@ export default function CombosTab() {
           itemsLabel="combos"
         />
       )}
+      <AlertDialogText
+        isAdmin
+        open={!!toggleTarget}
+        onOpenChange={changeToggleOpen}
+        title={toggleTarget?.isActive ? "Deactivate combo" : "Activate combo"}
+        description={`${toggleTarget?.isActive ? "Deactivate" : "Activate"} combo ${toggleTarget?.name ?? ""}? ${toggleTarget?.isActive ? "Customers will no longer be able to apply it to new orders." : "Expiry dates and customer eligibility will still apply."}`}
+        actionType={toggleTarget?.isActive ? "delete" : "confirm"}
+        confirmButtonText={
+          updating.isLoading
+            ? "Updating..."
+            : toggleTarget?.isActive
+              ? "Deactivate"
+              : "Activate"
+        }
+        disabled={updating.isLoading}
+        onConfirm={toggle}
+      />
     </>
   );
 }
-

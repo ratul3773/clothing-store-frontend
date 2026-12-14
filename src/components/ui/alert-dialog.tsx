@@ -158,7 +158,7 @@ function AlertDialogAction({
     isAdmin?: boolean;
   }) {
   return (
-    <Button variant={variant} size={size} asChild>
+    <Button variant={variant} isAdmin={isAdmin} size={size} asChild>
       <AlertDialogPrimitive.Action
         data-slot="alert-dialog-action"
         className={cn(className)}

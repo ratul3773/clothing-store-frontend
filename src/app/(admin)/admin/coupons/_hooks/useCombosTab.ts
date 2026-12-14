@@ -6,7 +6,7 @@ import {
   useUpdateComboMutation,
 } from "@/redux/apis/combo.api";
 import type { Combo } from "@/redux/apis/types/combo.types";
-import { useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { toast } from "sonner";
 
 export default function useCombosTab() {
@@ -14,6 +14,8 @@ export default function useCombosTab() {
   const [limit, setLimit] = useState(10);
   const [editing, setEditing] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [toggleTarget, setToggleTarget] = useState<Combo | null>(null);
+  const toggling = useRef(false);
   const [saving, setSaving] = useState(false);
   const [replacement, setReplacement] = useState(false);
   const {
@@ -31,7 +33,15 @@ export default function useCombosTab() {
   const changeOpen = (value: boolean) => {
     if (!saving) setOpen(value);
   };
-  const toggle = async (combo: Combo) => {
+  const requestToggle = (combo: Combo) => setToggleTarget(combo);
+  const changeToggleOpen = (value: boolean) => {
+    if (!value && !toggling.current) setToggleTarget(null);
+  };
+  const toggle = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    if (!toggleTarget || toggling.current) return;
+    toggling.current = true;
+    const combo = toggleTarget;
     try {
       await update({
         id: combo.id,
@@ -40,6 +50,9 @@ export default function useCombosTab() {
       toast.success(combo.isActive ? "Combo deactivated" : "Combo activated");
     } catch (failure) {
       toast.error(apiErrorMessage(failure));
+    } finally {
+      toggling.current = false;
+      setToggleTarget(null);
     }
   };
   return {
@@ -59,6 +72,9 @@ export default function useCombosTab() {
     updating,
     edit,
     changeOpen,
+    toggleTarget,
+    requestToggle,
+    changeToggleOpen,
     toggle,
   };
 }

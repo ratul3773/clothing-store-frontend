@@ -1,6 +1,5 @@
 "use client";
 
-
 import { FormField } from "@/components/common/form-field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
@@ -138,16 +137,31 @@ export default function ComboEditor(props: ComboEditorProps) {
         <ComboItemsList form={form} busy={busy} />
       </fieldset>
       <div className="sticky -bottom-4 -mx-5 -mb-4 mt-4 flex justify-end gap-2 border-t border-border bg-card px-5 py-3">
-        <Button isAdmin disabled={busy} onClick={() => props.onOpenChange(false)}>
+        <Button
+          isAdmin
+          variant="outline"
+          disabled={busy}
+          onClick={() => props.onOpenChange(false)}
+        >
           Cancel
         </Button>
-        <Button isAdmin
+        <Button
+          isAdmin
           type="submit"
           disabled={
             busy || (!!baseline && !replacement && !form.formState.isDirty)
           }
         >
-          {busy ? <><FadeArc className="size-3.5"/>Saving...</> : replacement ? "Save replacement" : "Save combo"}
+          {busy ? (
+            <>
+              <FadeArc className="size-3.5" />
+              Saving...
+            </>
+          ) : replacement ? (
+            "Save replacement"
+          ) : (
+            "Save combo"
+          )}
         </Button>
       </div>
     </form>

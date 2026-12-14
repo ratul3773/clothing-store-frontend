@@ -150,7 +150,7 @@ function Coupons({ owner }: { owner: string }) {
                     </Button>
                     <Button
                       isAdmin
-                      variant="destructive"
+                      variant={coupon.isActive ? "destructive" : "default"}
                       disabled={updating.isLoading || query.isFetching}
                       onClick={() => requestToggle(coupon)}
                     >
@@ -163,21 +163,19 @@ function Coupons({ owner }: { owner: string }) {
           />
           // </div>
         )}
-        {query.currentData?.meta && (
-          <div className="px-3">
-            <Pagination
-              isAdmin
-              paginationInfo={query.currentData.meta}
-              onPageChange={setPage}
-              onItemsPerPageChange={(value) => {
-                setLimit(value);
-                setPage(1);
-              }}
-              itemsLabel="coupons"
-            />
-          </div>
-        )}
       </Card>
+      {query.currentData?.meta && (
+        <Pagination
+          isAdmin
+          paginationInfo={query.currentData.meta}
+          onPageChange={setPage}
+          onItemsPerPageChange={(value) => {
+            setLimit(value);
+            setPage(1);
+          }}
+          itemsLabel="coupons"
+        />
+      )}
       <CouponForm
         open={open}
         onOpenChange={setOpen}

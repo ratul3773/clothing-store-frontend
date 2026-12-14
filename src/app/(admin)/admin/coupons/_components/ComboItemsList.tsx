@@ -124,7 +124,8 @@ export default function ComboItemsList({
               </div>
               <div className="space-y-1">
                 <div className="flex items-end gap-1">
-                  <Button isAdmin
+                  <Button
+                    isAdmin
                     variant="outline"
                     size="icon"
                     disabled={
@@ -149,7 +150,8 @@ export default function ComboItemsList({
                     max={Math.max(1, maxQuantity)}
                     aria-label={`Quantity of ${item.product.name} ${item.color.name}`}
                   />
-                  <Button isAdmin
+                  <Button
+                    isAdmin
                     variant="outline"
                     size="icon"
                     disabled={
@@ -164,7 +166,8 @@ export default function ComboItemsList({
                   </Button>
                 </div>
               </div>
-              <Button isAdmin
+              <Button
+                isAdmin
                 variant="ghost"
                 size="icon"
                 disabled={busy}
@@ -186,7 +189,8 @@ export default function ComboItemsList({
                     </legend>
                     <p className="text-xs font-medium">Allowed variants</p>
                     <div className="flex flex-wrap gap-2">
-                      <Button isAdmin
+                      <Button
+                        isAdmin
                         size="sm"
                         variant={field.value == null ? "default" : "outline"}
                         aria-pressed={field.value == null}
@@ -194,7 +198,8 @@ export default function ComboItemsList({
                       >
                         All variants
                       </Button>
-                      <Button isAdmin
+                      <Button
+                        isAdmin
                         variant="outline"
                         size="sm"
                         onClick={() => field.onChange([])}
@@ -206,7 +211,8 @@ export default function ComboItemsList({
                           field.value == null ||
                           field.value.includes(variant.id);
                         return (
-                          <Button isAdmin
+                          <Button
+                            isAdmin
                             key={variant.id}
                             size="sm"
                             variant={selected ? "default" : "outline"}
