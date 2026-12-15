@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export const isEmailValid = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 
 export const isMobileValid = (v: string) => {
@@ -28,3 +30,9 @@ export const validateReview = (rating: number, text: string) => {
   if (text.trim().length < 10) return 'Tell us a little more (at least 10 characters)'
   return ''
 }
+
+export const requestEmailChangeSchema = z.object({
+  newEmail: z.string().trim().email("Enter a valid email address"),
+})
+
+export type RequestEmailChangeValues = z.infer<typeof requestEmailChangeSchema>
