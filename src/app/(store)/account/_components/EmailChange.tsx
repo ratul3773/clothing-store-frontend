@@ -141,16 +141,16 @@ export default function EmailChange({ email }: { email: string }) {
                 id="phone-verification-otp"
                 maxLength={6}
                 pattern="^[0-9]+$"
-                value={changeEmailForm.watch("code")}
+                value={changeEmailForm.watch("otp")}
                 onChange={(value) => {
-                  changeEmailForm.setValue("code", value, {
+                  changeEmailForm.setValue("otp", value, {
                     shouldValidate: true,
                     shouldDirty: true,
                   });
                 }}
                 disabled={isLoading}
                 aria-label="Six-digit verification code"
-                aria-invalid={Boolean(changeEmailForm.formState.errors.code)}
+                aria-invalid={Boolean(changeEmailForm.formState.errors.otp)}
               >
                 <InputOTPGroup className="mx-auto gap-2">
                   {Array.from({ length: 3 }, (_, index) => (
@@ -176,7 +176,7 @@ export default function EmailChange({ email }: { email: string }) {
                 <Button
                   type="submit"
                   variant="accent"
-                  disabled={changeEmailForm.getValues().code.length !== 6}
+                  disabled={changeEmailForm.getValues().otp.length !== 6}
                 >
                   {isLoading ? (
                     <>
