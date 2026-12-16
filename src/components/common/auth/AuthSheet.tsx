@@ -1,15 +1,14 @@
-'use client'
+"use client";
 
 import Sheet from "@/components/ui/sheet";
-import { useStore } from '@/components/providers/StoreProvider'
-import AuthForm from './auth-form'
+import { useStore } from "@/components/providers/StoreProvider";
+import AuthForm from "./auth-form";
 
 export default function AuthSheet() {
-  const { authOpen, setAuthOpen } = useStore()
-
+  const { authOpen, setAuthOpen } = useStore();
 
   function handleOpenChange(open: boolean) {
-    setAuthOpen(open)
+    setAuthOpen(open);
   }
 
   return (
@@ -21,6 +20,5 @@ export default function AuthSheet() {
     >
       <AuthForm />
     </Sheet>
-  )
+  );
 }
-
