@@ -3,14 +3,13 @@ import { DEMO_REFERENCE_TIME } from '@/data/demoTime'
 export const LIFECYCLE = [
   'PENDING_CONFIRMATION',
   'CONFIRMED',
-  'PROCESSING',
-  'PACKED',
-  'COURIER_ASSIGNED',
   'SHIPPED',
-  'OUT_FOR_DELIVERY',
   'DELIVERED',
+  'CANCELLED',
+  'RETURNED',
+  'DELIVERY_FAILED',
 ] as const
-export type Status = (typeof LIFECYCLE)[number] | 'CANCELLED' | 'RETURNED' | 'EXCHANGED'
+export type Status = (typeof LIFECYCLE)[number]
 export type Source = 'WEBSITE' | 'ADMIN_MANUAL' | 'WHATSAPP' | 'FACEBOOK' | 'INSTAGRAM' | 'PHONE'
 
 export type OrderItem = { productId: string; name: string; color: string; size: string; qty: number; price: number; image: string }
@@ -69,7 +68,7 @@ export const seedOrders: Order[] = [
     subtotal: 3190, delivery: 0, discount: 0, total: 3190, payment: 'SSLCOMMERZ', createdAt: D(1),
   },
   {
-    id: 'MB-10490', source: 'INSTAGRAM', status: 'COURIER_ASSIGNED', guest: true,
+    id: 'MB-10490', source: 'INSTAGRAM', status: 'PENDING_CONFIRMATION', guest: true,
     customer: { name: 'Sabbir Rahman', phone: '01611 889900', address: 'Zindabazar, Sylhet', zone: 'outside' },
     items: [{ productId: 'p2', name: 'Padma Poplin Shirt', color: 'Sky', size: 'XL', qty: 1, price: 2250, image: im('1602810316693-3667c854239a') }],
     subtotal: 2250, delivery: 0, discount: 0, total: 2250, payment: 'COD', courier: 'Steadfast', consignment: 'SF-221877', createdAt: D(2),
