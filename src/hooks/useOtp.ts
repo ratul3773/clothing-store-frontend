@@ -1,7 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
-import { useNavigate } from "@/lib/nav";
+
 import { getErrorMessage } from "@/lib/utils";
 import { useState } from "react";
 import { OtpFormValues } from "@/components/common/auth/auth.schemas";
@@ -15,7 +15,6 @@ export function useOtp(
     onVerified: () => void,
     otpForm: UseFormReturn<OtpFormValues>
 ) {
-const navigateTo = useNavigate();
 const [errorMessage, setErrorMessage] = useState<string>("");
 const [isVerifying, setIsVerifying] = useState(false);
 const [isResending, setIsResending] = useState(false);

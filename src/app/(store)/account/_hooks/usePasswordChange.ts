@@ -13,16 +13,16 @@ import {
 } from "@/components/common/auth/auth.schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { authClient } from "@/lib/auth-client";
-import { useNavigate } from "@/lib/nav";
+import { useRouter } from "next/navigation";
 import { apiErrorMessage } from "@/redux/api.utils";
 
 const empty = { currentPassword: "", newPassword: "", confirmNewPassword: "" };
 
 export default function usePasswordChange() {
-  const go = useNavigate();
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   if (!session && !isPending) {
-    go("/login");
+    router.push("/login");
   }
 
   const { toast, toastError } = useStore();

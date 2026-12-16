@@ -16,7 +16,9 @@ export default function ProductForm({ productId }: { productId?: string }) {
 }
 
 function ProductEditor({ productId }: { productId: string }) {
-  const { go, data, isLoading, isError, error, refetch } = useProductEditor({ productId });
+  const { router, data, isLoading, isError, error, refetch } = useProductEditor({
+    productId,
+  });
 
   if (isLoading) {
     return <ProductDetailSkeleton />;
@@ -32,7 +34,13 @@ function ProductEditor({ productId }: { productId: string }) {
         )}
         action={
           <div className="flex gap-2">
-            <Button isAdmin variant="outline" onClick={() => go("/admin/products")}>Back to products</Button>
+            <Button
+              isAdmin
+              variant="outline"
+              onClick={() => router.push("/admin/products")}
+            >
+              Back to products
+            </Button>
             <Button isAdmin variant="default" onClick={() => void refetch()}>
               Try again
             </Button>

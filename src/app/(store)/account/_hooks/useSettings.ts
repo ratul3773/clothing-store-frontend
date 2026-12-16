@@ -5,13 +5,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { authClient } from "@/lib/auth-client";
 import { apiErrorMessage } from "@/redux/api.utils";
-import { useNavigate } from "@/lib/nav";
+import { useRouter } from "next/navigation";
 
 export default function useSettings() {
-  const go = useNavigate();
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   if (!session && !isPending) {
-    go("/login");
+    router.push("/login");
   }
   const { toast, toastError } = useStore();
   const form = useForm<ProfileValues>({

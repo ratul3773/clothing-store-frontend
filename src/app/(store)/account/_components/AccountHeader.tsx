@@ -25,13 +25,14 @@ export default function AccountHeader({ name }: { name: string }) {
           disabled={isSigningOut}
           size="sm"
         >
-          <LogOut className="size-3.5" />
           {isSigningOut ? (
             <>
               <FadeArc className="size-3.5" /> Signing out...
             </>
           ) : (
-            "Sign out"
+            <>
+              <LogOut className="size-3.5" /> Sign out
+            </>
           )}
         </Button>
       </div>

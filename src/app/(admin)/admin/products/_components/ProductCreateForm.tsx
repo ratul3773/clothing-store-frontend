@@ -25,7 +25,7 @@ export default function ProductCreateForm() {
     onSubmit,
     submitting,
     createState,
-    go,
+    router,
     colors,
     sizes,
     files,
@@ -43,7 +43,7 @@ export default function ProductCreateForm() {
             <Button
               isAdmin
               variant="outline"
-              onClick={() => go("/admin/products")}
+              onClick={() => router.push("/admin/products")}
               disabled={submitting}
             >
               Cancel

@@ -1,16 +1,25 @@
 import { useStore } from "@/components/providers/StoreProvider";
-import { useNavigate } from "@/lib/nav";
-import { AdminProduct, useUpdateProductMutation } from "@/redux/apis/product.api";
+import {
+  AdminProduct,
+  useUpdateProductMutation,
+} from "@/redux/apis/product.api";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { ProductCoreFormValues, productCoreSchema } from "../_schemas/product.schema";
+import {
+  ProductCoreFormValues,
+  productCoreSchema,
+} from "../_schemas/product.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toCoreFormValues, toCorePayload } from "../_utils/products.utils";
 import { apiErrorMessage, isConflictError } from "@/redux/api.utils";
 
-export function useEditProduct(product: AdminProduct, reload: () => Promise<AdminProduct>) {
+export function useEditProduct(
+  product: AdminProduct,
+  reload: () => Promise<AdminProduct>,
+) {
   const { toast, toastError } = useStore();
-  const go = useNavigate();
+  const router = useRouter();
   const [updateProduct, updateState] = useUpdateProductMutation();
   const [conflict, setConflict] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string>("");
@@ -69,7 +78,7 @@ export function useEditProduct(product: AdminProduct, reload: () => Promise<Admi
     setErrorMsg,
     onSubmit,
     isSubmitting: updateState.isLoading,
-    go,
+    router,
     toast,
   };
 }
