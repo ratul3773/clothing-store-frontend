@@ -1,7 +1,7 @@
 "use client";
 import { useWatch } from "react-hook-form";
 import { useStore } from "@/components/providers/StoreProvider";
-import { useNavigate } from "@/lib/nav";
+import { useRouter } from "next/navigation";
 import { apiErrorMessage } from "@/redux/api.utils";
 import {
   useCreateProductMutation,
@@ -40,8 +40,8 @@ const defaultValues: ProductCoreFormValues = {
   seoDescription: "",
 };
 export function useProduct() {
+  const router = useRouter();
   const { toast, toastError } = useStore();
-  const go = useNavigate();
   const [createProduct, createState] = useCreateProductMutation();
   const [uploadImage] = useUploadImageMutation();
   const [publishProduct] = usePublishProductMutation();
@@ -160,7 +160,7 @@ export function useProduct() {
         );
       }
 
-      go(`/admin/products?id=${productId}`);
+      router.push(`/admin/products?id=${productId}`);
     } catch (error) {
       toastError(apiErrorMessage(error, "The product could not be created."));
       setSubmitting(false);
@@ -175,7 +175,7 @@ export function useProduct() {
     submitting,
     onSubmit,
     createState,
-    go,
+    router,
     colors,
     sizes,
     stock,

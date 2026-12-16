@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useNavigate, useSearchParams } from "@/lib/nav";
-import { usePathname } from "next/navigation";
+import { useSearchParams } from "@/lib/nav";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import ThemeToggle from "@/components/common/ThemeToggle";
 import { Heart, Menu, Search, X } from "lucide-react";
@@ -27,7 +27,7 @@ export default function Header({
   const notifications = useNotifications();
   useCms();
   const wishlist = useWishlist(false);
-  const navigate = useNavigate();
+  const router = useRouter();
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -47,7 +47,7 @@ export default function Header({
     const next = q.trim();
     if (!next) return;
     if (pathname === "/shop" && next === urlQ) return; // same search: no navigation, no request
-    navigate(`/shop?q=${encodeURIComponent(next)}`);
+    router.push(`/shop?q=${encodeURIComponent(next)}`);
   };
 
   const handleButtonClick = (e: React.MouseEvent) => {

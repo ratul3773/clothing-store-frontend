@@ -13,7 +13,8 @@ export async function proxy(request: NextRequest) {
   if (
     cookie &&
     (request.nextUrl.pathname.startsWith("/login") ||
-      request.nextUrl.pathname.startsWith("/admin-login"))
+      request.nextUrl.pathname.startsWith("/admin-login") ||
+      request.nextUrl.pathname.startsWith("/forgot-password"))
   ) {
     return NextResponse.redirect(new URL("/", request.url));
   }
@@ -24,6 +25,7 @@ export const config = {
   matcher: [
     "/login/:path*",
     "/admin-login/:path*",
+    "/forgot-password/:path*",
     "/account/:path*",
     "/admin/:path*",
   ],

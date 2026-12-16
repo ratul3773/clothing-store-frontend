@@ -8,6 +8,6 @@ export const MANUAL_SOURCES: Source[] = ['ADMIN_MANUAL', 'WHATSAPP', 'FACEBOOK',
 export const COURIERS = ['Pathao', 'Steadfast'] as const
 export const PAYMENTS = ['COD', 'SSLCOMMERZ'] as const
 export const EXTRA_STATUSES: Status[] = ['CANCELLED', 'RETURNED']
-export const MANUAL_STATUSES: Status[] = ['PENDING_CONFIRMATION', 'CONFIRMED', 'PROCESSING']
+export const MANUAL_STATUSES: Status[] = ['PENDING_CONFIRMATION', 'CONFIRMED']
 export const EMPTY_FILTERS: OrderFilters = { q: '', status: '', source: '', payment: '', courier: '', from: '', to: '' }
 export const PAGE_SIZE = 10

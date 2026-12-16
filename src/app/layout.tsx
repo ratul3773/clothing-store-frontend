@@ -1,4 +1,3 @@
-export const instant = false
 import type { Metadata } from 'next'
 import { Big_Shoulders, DM_Mono, Hanken_Grotesk } from 'next/font/google'
 import { ThemeProvider, themeInitScript } from '@/components/providers/ThemeProvider'
@@ -30,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeProvider>
-          {/* <Suspense fallback={<UniversalSkeleton />}> */}
+          <Suspense fallback={<UniversalSkeleton />}>
             <ReduxProvider>
               <StoreProvider>
                 <TooltipProvider>
@@ -38,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </TooltipProvider>
               </StoreProvider>
             </ReduxProvider>
-          {/* </Suspense> */}
+          </Suspense>
         </ThemeProvider>
         <Toaster />
       </body>

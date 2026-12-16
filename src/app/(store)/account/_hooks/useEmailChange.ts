@@ -1,38 +1,122 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useStore } from '@/components/providers/StoreProvider'
-import { isEmailValid } from '@/app/(store)/account/_schemas/account.schema'
+import { useState } from "react";
+import { useStore } from "@/components/providers/StoreProvider";
+import {
+  isEmailValid,
+  requestEmailChangeSchema,
+  RequestEmailChangeValues,
+} from "../_schemas/account.schema";
+import { useForm } from "react-hook-form";
+import { authClient } from "@/lib/auth-client";
+import { apiErrorMessage } from "@/redux/api.utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  RESEND_COOLDOWN,
+  RESEND_STORAGE_KEY,
+} from "@/components/common/auth/otp-form";
+import {
+  OtpFormValues,
+  otpSchema,
+} from "@/components/common/auth/auth.schemas";
 
 export default function useEmailChange() {
-  const { user, setUser, toast } = useStore()
-  const [newEmail, setNewEmailState] = useState('')
-  const [pending, setPending] = useState<{ email: string; code: string } | null>(null)
-  const [code, setCodeState] = useState('')
-  const [err, setErr] = useState('')
+  const { toast, toastError } = useStore();
+  const [pending, setPending] = useState<RequestEmailChangeValues | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isSending, setIsSending] = useState<boolean>(false);
+  const [resendSeconds, setResendSeconds] = useState(0);
+  const requestEmailChangeForm = useForm<RequestEmailChangeValues>({
+    resolver: zodResolver(requestEmailChangeSchema),
+    defaultValues: {
+      newEmail: "",
+    },
+    mode: "onChange",
+  });
+  const changeEmailForm = useForm<OtpFormValues>({
+    resolver: zodResolver(otpSchema),
+    defaultValues: {
+      otp: "",
+    },
+    mode: "onChange",
+  });
+  const requestEmailChange = async (values: RequestEmailChangeValues) => {
+    setIsSending(true);
+    if (!isEmailValid(values.newEmail)) {
+      toastError("Please enter a valid email address.");
+      return;
+    }
+    try {
+      const { data, error } = await authClient.emailOtp.requestEmailChange({
+        newEmail: values.newEmail, // required, New email address to send the OTP.
+      });
+      if (error) {
+        toastError(apiErrorMessage(error));
+        setIsSending(false);
+        changeEmailForm.reset();
+        return;
+      }
+      setPending(values);
+      const expiry = Date.now() + RESEND_COOLDOWN * 1000;
 
-  const setNewEmail = (v: string) => { setNewEmailState(v); setErr('') }
-  const setCode = (v: string) => { setCodeState(v.replace(/\D/g, '')); setErr('') }
-  const cancel = () => { setPending(null); setErr('') }
+      localStorage.setItem(RESEND_STORAGE_KEY, String(expiry));
+      setResendSeconds(RESEND_COOLDOWN);
+      toast("Verification code sent to your new email address.");
+    } catch (error) {
+      toastError(apiErrorMessage(error));
+    } finally {
+      setIsSending(false);
+    }
+  };
 
-  const sendCode = () => {
-    if (!isEmailValid(newEmail)) return setErr('Enter a valid email address')
-    if (newEmail.toLowerCase() === user!.email.toLowerCase()) return setErr('That is already your email')
-    const c = String(Math.floor(100000 + Math.random() * 900000))
-    setPending({ email: newEmail, code: c })
-    setErr('')
-    setCodeState('')
-    toast(`Demo: verification code ${c} sent to ${newEmail}`)
-  }
+  const changeEmail = async (values: OtpFormValues) => {
+    setIsLoading(true);
+    if (!pending) {
+      toastError("Please request a verification code first.");
+      setIsLoading(false);
+      return;
+    }
+    if (values.otp.trim().length !== 6) {
+      toastError("Please enter the 6-digit verification code.");
+      setIsLoading(false);
+      return;
+    }
+    try {
+      const { data, error } = await authClient.emailOtp.changeEmail({
+        newEmail: pending.newEmail,
+        otp: values.otp,
+      });
+      if (error) {
+        toastError(apiErrorMessage(error));
+        return;
+      }
+      await authClient.revokeOtherSessions();
+      await authClient.updateSession({
+        fetchOptions: {
+          credentials: "include",
+        },
+      });
+      toast("Email changed successfully.");
+    } catch (error) {
+      toastError(apiErrorMessage(error));
+    } finally {
+      changeEmailForm.reset();
+      requestEmailChangeForm.reset();
+      setPending(null);
+      setIsLoading(false);
+    }
+  };
 
-  const verify = () => {
-    if (code !== pending!.code) return setErr('Incorrect code, try again')
-    setUser({ ...user!, email: pending!.email })
-    setPending(null)
-    setNewEmailState('')
-    setErr('')
-    toast('Email verified and updated')
-  }
-
-  return { user: user!, newEmail, setNewEmail, pending, code, setCode, err, sendCode, verify, cancel }
+  return {
+    pending,
+    setPending,
+    isLoading,
+    isSending,
+    resendSeconds,
+    setResendSeconds,
+    requestEmailChangeForm,
+    changeEmailForm,
+    requestEmailChange,
+    changeEmail,
+  };
 }

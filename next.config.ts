@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   trailingSlash: true,
   images: { unoptimized: true },
+  experimental: {
+    globalNotFound: true,
+  },
   // turbopack: {
   //   rules: {
   //     "*.css": {

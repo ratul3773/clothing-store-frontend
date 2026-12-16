@@ -3,6 +3,7 @@ import { bdt } from '@/lib/utils'
 import StatusBadge from '@/components/common/StatusBadge'
 import type { Order } from '@/data/orders'
 import { fmtDate } from '@/app/(admin)/admin/customers/_utils/customers.utils'
+import { OrderStatus } from '@/redux/apis/types/order.types'
 
 export default function CustomerOrders({ orders }: { orders: Order[] }) {
   return (
@@ -21,7 +22,7 @@ export default function CustomerOrders({ orders }: { orders: Order[] }) {
             <tr key={o.id} className="border-b border-border last:border-0">
               <td className="px-3 py-2"><Link className="font-medium text-primary hover:underline" href={`/admin/orders/?id=${o.id}`}>{o.id}</Link></td>
               <td className="px-3 py-2">{fmtDate(o.createdAt)}</td>
-              <td className="px-3 py-2"><StatusBadge status={o.status} /></td>
+              <td className="px-3 py-2"><StatusBadge status={o.status as OrderStatus} /></td>
               <td className="px-3 py-2 text-right tabular-nums">{bdt(o.total)}</td>
             </tr>
           ))}

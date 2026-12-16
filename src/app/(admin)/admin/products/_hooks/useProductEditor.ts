@@ -1,12 +1,11 @@
 "use client";
-
-import { useNavigate } from "@/lib/nav";
+import { useRouter } from "next/navigation";
 import { useGetAdminProductQuery } from "@/redux/apis/product.api";
 
 export default function useProductEditor({ productId }: { productId: string }) {
-  const go = useNavigate();
+  const router = useRouter();
   const { data, isLoading, isError, error, refetch } = useGetAdminProductQuery({
     id: productId,
   });
-  return { go, data, isLoading, isError, error, refetch };
+  return { router, data, isLoading, isError, error, refetch };
 }

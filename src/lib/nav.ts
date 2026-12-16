@@ -2,10 +2,6 @@
 import { useCallback } from 'react'
 import { usePathname, useRouter, useSearchParams as useNextSearchParams } from 'next/navigation'
 
-export function useNavigate() {
-  const router = useRouter()
-  return useCallback((to: string) => router.push(to), [router])
-}
 
 export function useSearchParams(): [URLSearchParams, (next: URLSearchParams | Record<string, string>) => void] {
   const sp = useNextSearchParams()

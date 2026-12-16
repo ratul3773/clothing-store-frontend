@@ -43,7 +43,7 @@ export default function ProductEditForm({ product, reload }: Props) {
     isSubmitting,
     conflict,
     setConflict,
-    go,
+    router,
     toast,
     images,
     errorMsg,
@@ -58,14 +58,26 @@ export default function ProductEditForm({ product, reload }: Props) {
         crumbs={["Catalog", "Products", product.name]}
         actions={
           <>
-            <Button isAdmin variant="outline" onClick={() => go("/admin/products")}>Back</Button>
+            <Button
+              isAdmin
+              variant="outline"
+              onClick={() => router.push("/admin/products")}
+            >
+              Back
+            </Button>
             {!editable ? (
-              <Button isAdmin variant="default" onClick={() => setEditable(true)}>
+              <Button
+                isAdmin
+                variant="default"
+                onClick={() => setEditable(true)}
+              >
                 <Pencil className="size-4" /> Edit
               </Button>
             ) : (
               <>
-                <Button isAdmin variant="outline"
+                <Button
+                  isAdmin
+                  variant="outline"
                   onClick={() => {
                     form.reset(toCoreFormValues(product));
                     setEditable(false);
@@ -74,19 +86,30 @@ export default function ProductEditForm({ product, reload }: Props) {
                 >
                   Cancel
                 </Button>
-                <Button isAdmin
+                <Button
+                  isAdmin
                   type="submit"
                   form="product-edit-form"
                   variant="default"
                   disabled={isSubmitting || !form.formState.isDirty}
                 >
-                  {isSubmitting ?<> <FadeArc className="size-4"/>Saving…</>  : <><Save className="size-4" /> Save changes</>}
+                  {isSubmitting ? (
+                    <>
+                      {" "}
+                      <FadeArc className="size-4" />
+                      Saving…
+                    </>
+                  ) : (
+                    <>
+                      <Save className="size-4" /> Save changes
+                    </>
+                  )}
                 </Button>
               </>
             )}
             <ProductStatusActions
               product={product}
-              onDeleted={() => go("/admin/products")}
+              onDeleted={() => router.push("/admin/products")}
             />
           </>
         }
@@ -106,7 +129,9 @@ export default function ProductEditForm({ product, reload }: Props) {
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
           <AlertTriangle className="size-4 shrink-0" />
           <span className="flex-1">{conflict}</span>
-          <Button isAdmin variant="outline"
+          <Button
+            isAdmin
+            variant="outline"
             size="sm"
             onClick={async () => {
               try {
@@ -121,7 +146,12 @@ export default function ProductEditForm({ product, reload }: Props) {
           >
             Reload latest
           </Button>
-          <Button isAdmin size="sm" variant="ghost" onClick={() => setConflict(null)}>
+          <Button
+            isAdmin
+            size="sm"
+            variant="ghost"
+            onClick={() => setConflict(null)}
+          >
             Dismiss
           </Button>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { useNavigate } from "@/lib/nav";
+import { useRouter } from "next/navigation";
 import { useGetAdminProductsQuery } from "@/redux/apis/product.api";
 import type {
   AdminProduct,
@@ -15,7 +15,7 @@ import {
 } from "../_types/products.types";
 
 export default function useProductList() {
-  const go = useNavigate();
+  const router = useRouter();
   const [tab, setTab] = useState<ProductTab>("products");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -39,8 +39,8 @@ export default function useProductList() {
   const products = data?.items ?? [];
   const meta = data?.meta;
   const openProduct = (product: AdminProduct) =>
-    go(`/admin/products?id=${product.id}`);
-  const createProduct = () => go("/admin/products?new=1");
+    router.push(`/admin/products?id=${product.id}`);
+  const createProduct = () => router.push("/admin/products?new=1");
   return {
     tab,
     setTab,
