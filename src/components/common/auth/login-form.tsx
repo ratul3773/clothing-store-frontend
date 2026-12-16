@@ -13,11 +13,13 @@ import AlertText from "@/components/common/Alert";
 import { signInSchema, SignInValues } from "./auth.schemas";
 import { OtpModal } from "./otp-form";
 import { useLogin } from "@/hooks/useLogin";
+import { useStore } from "@/components/providers/StoreProvider";
 import { FadeArc } from "@/components/animation/fade-arc";
 
 
 export default function LoginForm() {
     const [otpOpen, setOtpOpen] = useState(false);
+    const { setAuthOpen } = useStore();
     const {
         onSubmit,
         errorMessage,
@@ -102,9 +104,10 @@ export default function LoginForm() {
                                 required
                             />
 
-                            <div className="text-right">
+                            <div className="text-right px-2">
                                 <Link
                                     href="/forgot-password"
+                                    onClick={() => setAuthOpen(false)}
                                     className="text-xs font-semibold underline underline-offset-4"
                                 >
                                     Forgot password?
@@ -114,7 +117,7 @@ export default function LoginForm() {
                         <Button
                             type="submit"
                             size="md"
-                            className="mx-2"
+                            className="group mx-2"
                             disabled={signInForm.formState.isSubmitting}
                         >
                             {signInForm.formState.isSubmitting && (
@@ -123,7 +126,7 @@ export default function LoginForm() {
                             {signInForm.formState.isSubmitting
                                 ? 'Signing in...'
                                 : 'Sign in'}
-                            <ArrowRight className="ml-2 h-4 w-4" />
+                            <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                         </Button>
                     </form>
                 </>

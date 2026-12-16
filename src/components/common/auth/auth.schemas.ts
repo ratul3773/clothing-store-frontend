@@ -7,6 +7,15 @@ export const signInSchema = z.object({
 
 const bdPhoneRegex = /^(?:\+8801[3-9]\d{8}|01[3-9]\d{8})$/;
 
+export const passwordRule = z
+  .string()
+  .min(8, "Password must be at least 8 characters long")
+  .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+  .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+  .regex(/\d/, "Password must contain at least one number")
+  .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character")
+  .max(128);
+
 export const signUpSchema = z
   .object({
     name: z
@@ -19,14 +28,7 @@ export const signUpSchema = z
     phone: z.string().regex(bdPhoneRegex, {
       message: "Invalid Bangladeshi phone number format.",
     }),
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters long")
-      .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-      .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-      .regex(/\d/, "Password must contain at least one number")
-      .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character")
-      .max(128),
+    password: passwordRule,
     confirmPassword: z
       .string()
       .min(8, "Confirm password must be at least 8 characters long")

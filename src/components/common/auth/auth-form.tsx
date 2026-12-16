@@ -21,7 +21,7 @@ export default function AuthForm() {
         <Tabs
             value={tab}
             onValueChange={handleTabChange}
-            className="overflow-y-auto mx-auto w-full max-w-lg p-5"
+            className="overflow-y-auto mx-auto w-full max-w-lg p-2"
         >
             <TabsList
                 value={tab}
