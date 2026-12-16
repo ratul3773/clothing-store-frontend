@@ -36,3 +36,12 @@ export const requestEmailChangeSchema = z.object({
 })
 
 export type RequestEmailChangeValues = z.infer<typeof requestEmailChangeSchema>
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters long").max(100),
+  phone: z.string().trim().regex(/^(\+8801\d[\d\s]{8,}|8801\d[\d\s]{8,}|01\d[\d\s]{8,})$/, {
+    message: "Invalid Bangladeshi phone number format.",
+  }),
+})
+
+export type ProfileValues = z.infer<typeof profileSchema>

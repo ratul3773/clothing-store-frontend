@@ -1,28 +1,64 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useStore } from '@/components/providers/StoreProvider'
-import { passwordRules, validatePasswordChange } from '@/app/(store)/account/_schemas/account.schema'
+import { useState } from "react";
+import { useStore } from "@/components/providers/StoreProvider";
+import {
+  passwordRules,
+  validatePasswordChange,
+} from "@/app/(store)/account/_schemas/account.schema";
+import { useForm } from "react-hook-form";
+import {
+  changePasswordSchema,
+  ChangePasswordValues,
+} from "@/components/common/auth/auth.schemas";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { authClient } from "@/lib/auth-client";
+import { useNavigate } from "@/lib/nav";
+import { apiErrorMessage } from "@/redux/api.utils";
 
-const empty = { cur: '', next: '', again: '' }
+const empty = { currentPassword: "", newPassword: "", confirmNewPassword: "" };
 
 export default function usePasswordChange() {
-  const { user, setUser, toast } = useStore()
-  const [f, setF] = useState(empty)
-  const [show, setShow] = useState(false)
-  const [err, setErr] = useState('')
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => { setF({ ...f, [k]: e.target.value }); setErr('') }
-  const rules = passwordRules(f.next)
-  const score = rules.filter(([, ok]) => ok).length
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const problem = validatePasswordChange(user!.password, f)
-    if (problem) return setErr(problem)
-    setUser({ ...user!, password: f.next })
-    setF(empty)
-    toast('Password changed')
+  const go = useNavigate();
+  const { data: session, isPending } = authClient.useSession();
+  if (!session && !isPending) {
+    go("/login");
   }
 
-  return { f, set, show, toggleShow: () => setShow((s) => !s), err, rules, score, submit }
+  const { toast, toastError } = useStore();
+  const [show, setShow] = useState(false);
+  const form = useForm<ChangePasswordValues>({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues: empty,
+    mode: "onChange",
+  });
+  const rules = passwordRules(form.watch("newPassword"));
+  const score = rules.filter(([, ok]) => ok).length;
+  const submit = async (values: ChangePasswordValues) => {
+    try {
+      const { data, error } = await authClient.changePassword({
+        newPassword: values.newPassword,
+        currentPassword: values.currentPassword,
+        revokeOtherSessions: true,
+      });
+      if (error) {
+        toastError(apiErrorMessage(error));
+        return;
+      }
+      toast("Password changed successfully.");
+      form.reset(empty);
+    } catch (error) {
+      toastError(apiErrorMessage(error));
+    }
+  };
+
+  return {
+    form,
+    show,
+    toggle: () => setShow(!show),
+    rules,
+    score,
+    submit,
+    isPending,
+  };
 }
